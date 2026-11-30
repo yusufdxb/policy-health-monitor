@@ -4,11 +4,11 @@ This directory runs the full PHM graph on a Unitree GO2's onboard computer again
 learned policy, without letting that policy or PHM command the robot. A shadow node runs
 the [go2-phoenix](https://github.com/yusufdxb/go2-phoenix) stand-v3 locomotion policy on
 the robot's live `/lowstate` at 50 Hz and publishes the policy's 384-D hidden-layer
-latent. A session script calibrates PHM on that latent, records a nominal window, and
-runs repeated induced faults. Two tools turn the recorded session into numbers and
+latent. A trial script calibrates PHM on that latent, records a nominal window, and
+runs repeated induced faults. Two tools turn the recorded trial into numbers and
 figures. Everything here is the colcon package `phm_go2` (C++).
 
-The results of the session are in the top-level
+The results of the trials are in the top-level
 [README](../../README.md#on-a-real-robot). This page is how to reproduce it.
 
 ## Files
@@ -16,8 +16,8 @@ The results of the session are in the top-level
 | File | Role |
 |---|---|
 | `phoenix_shadow_embedder` (`src/shadow_embedder_node.cpp`) | Shadow policy node. Runs the latent ONNX with the ONNX Runtime C++ API on live `/lowstate` at 50 Hz, publishes `phm_msgs/PolicyEmbedding` on `/policy/embedding`. Optional `freeze_obs`, `freeze_sensors` or `stop` fault. |
-| `preflight.sh` | Read-only checks before a session: executables and libraries, model files, no stray or actuating processes, `/lowstate` rate, disk space. |
-| `onboard_session.sh` | Runs one session: calibrate, start PHM, nominal window, induced-fault trials, per-process CPU accounting. |
+| `preflight.sh` | Read-only checks before a trial: executables and libraries, model files, no stray or actuating processes, `/lowstate` rate, disk space. |
+| `onboard_session.sh` | Runs one trial: calibrate, start PHM, nominal window, induced-fault trials, per-process CPU accounting. |
 | `phm_go2_probe` (`src/probe.cpp`) | `calibrate`: threshold from live latents. `record`: every `/phm/health`, `/phm/verdicts`, and embedding arrival to JSONL. Subscriber only. |
 | `phm_go2_detectors.yaml` | `phm_detectors` parameters: rate and dead-topic checks on the robot's state topics and the latent, plus CPU, memory, and GPU-temperature limits. |
 | `phm_go2_summarize` (`tools/summarize_session.cpp`) | Reduces a session directory to one JSON object. No ROS needed. |
@@ -46,11 +46,11 @@ The results of the session are in the top-level
   observation, last-action term included; the `freeze_sensors` fault freezes only the
   sensor terms and keeps the last-action term live; the `stop` fault stops inference and
   publication entirely.
-- `phm_recovery` is the only PHM package that acts on a `STOP`, and the session never
+- `phm_recovery` is the only PHM package that acts on a `STOP`, and the trial never
   launches it. A `STOP` on `/phm/health` changes nothing on the robot in this setup.
-- The script does not read or change the robot's mode. In the 2026-10-06 session the robot
-  stood still under its own controller (Unitree sport mode); in the later short session
-  an external operator retained control. In the 2026-10-17 sessions the robot walked,
+- The script does not read or change the robot's mode. In the 2026-10-06 trial the robot
+  stood still under its own controller (Unitree sport mode); in the later short trial
+  an external operator retained control. In the 2026-10-17 trials the robot walked,
   turned and stopped under its own sport controller, driven by a separate scripted
   sport-API client outside this repository; PHM still published nothing that moves it.
 - `phoenix_live_session.sh` runs next to a policy that does command the robot (the
@@ -74,7 +74,7 @@ The results of the session are in the top-level
     -DONNXRUNTIME_ROOT=<onnxruntime release directory>
   ```
 
-  Without ONNX Runtime or `unitree_go` the package still builds the probe and the session
+  Without ONNX Runtime or `unitree_go` the package still builds the probe and the trial
   tools and skips the shadow node (CMake says so).
 - Data actually flowing from the robot: `ros2 topic hz /lowstate` shows about 500 Hz. A
   CycloneDDS configuration bound to the wrong network interface still lists every topic
@@ -111,7 +111,7 @@ from the same directory. The shadow node refuses to start if the model lacks the
 input or the `action` or `latent` output. The checkpoint is not distributed with this
 repository.
 
-## Run a session
+## Run a trial
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -127,13 +127,13 @@ PHM_GO2_DEPS=$HOME/phm_go2_deps NOM_SEC=300 TRIALS=5 \
   integrations/go2/onboard_session.sh session_out
 ```
 
-`preflight.sh` is read-only. It checks that the session's executables and their libraries
+`preflight.sh` is read-only. It checks that the trial's executables and their libraries
 resolve, the model files exist, no PHM process from an earlier run is still up,
 `phm_recovery` is not running and nothing publishes `/phm/cmd_vel`, `/lowstate` arrives at
-400 Hz or more (`MIN_LOWSTATE_HZ`), and there is room for the output. Start the session
+400 Hz or more (`MIN_LOWSTATE_HZ`), and there is room for the output. Start the trial
 only when it prints `preflight passed`.
 
-The session runs in four phases:
+The trial runs in four phases:
 
 1. **Calibrate.** Starts the shadow policy alone, records `CAL_SEC` of live latents, and
    sets the threshold at the `PERCENTILE` percentile of the `WINDOW`-frame rolling spread.
@@ -182,7 +182,7 @@ The faults, all injected inside the shadow node without actuation:
   on, only the gyroscope, or only q and dq of the front-left calf motor, keep the value
   of the first faulted tick; every other term stays live. One stuck sensor channel.
 
-## Reduce a session to numbers and figures
+## Reduce a trial to numbers and figures
 
 From a sourced colcon overlay:
 
@@ -204,9 +204,9 @@ build/standalone/phm_go2/phm_go2_plot session_out --out docs/go2
 `phm_go2_plot` writes
 `go2_freeze_fault.svg`, `go2_stop_fault.svg`, and `go2_nominal.svg` to `--out`, plus
 `go2_sensors_fault.svg` when `freeze_sensors` trials exist (for a
-session without fault trials whose nominal phase contains a stand-up burst, it writes
+run without fault trials whose nominal phase contains a stand-up burst, it writes
 `go2_standup.svg` instead), computing every number on a figure from the recorded files.
-Both tools read a session's `.jsonl` and `.log` files directly or from their `.gz` copies.
+Both tools read a trial's `.jsonl` and `.log` files directly or from their `.gz` copies.
 
 How the numbers are defined:
 
@@ -227,7 +227,7 @@ How the numbers are defined:
 
 | File | Contents |
 |---|---|
-| `session.txt` | start and end time, host, device model, ONNX hash prefix, every parameter, PHM git revision (`unknown` outside a git checkout), calibrated threshold, and `DONE` when the session finished |
+| `session.txt` | start and end time, host, device model, ONNX hash prefix, every parameter, PHM git revision (`unknown` outside a git checkout), calibrated threshold, and `DONE` when the trial finished |
 | `events.log` | shadow node starts, phase markers, lifecycle transition output |
 | `calibrate.json` | calibration summary: frame count, rate, threshold, spread minimum, median, and maximum |
 | `calib.npz` | threshold, window, percentile, and the raw calibration latents (float32), so the threshold can be recomputed offline |
@@ -239,43 +239,42 @@ How the numbers are defined:
 | `cpu_nominal.csv` | per process group: CPU seconds, wall seconds, and percent of one core over the nominal phase, plus `nproc` |
 | `top_nominal.txt` | one `top` snapshot at the end of the nominal phase |
 
-## Proof boundary
+## Limitations
 
-- The five-trial 2026-10-06 session used a standing robot under its own controller
-  (Unitree sport mode). It did not walk. The 2026-10-09 follow-up used live sensor inputs
-  under external operator control; that PHM session did not quantify the robot's trajectory.
-- The policy ran in shadow mode and never controlled the robot. Because its actions were
-  never applied, it ran open loop on its own last-action term. On a standing-still robot
-  the latent can vary only through small changes in the real sensor readings and through
-  that open-loop term, so the calibrated threshold describes this shadow setup, not a
-  policy in control.
-- The five-trial session's threshold and nominal alarm counts describe the standing-still
-  state. The follow-up separately calibrated 3,001 live shadow embeddings at 50.02 Hz,
-  then measured 60 seconds with all 1,200 health messages `OK` and no violating verdicts
-  among 3,000 OOD verdicts. Neither calibration establishes performance across motions.
+- The five-trial 2026-10-06 trial used a standing robot under its own controller
+  (Unitree sport mode). The 2026-10-09 follow-up used live sensor inputs under external
+  operator control and recorded health verdicts, not the robot's trajectory.
+- The policy ran in shadow mode (its actions were never applied), so it ran open loop on
+  its own last-action term. On a standing-still robot the latent varies only through small
+  changes in the real sensor readings and through that open-loop term, so the calibrated
+  threshold describes this shadow setup.
+- The five-trial threshold and nominal alarm counts describe the standing-still state. The
+  follow-up separately calibrated 3,001 live shadow embeddings at 50.02 Hz, then measured
+  60 seconds with all 1,200 health messages `OK` and no violating verdicts among 3,000 OOD
+  verdicts. Motion was covered by the 2026-10-17 trials, described in the top-level README.
 - All faults were induced in software. `freeze_obs` holds the whole observation
   constant, including the last-action term, so the latent becomes exactly constant: the
   easiest case for a rolling-spread detector. A stale sensor feeding a policy whose
   last-action term still changes is the `freeze_sensors` fault. One live-sensor trial on
   2026-10-09 reached a violating OOD verdict at 0.240 s, `DEGRADED` at 0.266 s,
-  `INTERVENE` at 0.416 s and software `STOP` at 0.566 s. One trial does not establish a
-  success rate. `stop` removes the embedding stream, so
-  it tests liveness checks rather than the latent statistics.
-- This is not a real policy failure in the field, and it is not evidence that PHM warns
-  before a behavioral failure.
-- Open: a rolling-spread collapse detector calibrated on a still robot can confuse "the
-  robot is still" with "the policy collapsed" when the robot goes from moving to still.
-  This has not been tested.
-- The opposite change was seen once, in an earlier 0.1.x session calibrated with the robot
-  lying down: when the operator stood the robot up, the rolling spread peaked at about
-  80,000 times its lying-down median and settled about 1.6 times higher while standing.
-  PHM stayed `OK` throughout (4,369 of 4,369 health messages, 0 of 10,922 OOD verdicts
-  violating). The test is one-sided, so a burst of variance never raises it.
-- `phm_recovery` was never launched, so no recovery action was exercised on hardware.
-- The five-trial session ran the 0.2.0 C++ executables described here (shadow node,
+  `INTERVENE` at 0.416 s and software `STOP` at 0.566 s; it is a single-trial observation.
+  `stop` removes the embedding stream, so it tests liveness checks rather than the latent
+  statistics.
+- A rolling-spread collapse detector calibrated on a still robot could read "the robot is
+  still" as "the policy collapsed" when the robot goes from moving to still. On 2026-10-17
+  there was no alarm after 16 stops in shadow mode or 4 stops with the policy in control
+  (top-level README).
+- The opposite change was recorded once, in an earlier 0.1.x trial calibrated with the
+  robot lying down: when the operator stood the robot up, the rolling spread peaked at
+  about 80,000 times its lying-down median and settled about 1.6 times higher while
+  standing. PHM stayed `OK` throughout (4,369 of 4,369 health messages, 0 of 10,922 OOD
+  verdicts violating). The test is one-sided, so a burst of variance never raises it.
+- `phm_recovery` was not launched in these trials; they measure the health verdict.
+  `phm_recovery` ran in the isolated synthetic graph described in the top-level README.
+- The five-trial run used the 0.2.0 C++ executables described here (shadow node,
   probe, detectors, arbiter and OOD node) at commit `54cc61a`. The single stale-sensor
   trial used deployed source `017bc0f`. The stand-up observation above comes from an
-  earlier 0.1.x session.
+  earlier 0.1.x trial.
 
 ## Parity
 
@@ -294,6 +293,6 @@ Python versions were removed:
   against the desktop output, in all three modes: observation sensor terms bit-identical,
   actions within 9.6e-7 and latents within 1.9e-6 (ONNX Runtime uses different CPU kernels
   on ARM).
-- Session reduction: `phm_go2_summarize` output byte-identical to the Python summarizer
-  on two recorded sessions and on a copy with gzipped files; `phm_go2_plot` prints the
+- Trial reduction: `phm_go2_summarize` output byte-identical to the Python summarizer
+  on two recorded trials and on a copy with gzipped files; `phm_go2_plot` prints the
   same summary lines as the Python plotter. The figures are SVG instead of PNG.

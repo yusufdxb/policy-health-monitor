@@ -4,7 +4,7 @@ Detector under test: the PHM internal-feature OOD score (`phm_core::rolling_spre
 
 Baselines (reimplemented from supercombo-blindspot `src/baselines.py`): Mahalanobis (Lee et al. 2018), Relative Mahalanobis (Ren et al. 2021), KNN k=50 (Sun et al. 2022). RND (Burda et al. 2019) is the 4th method, in two forms: a closed-form ridge predictor and a gradient-trained MLP predictor (Adam, 300 full-batch steps).
 
-## Not-applicable baselines (regression / embedding setting)
+## Excluded baselines (regression / embedding setting)
 
 | Baseline | Applies? | Reason |
 |---|---|---|
@@ -48,13 +48,13 @@ Metrics are threshold-free (AUROC, AUPR, FPR@95TPR) with stratified-bootstrap 95
 
 ## Headline
 
-The two scenarios separate the two failure families. On the **collapse** scenario the PHM rolling-spread detector scores AUROC 1.000 (FPR@95 0.000) while every location-based baseline scores AUROC 0.03 to 0.42. This is not a harness bug: the collapsed cluster freezes around a real ID anchor point that sits INSIDE the ID cloud (anchor-to-ID-mean distance 7.75 vs median ID radius 9.51, evaluation stream seed 43), so a distance / density score assigns it a LOWER (more-in-distribution) value than typical spread-out ID frames (Mahalanobis median ID 122 vs collapsed-OOD 83). A collapse is a SECOND-order anomaly (variance drops, location does not move), and first-order location detectors are structurally blind to it. On the **shift** scenario the location detectors (Mahalanobis, RMD, unnormalized KNN, both RND forms) and the PHM detector all separate the streams, because the shifted region's within-window spread also differs.
+The two scenarios separate the two failure families. On the **collapse** scenario the PHM rolling-spread detector scores AUROC 1.000 (FPR@95 0.000) while every location-based baseline scores AUROC 0.03 to 0.42. The collapsed cluster freezes around a real ID anchor point that sits inside the ID cloud (anchor-to-ID-mean distance 7.75 vs median ID radius 9.51, evaluation stream seed 43), so a distance / density score assigns it a lower (more-in-distribution) value than typical spread-out ID frames (Mahalanobis median ID 122 vs collapsed-OOD 83). A collapse is a second-order anomaly (variance drops, location does not move), and first-order location detectors are structurally blind to it. On the **shift** scenario the location detectors (Mahalanobis, RMD, unnormalized KNN, both RND forms) and the PHM detector all separate the streams, because the shifted region's within-window spread also differs.
 
 ## Notes
 
 - The PHM rolling-spread detector targets the collapse / frozen-embedding failure (second-order: variance drops). It is location-invariant by construction (watches the trace of the windowed covariance, not absolute position).
 - Mahalanobis / RMD / KNN target location shift (first-order: the embedding moves to a new region). On a pure collapse with no mean shift they are at-or-below chance; on a shift they are strong. The two scenarios make this contrast explicit.
-- L2-normalized KNN (Sun et al. 2022 default, the supercombo-blindspot default) projects onto the unit sphere and discards the radial magnitude. It is at-or-below chance on BOTH scenarios here because the synthetic shift lives in magnitude; the unnormalized variant recovers it. Both are reported so this is visible rather than buried.
-- RND captures the shift (closed-form ridge predictor and gradient-trained MLP predictor agree) but NOT the collapse, for the same in-cloud-anchor reason as the distance baselines: the predictor reproduces the target well on the in-distribution anchor.
-- Latency: the closed-form detectors cost 0.46 to 5.23 us/frame (fit + score amortised over the stream). The gradient-trained RND costs 381 us/frame because each fit trains an MLP for 300 Adam steps; it is reported for correctness corroboration, not as a latency contender.
-- Both scenarios are synthetic: these numbers bound the detectors' structural coverage, not their accuracy on a real policy.
+- L2-normalized KNN (Sun et al. 2022 default, the supercombo-blindspot default) projects onto the unit sphere and discards the radial magnitude. It is at-or-below chance on both scenarios here because the synthetic shift lives in magnitude; the unnormalized variant recovers it. Both are reported so the difference is visible.
+- RND captures the shift (closed-form ridge predictor and gradient-trained MLP predictor agree) but not the collapse, for the same in-cloud-anchor reason as the distance baselines: the predictor reproduces the target well on the in-distribution anchor.
+- Latency: the closed-form detectors cost 0.46 to 5.23 us/frame (fit + score amortised over the stream). The gradient-trained RND costs 381 us/frame because each fit trains an MLP for 300 Adam steps; it is reported to corroborate correctness, and is not a latency comparison.
+- Both scenarios use synthetic streams: these numbers describe the detectors' structural coverage on synthetic data.
