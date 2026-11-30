@@ -5,7 +5,8 @@ embeddings and raises `OK`, `DEGRADED`, `INTERVENE`, or `STOP` (each with a
 human-readable reason and a recommended action) when the policy's internal state freezes
 or collapses.** It is for engineers running a learned controller on a robot who need a
 health signal for it. On the GO2, PHM runs as an advisory monitor next to the policy: its
-verdicts are published and recorded.
+verdicts are published and recorded. The recovery output (`/phm/cmd_vel`) is not connected
+to the robot: it reached nothing, and no recovery action was exercised on hardware.
 
 ## What problem this solves
 
@@ -65,8 +66,8 @@ subsection below.
 |---|---|---|---|---|
 | 2026-10-06 | Shadow mode, standing robot | stand-v3 shadow policy on live `/lowstate`; `freeze_obs` and `stop` faults induced in software, 5 trials each | `STOP` in 5 of 5 trials for both faults; nominal 0 non-OK of 6,001 `/phm/health` messages | [2026-10-06 trial](#2026-10-06-shadow-mode-standing-robot), `docs/go2/` figures |
 | 2026-10-09 | Live-sensor stale-input check | stand-v3 shadow policy, external operator in control, one `freeze_sensors` trial | first violating OOD verdict 0.240 s, `STOP` 0.566 s; nominal 1,200 of 1,200 health messages `OK` | [2026-10-09 trial](#2026-10-09-live-sensor-stale-input-check) |
-| 2026-10-17 | Scripted walking and partial sensor faults | stand-v3 shadow policy on a robot walking under its own sport controller, 352 s of scripted motion | 7,045 of 7,045 health messages `OK`; `freeze_sensors` `STOP` 5/5 while walking | [2026-10-17 walking trial](#2026-10-17-scripted-walking-and-partial-sensor-faults) |
-| 2026-10-17 | Phoenix model_2750 in control | Phoenix walking policy in control, PHM advisory on its latent, 1 drill and 4 walks | 0 of 2,445 latent-detector verdicts and 0 of 2,451 stale-check verdicts violating | [2026-10-17 in-control trial](#2026-10-17-phoenix-model_2750-in-control-stand-and-short-walks) |
+| 2026-10-17 | Scripted walking and partial sensor faults | stand-v3 shadow policy on a robot walking under its own sport controller, 352 s of scripted motion | 7,045 of 7,045 health messages `OK`; `freeze_sensors` `STOP` 5/5 while walking; `gyro_stuck`/`joint_stuck` caught by the stale-input check 5/5, latent detector late (first violation 6.3 to 21.5 s) or 0/5 | [2026-10-17 walking trial](#2026-10-17-scripted-walking-and-partial-sensor-faults) |
+| 2026-10-17 | Phoenix model_2750 in control | Phoenix walking policy in control, PHM advisory on its latent, 1 drill and 4 walks | 0 of 2,445 latent-detector verdicts and 0 of 2,451 stale-check verdicts violating (no false alarms); faults replayed offline only; drift, clipping, noise and spikes not detected | [2026-10-17 in-control trial](#2026-10-17-phoenix-model_2750-in-control-stand-and-short-walks) |
 
 ### 2026-10-06: shadow mode, standing robot
 
@@ -115,7 +116,7 @@ the policy's own last-action term, so the latent becomes exactly constant, which
 easiest case for this detector. `stop` removes the embedding stream, so it exercises
 liveness checks rather than the latent statistics.
 
-**Moving to still.** A rolling-spread collapse detector calibrated on a still robot could
+**Moving to still (open).** A rolling-spread collapse detector calibrated on a still robot could
 read "the robot is still" as "the policy collapsed" when the robot goes from moving to
 still. This was tested on 2026-10-17: no alarm after 16 stops in shadow mode or 4 stops
 with the policy in control, with a thin margin after the stops (see below). The opposite
@@ -161,7 +162,7 @@ rate. Nominal CPU use, as percentages of one core, was 4.91% for the detectors,
 
 `STOP` was a software health verdict only. No recovery node or motion-command
 publisher ran, and cleanup left no PHM processes or `/phm/cmd_vel` publisher.
-The trial recorded health verdicts; it did not record the robot's trajectory. The
+The trial recorded health verdicts; it did not quantify the robot's trajectory, a walking policy in control, physical recovery, or early warning of a real failure. The
 calibrated threshold describes this particular shadow-policy sensor stream.
 
 ### 2026-10-17: scripted walking and partial sensor faults
@@ -197,7 +198,7 @@ flags a gyro group or a joint's q and dq that repeat exactly for more than 5 or 
 ticks. The limits were set from the longest healthy repeat in two standing trials
 (1 and 6 ticks) before any held-out data was scored; on 0.51 h of held-out healthy
 recordings (walking included) it raised no alarm, with a longest healthy run of 7 ticks.
-It detects values held exactly.
+It only detects values held exactly; a sensor that drifts, saturates or adds noise while stuck is not covered.
 
 The dead-topic adapters fired 2 s after startup in every earlier trial, before DDS
 discovery completed (2 to 3 s). `dead_startup_grace_sec` (5 s for the GO2) removed
@@ -225,7 +226,7 @@ session. It used the fixed threshold from the 2026-10-06 stands, the stale-input
 on `/lowstate` (`phm_go2_stale_monitor`) and the dead-topic and rate detectors.
 `phm_recovery` was not running. PHM was advisory only, and nothing it published reached
 the robot. The script is `phoenix_live_session.sh`. The tables cover the five runs that have both the
-policy log and the PHM bag: one drill and four walks.
+policy log and the PHM bag: one drill and four walks. Later drills that only gated a walk are not included.
 
 | Item | Result |
 | --- | --- |
@@ -251,7 +252,7 @@ its own action. All five runs give 5 stand phases; the four walks give 4 walk an
 | `joint_stuck` (FL calf) | latent never, stale 0.26 | latent never, stale 0.26 | latent never, stale 0.26 |
 
 The healthy replay of the same runs gave 0 violations in every phase, so these latencies
-belong to the injected faults.
+are not inherited alarms.
 
 **Faults that are not exact freezes** were replayed the same way: the raw readings were
 changed and the observation rebuilt with the robot's own builder. The detectors were not
@@ -272,8 +273,8 @@ of the onset.
 
 Both detectors look for one thing: an input or a latent that stops changing. They detect
 exact freezes and held values. A sensor that drifts, saturates, spikes or stays noisy keeps
-the latent moving, and the policy's output moved by up to 6.9 action units (1.7 rad of
-joint target) in those episodes.
+the latent moving, so neither detector sees it, even when the policy's output moved by up
+to 6.9 action units (1.7 rad of joint target) in those episodes.
 
 **Scope of the in-control runs.**
 
@@ -483,13 +484,14 @@ bit for bit. The tests pin those behaviors with fixtures.
 - The stand-up in the in-control runs was a scripted ramp, and the faults for those runs
   were replayed offline on the recordings.
 - Faults on the robot were induced in software.
+- No real (not induced) policy failure, physical recovery, or early warning before a behavioral failure has been tested.
 - After four stops with the policy in control, no alarm was raised, and the raw spread
   dipped below the threshold after every stop.
 - In offline replay on the walking policy's own runs, neither detector caught drift,
   clipping, noisy holds or spikes at any tested severity, standing or walking (table
   above). Both detectors target exact freezes and held values.
 - `phm_recovery` has run on the onboard computer in the isolated synthetic graph above;
-  its `/phm/cmd_vel` output was observed there.
+  its `/phm/cmd_vel` output was observed there. On the robot, `/phm/cmd_vel` reached nothing: the recovery output is not connected to the robot, and no recovery action was exercised on hardware.
 
 ## License
 

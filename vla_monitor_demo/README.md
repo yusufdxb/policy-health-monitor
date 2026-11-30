@@ -86,7 +86,7 @@ coupled (both rise monotonically with alpha at a similar rate), so the embedding
 cannot deviate arbitrarily far ahead of the output. The early warning comes from
 pairing a sensitive monitor tripwire (trip just above the
 clean false-positive floor) with a meaningful output-failure level (halfway to
-worst case). The levels are fixed in advance: the
+worst case). The levels are not tuned to the result: the
 harness reports whatever gap the measurement gives, including zero or negative,
 and the test suite asserts the measured lead-time is non-negative.
 

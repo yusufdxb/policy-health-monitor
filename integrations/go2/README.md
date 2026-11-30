@@ -251,7 +251,7 @@ How the numbers are defined:
 - The five-trial threshold and nominal alarm counts describe the standing-still state. The
   follow-up separately calibrated 3,001 live shadow embeddings at 50.02 Hz, then measured
   60 seconds with all 1,200 health messages `OK` and no violating verdicts among 3,000 OOD
-  verdicts. Motion was covered by the 2026-10-17 trials, described in the top-level README.
+  verdicts. Neither calibration establishes performance across motions; the 2026-10-17 trials (top-level README) cover scripted walking and four 2 s policy walks.
 - All faults were induced in software. `freeze_obs` holds the whole observation
   constant, including the last-action term, so the latent becomes exactly constant: the
   easiest case for a rolling-spread detector. A stale sensor feeding a policy whose
@@ -263,7 +263,7 @@ How the numbers are defined:
 - A rolling-spread collapse detector calibrated on a still robot could read "the robot is
   still" as "the policy collapsed" when the robot goes from moving to still. On 2026-10-17
   there was no alarm after 16 stops in shadow mode or 4 stops with the policy in control
-  (top-level README).
+  (top-level README), with a thin margin after the stops.
 - The opposite change was recorded once, in an earlier 0.1.x trial calibrated with the
   robot lying down: when the operator stood the robot up, the rolling spread peaked at
   about 80,000 times its lying-down median and settled about 1.6 times higher while
@@ -271,6 +271,8 @@ How the numbers are defined:
   verdicts violating). The test is one-sided, so a burst of variance never raises it.
 - `phm_recovery` was not launched in these trials; they measure the health verdict.
   `phm_recovery` ran in the isolated synthetic graph described in the top-level README.
+  On the robot, `/phm/cmd_vel` reached nothing: the recovery output is not connected to the
+  robot, and no recovery action was exercised on hardware.
 - The five-trial run used the 0.2.0 C++ executables described here (shadow node,
   probe, detectors, arbiter and OOD node) at commit `54cc61a`. The single stale-sensor
   trial used deployed source `017bc0f`. The stand-up observation above comes from an
