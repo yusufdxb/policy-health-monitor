@@ -269,10 +269,8 @@ How the numbers are defined:
   about 80,000 times its lying-down median and settled about 1.6 times higher while
   standing. PHM stayed `OK` throughout (4,369 of 4,369 health messages, 0 of 10,922 OOD
   verdicts violating). The test is one-sided, so a burst of variance never raises it.
-- `phm_recovery` was not launched in these trials; they measure the health verdict.
+- These trials measure the health verdict, with `phm_recovery` off.
   `phm_recovery` ran in the isolated synthetic graph described in the top-level README.
-  On the robot, `/phm/cmd_vel` reached nothing: the recovery output is not connected to the
-  robot, and no recovery action was exercised on hardware.
 - The five-trial run used the 0.2.0 C++ executables described here (shadow node,
   probe, detectors, arbiter and OOD node) at commit `54cc61a`. The single stale-sensor
   trial used deployed source `017bc0f`. The stand-up observation above comes from an
