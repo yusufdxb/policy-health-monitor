@@ -2,8 +2,6 @@
 
 A C++ runtime watchdog for learned robot policies. It reads the policy's own internal embeddings and raises `OK`, `DEGRADED`, `INTERVENE` or `STOP`, each with a reason and a recommended action, when the policy's internal state freezes or collapses. On the Unitree GO2 it runs as an advisory monitor next to the policy: its verdicts are published and recorded, and nothing in it commands the robot.
 
-## Headline result
-
 **10 of 10 induced faults detected on the GO2, with zero false alarms, by a C++ watchdog that reads a learned policy's internals.**
 
 Shadow mode on a standing robot: freeze_obs and stop faults induced in software, 5 trials each, every one raising a STOP verdict, and 0 non-OK of 6,001 health messages with no fault. Policy forward pass p50 0.079 ms on the robot's onboard CPU during the trial. Advisory: verdicts are published and recorded.
