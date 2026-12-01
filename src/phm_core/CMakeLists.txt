@@ -95,7 +95,7 @@ if(PHM_TORCH_FOUND)
   set_target_properties(phm_core PROPERTIES INSTALL_RPATH "${TORCH_INSTALL_PREFIX}/lib")
 endif()
 
-# The README's concrete example, built so its printed numbers stay verified.
+# The concrete example in docs/RESULTS.md, built so its printed numbers stay verified.
 add_executable(phm_collapse_example examples/collapse_example.cpp)
 target_link_libraries(phm_collapse_example phm_core)
 

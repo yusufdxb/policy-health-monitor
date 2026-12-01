@@ -20,7 +20,7 @@ The results of the trials are in [docs/RESULTS.md](../../docs/RESULTS.md#on-a-re
 | `phm_go2_probe` (`src/probe.cpp`) | `calibrate`: threshold from live latents. `record`: every `/phm/health`, `/phm/verdicts`, and embedding arrival to JSONL. Subscriber only. |
 | `phm_go2_detectors.yaml` | `phm_detectors` parameters: rate and dead-topic checks on the robot's state topics and the latent, plus CPU, memory, and GPU-temperature limits. |
 | `phm_go2_summarize` (`tools/summarize_session.cpp`) | Reduces a session directory to one JSON object. No ROS needed. |
-| `phm_go2_plot` (`tools/plot_session.cpp`) | Renders the README figures (SVG) from a session directory. No ROS needed. |
+| `phm_go2_plot` (`tools/plot_session.cpp`) | Renders the figures in docs/RESULTS.md (SVG) from a session directory. No ROS needed. |
 | `phoenix_shadow_replay` (`src/shadow_replay.cpp`) | Runs the shadow policy offline on a recorded or synthetic `/lowstate` sequence (`.npz`) and saves every observation, action and latent, for parity checks. |
 | `phoenix_live_session.sh` | PHM around a Phoenix policy that is in control of the robot: the policy node publishes its own latent, and this script runs the detectors, the OOD node with a fixed threshold from earlier data, the stale-input check, the arbiter and a recorder of the light topics, until `<out_dir>/STOP` exists. No shadow policy. |
 | `phm_go2_stale_monitor` (`src/stale_monitor_node.cpp`) | The stale-input check on live `/lowstate` without a shadow policy; publishes `/phm/verdicts` (source `stale:/lowstate`). |

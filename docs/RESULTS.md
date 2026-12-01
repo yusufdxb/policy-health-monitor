@@ -2,6 +2,22 @@
 
 Detail moved from the top-level README: the example, every on-robot trial, and the benchmark.
 
+## What problem this solves
+
+A learned policy has no error code. When it drifts out of distribution it keeps
+publishing confident, well-formed commands, and the first visible symptom is the robot
+already doing the wrong thing. A watchdog on the policy's *output* only fires after that
+point, and a watchdog on the input images misses the case where the scene looks normal
+but the policy's internal state has quietly frozen.
+
+PHM taps the hidden state instead. It tracks the trace of the rolling covariance of the
+policy embedding, so a frozen or collapsed internal state shows up as a variance drop
+even though the embedding never leaves the in-distribution region. Detector verdicts,
+node health, and sensor health are then fused by a worst-wins arbiter into one health
+signal, with hysteresis so a single noisy frame does not stop the robot.
+
+It is for engineers running a learned controller on a robot who need a health signal for it.
+
 ## Concrete example
 
 A healthy policy stream, then the same policy collapsing at frame 200. The threshold is
@@ -196,7 +212,7 @@ PHM watched the executing policy's own latent. The policy node published its 384
 hidden layers to `/policy/embedding`, with live parity checks against a separate ONNX
 session. It used the fixed threshold from the 2026-10-06 stands, the stale-input check
 on `/lowstate` (`phm_go2_stale_monitor`) and the dead-topic and rate detectors.
-PHM ran advisory, with `phm_recovery` off, and its outputs were recorded. The script is `phoenix_live_session.sh`. The tables cover the five runs that have both the
+PHM ran advisory, with `phm_recovery` off, and its outputs were recorded. The script is `phoenix_live_session.sh`. The lists below cover the five runs that have both the
 policy log and the PHM bag: one drill and four walks. Later drills that only gated a walk are not included.
 
 - **Policy runs**: 1 drill (250 ticks at 50 Hz) and 4 walks (549 to 551 ticks); no fall, no abort during policy control, 0 action-limit or slew clips
@@ -211,7 +227,7 @@ policy log and the PHM bag: one drill and four walks. Later drills that only gat
 observations at the middle of each phase, never on the robot. The deployed detectors
 and limits were used, with no recalibration. Freeze faults ran the policy open loop on
 its own action. All five runs give 5 stand phases; the four walks give 4 walk and
-4 after-stop phases. The table shows first-violation latency in seconds.
+4 after-stop phases. The list shows first-violation latency in seconds.
 
 - **`freeze_obs`**: Standing: latent 0.34 to 0.48, stale 0.12; Walking: latent 0.62, stale 0.12; After the stop: latent 0.30 to 0.48, stale 0.12
 - **`freeze_sensors`**: Standing: latent 0.36 to 0.48, stale 0.12; Walking: latent 0.68 to 1.94, stale 0.12; After the stop: latent 0.28 to 0.52, stale 0.12

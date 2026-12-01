@@ -1,6 +1,6 @@
 // Copyright 2026 Yusuf Guenena. MIT License.
 // Rolling-spread calibration (ported from phm_core/tests/test_calibration.py)
-// plus bit-exact parity with NumPy on the README example.
+// plus bit-exact parity with NumPy on the docs/RESULTS.md example.
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -110,7 +110,7 @@ TEST(LocoFpr, MatchesNumpyOnRandomCorpora)
   EXPECT_DOUBLE_EQ(res.fpr_max, 0.06521739130434782);
 }
 
-// The README example, bit-for-bit against the NumPy implementation: healthy
+// The docs/RESULTS.md example, bit-for-bit against the NumPy implementation: healthy
 // stream then a collapse at frame 200, threshold at the 1st percentile.
 TEST(ReadmeExample, ReproducesNumpyNumbers)
 {

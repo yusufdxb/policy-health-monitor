@@ -4,7 +4,9 @@ A C++ runtime watchdog for learned robot policies. It reads the policy's own int
 
 ## Headline result
 
-**10 of 10 induced faults detected on the GO2, with zero false alarms, by a C++ watchdog that reads a learned policy's internals.**<br><sub>Shadow mode on a standing robot: freeze_obs and stop faults induced in software, 5 trials each, every one raising a STOP verdict, and 0 non-OK of 6,001 health messages with no fault. Policy forward pass p50 0.079 ms on the robot's onboard CPU during the trial. Advisory: verdicts are published and recorded.</sub>
+**10 of 10 induced faults detected on the GO2, with zero false alarms, by a C++ watchdog that reads a learned policy's internals.**
+
+Shadow mode on a standing robot: freeze_obs and stop faults induced in software, 5 trials each, every one raising a STOP verdict, and 0 non-OK of 6,001 health messages with no fault. Policy forward pass p50 0.079 ms on the robot's onboard CPU during the trial. Advisory: verdicts are published and recorded.
 
 ## What it does
 
@@ -20,10 +22,10 @@ A C++ runtime watchdog for learned robot policies. It reads the policy's own int
 |---|---|---|
 | Induced faults reaching STOP | 10 of 10 | GO2, standing, shadow mode |
 | Non-OK health messages, no fault | 0 of 6,001 | GO2, standing, 300 s |
-| Median time to STOP, freeze_obs fault | 0.57 s | 5 trials |
-| Median time to STOP, stop fault | 2.10 s | 5 trials |
+| Median time to STOP, frozen observation | 0.57 s | 5 trials |
+| Median time to STOP, stopped policy process | 2.10 s | 5 trials |
 | Policy forward pass p50 | 0.079 ms | GO2 onboard CPU |
-| Violating verdicts, policy in control | 0 of 2,445 | 1 stand, 4 short walks, advisory |
+| Latent-detector violations, policy in control | 0 of 2,445 | 1 stand, 4 short walks, advisory |
 | Collapse benchmark AUROC | 1.000 | Synthetic streams |
 | Fault to zero velocity | 0.48 to 0.49 s | Synthetic chain, desktop |
 
@@ -43,7 +45,7 @@ This builds the ROS-independent library, the benchmark and the tests (needs a C+
 
 ![PHM signal flow, from policy internals through the OOD detectors and worst-wins arbiter to the recovery layer](docs/architecture.png)
 
-Ten C++ packages: messages, the ROS-independent core, detectors, two OOD nodes, the arbiter, the recovery layer, a synthetic stream publisher and the GO2 integration (`integrations/go2/`, which runs a shadow-mode policy and a fault-injection trial runner).
+Ten C++ packages: messages, the ROS-independent core, offline tools (`phm_tools`), detectors, two OOD nodes, the arbiter, the recovery layer, a synthetic stream publisher and the GO2 integration (`integrations/go2/`, which runs a shadow-mode policy and a fault-injection trial runner).
 
 ## Validation
 
@@ -61,8 +63,8 @@ Ten C++ packages: messages, the ROS-independent core, detectors, two OOD nodes, 
 
 - Advisory only: PHM publishes and records verdicts and does not command the robot. The recovery output was exercised only in an isolated synthetic graph.
 - The on-robot faults were induced in software or replayed offline, on one GO2, standing or on short scripted walks.
-- It detects inputs or latents that stop changing exactly. Drift, clipping, noise and spikes were not detected at any tested severity.
-- The 10 of 10 result is for the easiest case, an exactly frozen latent in shadow mode on a standing robot, with the threshold calibrated on that standing state.
+- Both detectors look for inputs or latents that stop changing exactly. In offline replay on the walking policy's runs, drift, clipping and spikes went undetected at every tested severity, and noisy holds were detected in 2 of 39 episodes.
+- Of the 10 faults, 5 are an exactly frozen latent, the easiest case for this detector, and 5 are a silenced policy process caught by liveness checks; the threshold was calibrated on the standing state.
 - The benchmark numbers come from synthetic policy streams.
 
 ## Documentation

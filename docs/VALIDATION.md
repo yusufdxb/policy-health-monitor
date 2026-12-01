@@ -3,7 +3,7 @@
 Evidence per component, moved from the top-level README.
 
 
-- **Test suites**: Evidence: colcon on Humble: 267 tests in 10 packages, 0 failures (gtest, including live rclcpp-graph tests of the detectors, OOD, arbiter and recovery nodes, plus ament lint). Standalone CMake, no ROS: 20 CTest entries (145 gtest cases and the README example), 0 failures; Environment: Desktop, ROS 2 Humble (colcon) and standalone CMake
+- **Test suites**: Evidence: colcon on Humble: 267 tests in 10 packages, 0 failures (gtest, including live rclcpp-graph tests of the detectors, OOD, arbiter and recovery nodes, plus ament lint). Standalone CMake, no ROS: 20 CTest entries (145 gtest cases and the docs/RESULTS.md example), 0 failures; Environment: Desktop, ROS 2 Humble (colcon) and standalone CMake
 - **ROS 2 graph**: Evidence: 10 `ament_cmake` packages build with `colcon` on Humble; the install overlay passes `scripts/check_install_overlay.sh`. On the GO2's onboard computer (aarch64) the C++ tree builds 10/10, `phm_core` (160 tests) and `phm_go2` (35 tests) pass, and an offline replay of the shadow policy matches the desktop reference (sensor observation terms bit-identical, action and latent within 2e-6); Environment: Desktop and GO2 onboard computer (aarch64)
 - **Benchmark: collapse failure**: Evidence: PHM AUROC 1.000 (95% CI [1.000, 1.000]), FPR@95 0.000. Best baseline is KNN at AUROC 0.419; the rest are 0.03 to 0.12; Environment: Synthetic policy streams
 - **Benchmark: shift failure**: Evidence: PHM AUROC 1.000, and Mahalanobis, Relative Mahalanobis, unnormalized KNN and both RND forms also 1.000; Environment: Synthetic policy streams
@@ -29,7 +29,7 @@ Release 0.2.0 (2026-10-06): the C++ runtime and the first onboard GO2 trial; see
 - After four stops with the policy in control, no alarm was raised, and the raw spread
   dipped below the threshold after every stop.
 - In offline replay on the walking policy's own runs, neither detector caught drift,
-  clipping, noisy holds or spikes at any tested severity, standing or walking (table
-  above). Both detectors target exact freezes and held values.
+  clipping or spikes at any tested severity, standing or walking, and noisy
+  holds were caught by the latent detector in 2 of 39 episodes (see docs/RESULTS.md). Both detectors target exact freezes and held values.
 - `phm_recovery` has run on the onboard computer in the isolated synthetic graph above;
   its `/phm/cmd_vel` output was observed there.
