@@ -1,5 +1,5 @@
 // Copyright 2026 Yusuf Guenena. MIT License.
-// phm_go2_plot <session_dir> --out <dir>: render the README figures of an
+// phm_go2_plot <session_dir> --out <dir>: render the docs/RESULTS.md figures of an
 // onboard session as SVG and print the numbers they show. With fault trials it
 // writes go2_freeze_fault.svg and go2_stop_fault.svg (plus go2_sensors_fault.svg
 // when freeze_sensors trials exist); it always ends with

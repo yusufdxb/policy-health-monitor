@@ -1,5 +1,5 @@
 // Copyright 2026 Yusuf Guenena. MIT License.
-// The README's concrete example: a healthy stream, then the same policy
+// The concrete example in docs/RESULTS.md: a healthy stream, then the same policy
 // collapsing at frame 200, with the threshold calibrated on the healthy phase
 // at its 1st percentile.
 #include <cmath>
