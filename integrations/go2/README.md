@@ -8,8 +8,7 @@ latent. A trial script calibrates PHM on that latent, records a nominal window, 
 runs repeated induced faults. Two tools turn the recorded trial into numbers and
 figures. Everything here is the colcon package `phm_go2` (C++).
 
-The results of the trials are in the top-level
-[README](../../README.md#on-a-real-robot). This page is how to reproduce it.
+The results of the trials are in [docs/RESULTS.md](../../docs/RESULTS.md#on-a-real-robot). This page is how to reproduce it.
 
 ## Files
 
@@ -251,7 +250,7 @@ How the numbers are defined:
 - The five-trial threshold and nominal alarm counts describe the standing-still state. The
   follow-up separately calibrated 3,001 live shadow embeddings at 50.02 Hz, then measured
   60 seconds with all 1,200 health messages `OK` and no violating verdicts among 3,000 OOD
-  verdicts. Neither calibration establishes performance across motions; the 2026-10-17 trials (top-level README) cover scripted walking and four 2 s policy walks.
+  verdicts. Neither calibration establishes performance across motions; the 2026-10-17 trials (docs/RESULTS.md) cover scripted walking and four 2 s policy walks.
 - All faults were induced in software. `freeze_obs` holds the whole observation
   constant, including the last-action term, so the latent becomes exactly constant: the
   easiest case for a rolling-spread detector. A stale sensor feeding a policy whose
@@ -263,14 +262,14 @@ How the numbers are defined:
 - A rolling-spread collapse detector calibrated on a still robot could read "the robot is
   still" as "the policy collapsed" when the robot goes from moving to still. On 2026-10-17
   there was no alarm after 16 stops in shadow mode or 4 stops with the policy in control
-  (top-level README), with a thin margin after the stops.
+  (docs/RESULTS.md), with a thin margin after the stops.
 - The opposite change was recorded once, in an earlier 0.1.x trial calibrated with the
   robot lying down: when the operator stood the robot up, the rolling spread peaked at
   about 80,000 times its lying-down median and settled about 1.6 times higher while
   standing. PHM stayed `OK` throughout (4,369 of 4,369 health messages, 0 of 10,922 OOD
   verdicts violating). The test is one-sided, so a burst of variance never raises it.
 - These trials measure the health verdict, with `phm_recovery` off.
-  `phm_recovery` ran in the isolated synthetic graph described in the top-level README.
+  `phm_recovery` ran in the isolated synthetic graph described in docs/RESULTS.md.
 - The five-trial run used the 0.2.0 C++ executables described here (shadow node,
   probe, detectors, arbiter and OOD node) at commit `54cc61a`. The single stale-sensor
   trial used deployed source `017bc0f`. The stand-up observation above comes from an
