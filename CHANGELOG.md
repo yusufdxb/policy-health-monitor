@@ -6,6 +6,27 @@ All notable changes to this project are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Added
+- `phm_core` temporal, distributional, dynamics-consistency and fusion detectors (all C++17,
+  ROS-independent, zero-allocation steady-state scoring, strict calibration/evaluation split):
+  - `ChannelBoundsDetector` and `FirstDiffJumpDetector` (simple per-channel and jump baselines)
+  - `CusumDriftDetector` and `EwmaDriftDetector` (two-sided leaky Page's CUSUM and EWMA drift)
+  - `WindowedRepeatDetector` (sliding-window repeat fraction for continuous and intermittent freezes)
+  - `ClippingSaturationDetector` (unknown-cap extremal-touch saturation rate)
+  - `RoughnessVarianceDetector` (Von Neumann roughness ratio, difference RMS and log-variance collapse for noisy holds)
+  - `ShrinkageMahalanobisDetector` (Ledoit-Wolf analytical shrinkage covariance Mahalanobis with optional EWMA smoothing) and `TwoSidedSpreadDetector` (collapse + variance surge)
+  - `DynamicsConsistencyDetector` (joint kinematic `dq - Delta q / dt` residual + CUSUM + windowed RMS, ridge-regularized 1-step linear state-action AR residual, and action jitter)
+  - `ConformalFusionDetector` (split-conformal quantile-calibrated worst-wins fusion with `VerdictData` + `Hysteresis` integration for advisory arbitration)
+- Unit tests `test_signal_detectors` and `test_distributional_fusion` in `phm_core`.
+- `phm_fault_benchmark` in `benchmark/`: deterministic C++ 11-class multi-fault benchmark
+  (`benchmark/results_multifault.csv`, `benchmark/RESULTS_MULTIFAULT.md`) with strict 3-way
+  zero-leakage splits (`cal_fit`, `cal_thresh`, `eval_clean`, held-out fault sweeps),
+  stratified bootstrap 95% CIs, FA/h, TPR@FPR, detection latency, and per-tick compute
+  overhead; checked by `scripts/check_benchmark_reproduces.sh`.
+- `phm_go2_fault_eval` in `integrations/go2/tools/`: ROS-free C++ offline evaluator for
+  recorded GO2 `.npz` telemetry with chronological calibration/evaluation holdouts and
+  non-exact fault severity sweeps.
+- `docs/JANUARY_HARDWARE_VALIDATION_PROTOCOL.md`: pre-registered advisory-only January
+  hardware validation protocol for long-duration clean FA/h and natural physical failures.
 - GO2 shadow integration: a third software-induced fault, `freeze_sensors`. The policy is
   fed the sensor reading of the first faulted tick (observation terms 0 to 35) together
   with its own live previous action (terms 36 to 47), so the latent need not become

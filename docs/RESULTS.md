@@ -257,6 +257,49 @@ exact freezes and held values. A sensor that drifts, saturates, spikes or stays 
 the latent moving, so neither detector sees it, even when the policy's output moved by up
 to 6.9 action units (1.7 rad of joint target) in those episodes.
 
+**Expanded temporal, distributional, dynamics-consistency and conformal-fusion replay.**
+To address the non-exact blind spot, `phm_core` adds modular C++ detectors (`FirstDiffJump`,
+`CusumDrift`, `EwmaDrift`, `WindowedRepeat`, `ClippingSaturation`, `RoughnessVariance`,
+`ShrinkageMahalanobis`, `TwoSidedSpread`, `DynamicsConsistency` covering kinematic
+`dq - Delta q / dt` and ridge-regularized 1-step linear state-action residuals, and
+`ConformalFusionDetector`). Evaluated offline with `phm_go2_fault_eval` on the recorded
+Phoenix hardware runs under a strict chronological zero-leakage split (fit on early drills
+and 1 walk; threshold/conformal calibration on 1 disjoint drill + 1 disjoint walk; held-out
+evaluation on the final 2 drills + 2 walks, 1,194 post-warmup ticks = 23.88 s, target
+per-frame FPR 0.002, pre-specified cross-session margin 2.0):
+
+- **Compute cost (all 9 fused detectors + conformal fusion):** p50 5.00 us, p99 5.13 us per
+  50 Hz tick on desktop C++.
+- **Clean held-out false alarms:** `StaleSignal`, `WindowedRepeat`, `ClippingSaturation`,
+  and `KinematicConsistency` each raised 0 false alarms (0.0 FA/h). `ConformalFusion` at
+  margin 2.0 raised 1 clean alarm episode (27 ticks of 1,194, 150.8 FA/h due to the short
+  23.88 s denominator and 1-walk calibration set); at a stricter 2.85 threshold it raised
+  0 false alarms (0.0 FA/h) while still detecting 87 of 160 active non-exact episodes (54.4%).
+- **Non-exact active-corruption episodes (160 of 192 total; 32 clipping episodes during
+  standing had zero signal difference from clean):** `ConformalFusion` (margin 2.0) detected
+  **108 of 160 active episodes (67.5%)** vs **16 of 160 (10.0%)** for deployed `StaleSignal`:
+  - `gyro_spike`: AUROC 1.000, 24/24 detected (median latency 0.000 s) vs `StaleSignal` 0/24
+  - `intermittent_freeze` (3, 8, 15 / 25 ticks): AUROC 0.978, 19/24 detected (`WindowedRepeat`
+    alone AUROC 0.996, 24/24 at 0.0 FA/h) vs `StaleSignal` 16/24 (missed all 3/25 episodes)
+  - `gyro_drift`: AUROC 0.927, 20/24 detected (median 0.53 s) vs `StaleSignal` 0/24
+  - `joint_drift`: AUROC 0.842, 14/24 detected (`ArDynamicsResidual` AUROC 0.893, 18/24) vs
+    `StaleSignal` 0/24
+  - `gyro_stuck_noisy`: AUROC 0.794, 13/24 detected (`RoughnessVariance` AUROC 0.858, 16/24)
+    vs `StaleSignal` 0/24
+  - `joint_stuck_noisy`: AUROC 0.707, 6/24 detected (`RoughnessVariance` AUROC 0.755, 16/24;
+    `KinematicConsistency` AUROC 0.738) vs `StaleSignal` 0/24
+  - `gyro_clip` (8 active of 24): AUROC 0.618, 6/8 active detected (`ClippingSaturation` AUROC
+    0.669, 6/8 at 0.0 FA/h) vs `StaleSignal` 0/8
+  - `joint_dq_clip` (8 active of 24): AUROC 0.594, 6/8 active detected (`ClippingSaturation`
+    AUROC 0.607, 4/8 at 0.0 FA/h) vs `StaleSignal` 0/8
+- **Exact freezes (`freeze_sensors`, `gyro_stuck`, `joint_stuck`):** `ConformalFusion`
+  preserved 24/24 detection (AUROC 0.986 to 0.994, median latency 0.12 to 0.34 s).
+
+All fault episodes above remain **injected offline on recorded hardware telemetry**. Natural
+physical walking failures (friction mismatch, payload, push, slope) have not yet been
+collected and are pre-registered in
+[JANUARY_HARDWARE_VALIDATION_PROTOCOL.md](JANUARY_HARDWARE_VALIDATION_PROTOCOL.md).
+
 **Scope of the in-control runs.**
 
 - The policy was in control for one stand and four 2 s forward walks at 0.3 m/s.
@@ -287,3 +330,21 @@ location detectors are structurally blind to it. On the **shift** failure both t
 baselines and PHM are perfect. The two scenarios make the contrast explicit; PHM covers the
 failure mode the standard baselines miss on these streams. Both scenarios use synthetic
 streams, so these numbers describe the detector's structural coverage on synthetic data.
+
+### Multi-fault benchmark (`phm_fault_benchmark`)
+
+To benchmark the expanded detector suite reproducibly in CI without relying on private lab
+recordings, `benchmark/phm_fault_benchmark` generates coupled 50 Hz synthetic streams (27-D
+sensor state obeying kinematic `q`/`dq` integration + 12-D action + 64-D policy latent)
+with a strict 3-way zero-leakage split (`cal_fit` 3,000 ticks, `cal_thresh` 5,000 ticks,
+`eval_clean` 10,000 ticks = 200 s, plus 124 held-out fault episodes across 11 fault classes).
+Full per-fault tables with bootstrap 95% CIs, TPR at fixed FPR, latency (ticks and seconds),
+FA/h, and per-tick compute overhead are in
+[benchmark/RESULTS_MULTIFAULT.md](../benchmark/RESULTS_MULTIFAULT.md) and reproduced by
+`scripts/check_benchmark_reproduces.sh`.
+
+Headline on synthetic coupled streams: `ConformalFusion` detects **118 of 124 episodes
+(95.2%)** across exact freeze, intermittent freeze, drift, clipping, noisy holds, spikes,
+latent collapse and latent shift (1 clean alarm in 200 s = 18.1 FA/h; 8.04 us p50 / 34.46 us
+p99 per tick), compared to **18 of 124 (14.5%)** for `OodCore` alone and **16 of 124
+(12.9%)** for exact `StaleSignal` alone.

@@ -62,8 +62,10 @@ add_executable(phm_go2_ood_replay tools/ood_replay.cpp)
 target_link_libraries(phm_go2_ood_replay phm_core::phm_core)
 add_executable(phm_go2_stale_replay tools/stale_replay.cpp)
 target_link_libraries(phm_go2_stale_replay phm_core::phm_core)
+add_executable(phm_go2_fault_eval tools/fault_replay_eval.cpp)
+target_link_libraries(phm_go2_fault_eval phm_core::phm_core)
 install(TARGETS phm_go2_summarize phm_go2_plot phm_go2_ood_replay phm_go2_stale_replay
-  DESTINATION ${PHM_GO2_BIN})
+  phm_go2_fault_eval DESTINATION ${PHM_GO2_BIN})
 
 # ---------------------------------------------------------------------------
 # ONNX Runtime layer

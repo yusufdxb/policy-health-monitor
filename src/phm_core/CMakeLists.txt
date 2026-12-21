@@ -34,13 +34,16 @@ set(PHM_CORE_SOURCES
   src/arbiter.cpp
   src/backend_plain.cpp
   src/calibration.cpp
+  src/distributional_detectors.cpp
   src/format.cpp
+  src/fusion.cpp
   src/npy.cpp
   src/numerics.cpp
   src/numpy_random.cpp
   src/ood_core.cpp
   src/recovery.cpp
   src/severity.cpp
+  src/signal_detectors.cpp
   src/sim.cpp
   src/system_metrics.cpp
   src/ziggurat_tables.cpp
@@ -114,12 +117,14 @@ set(PHM_CORE_TESTS
   test_adapters
   test_arbiter
   test_calibration
+  test_distributional_fusion
   test_format
   test_npy
   test_numpy_random
   test_ood_core
   test_recovery
   test_severity_hysteresis
+  test_signal_detectors
   test_sim
   test_system_metrics
 )
