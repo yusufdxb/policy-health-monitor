@@ -31,10 +31,7 @@ target_compile_options(phm_bench PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=
 add_executable(phm_benchmark src/run_benchmark.cpp)
 target_link_libraries(phm_benchmark phm_bench)
 target_compile_options(phm_benchmark PRIVATE -Wall -Wextra -Wpedantic)
-add_executable(phm_fault_benchmark src/run_fault_benchmark.cpp)
-target_link_libraries(phm_fault_benchmark phm_bench)
-target_compile_options(phm_fault_benchmark PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
-install(TARGETS phm_benchmark phm_fault_benchmark DESTINATION bin)
+install(TARGETS phm_benchmark DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)

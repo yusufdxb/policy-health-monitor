@@ -12,7 +12,7 @@ ALLOWED=()
 
 is_allowed() {
   local f
-  for f in ${ALLOWED[@]+"${ALLOWED[@]}"}; do
+  for f in "${ALLOWED[@]}"; do
     [ "$f" = "$1" ] && return 0
   done
   return 1
