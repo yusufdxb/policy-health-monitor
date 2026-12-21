@@ -53,7 +53,7 @@ Ten C++ packages: messages, the ROS-independent core, offline tools (`phm_tools`
 
 | Component | Evidence | Environment |
 |---|---|---|
-| ROS 2 tests | 299 tests in 10 packages, 0 failures | Desktop, Humble |
+| ROS 2 tests | 300 tests in 10 packages, 0 failures | Desktop, Humble |
 | Standalone tests | 22 CTest entries, 0 failures | Desktop, plain CMake |
 | Onboard build | 10 of 10 packages build; 160 + 35 tests pass | GO2 onboard computer |
 | Shadow-mode faults | 10 of 10 reach STOP; 0 false alarms in 6,001 | GO2, standing |

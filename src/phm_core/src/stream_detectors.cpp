@@ -401,7 +401,6 @@ private:
 class RepeatFraction : public StreamDetector
 {
 public:
-  double resolution() const override {return 1.0 / static_cast<double>(window_);}
   RepeatFraction(const SignalLayout & layout, std::size_t window)
   : window_(window)
   {
@@ -428,6 +427,7 @@ public:
   }
 
 protected:
+  double do_resolution() const override {return 1.0 / static_cast<double>(window_);}
   void do_fit(const RecordingRefs &) override
   {
     for (const auto & g : groups_) {
@@ -471,11 +471,6 @@ private:
 class Saturation : public StreamDetector
 {
 public:
-  // One extra tie in the most tolerant channel.
-  double resolution() const override
-  {
-    return 1.0 / (1.0 + *std::max_element(healthy_.begin(), healthy_.end()));
-  }
   explicit Saturation(std::size_t window)
   : window_(window)
   {
@@ -490,6 +485,11 @@ public:
   }
 
 protected:
+  // One extra tie in the most tolerant channel.
+  double do_resolution() const override
+  {
+    return 1.0 / (1.0 + *std::max_element(healthy_.begin(), healthy_.end()));
+  }
   void do_fit(const RecordingRefs & recs) override
   {
     healthy_.assign(nx_, 0);
@@ -1071,8 +1071,7 @@ protected:
     return inner_->update(x, a, z, mode_) / scale_[mode_];
   }
 
-public:
-  double resolution() const override
+  double do_resolution() const override
   {
     return inner_->resolution() / *std::max_element(scale_.begin(), scale_.end());
   }
@@ -1117,6 +1116,14 @@ void StreamDetector::fit(const RecordingRefs & recordings)
   do_fit(recordings);
   fitted_ = true;
   reset();
+}
+
+double StreamDetector::resolution() const
+{
+  if (!fitted_) {
+    throw std::logic_error("stream detector: resolution before fit");
+  }
+  return do_resolution();
 }
 
 double StreamDetector::update(

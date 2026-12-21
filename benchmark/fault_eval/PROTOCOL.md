@@ -74,8 +74,11 @@ Otherwise the simple baselines are recommended.
 
 ## Added after the results (post hoc)
 
-Everything above is unchanged since commit 62b0bd9. After an independent review, these were added
-without changing any detector, window, threshold, fault or primary number:
+Everything above is unchanged since commit 62b0bd9. After an independent review the detector code was
+hardened: a sensor channel that is constant in the fitting data is refused, a constant latent unit is
+ignored, and a count that was always zero while fitting is scaled by one count. No window, setting,
+threshold rule or fault changed, and all earlier numbers, thresholds included, are identical with the
+hardened code. The review also led to these additions:
 
 - the evaluation over all session-level splits of the calibration recordings;
 - the rows that put the existing detectors next to each fusion;

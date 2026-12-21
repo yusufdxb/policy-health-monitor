@@ -77,12 +77,14 @@ public:
   double update(const double * x, const double * a, const double * z, std::size_t mode = 0);
   // Smallest nonzero score a counting detector can produce, 0 for the others.
   // Scales never go below it, so a count that was always zero while fitting
-  // does not turn the first single event into an unbounded score.
-  virtual double resolution() const {return 0.0;}
+  // does not turn the first single event into an unbounded score. It depends on
+  // the fit; throws std::logic_error before fit().
+  double resolution() const;
   // reset(), then one score per tick.
   std::vector<double> score(const StreamRecording & r);
 
 protected:
+  virtual double do_resolution() const {return 0.0;}
   virtual void do_fit(const RecordingRefs & recordings) = 0;
   virtual double do_update(const double * x, const double * a, const double * z) = 0;
   virtual bool uses_action() const {return false;}

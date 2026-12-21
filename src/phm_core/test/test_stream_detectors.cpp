@@ -306,6 +306,24 @@ TEST_F(StreamDetectors, DeadLatentUnitIsIgnored)
   EXPECT_EQ(d->score(r), before);
 }
 
+TEST_F(StreamDetectors, ResolutionNeedsAFit)
+{
+  for (const auto & make : std::vector<std::function<DetectorPtr()>>{
+      []() {return phm_core::make_zscore();},
+      []() {return phm_core::make_repeat_fraction(layout(), 50);},
+      []() {return phm_core::make_saturation();},
+      []() {return phm_core::make_mode_scaled(phm_core::make_saturation());}})
+  {
+    EXPECT_THROW(make()->resolution(), std::logic_error);
+  }
+  const auto repeat = phm_core::make_repeat_fraction(layout(), 50);
+  repeat->fit(refs_);
+  EXPECT_DOUBLE_EQ(repeat->resolution(), 0.02);
+  const auto saturation = phm_core::make_saturation();
+  saturation->fit(refs_);
+  EXPECT_GT(saturation->resolution(), 0.0);
+}
+
 TEST_F(StreamDetectors, FirstRepeatAfterARepeatFreeFitIsNotUnbounded)
 {
   const auto d = phm_core::make_mode_scaled(phm_core::make_repeat_fraction(layout(), 50));
