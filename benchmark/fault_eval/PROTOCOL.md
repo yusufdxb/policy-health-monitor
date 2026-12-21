@@ -71,3 +71,16 @@ Synthetic seed 90 and the 2026-10-06 and 10-17 recordings were used to decide th
 sets, (a) the 95 percent interval of its mean detection minus that of `fusion_baselines` lies
 above zero, and (b) it alarms on no more healthy test recordings than `fusion_baselines`.
 Otherwise the simple baselines are recommended.
+
+## Added after the results (post hoc)
+
+Everything above is unchanged since commit 62b0bd9. After an independent review, these were added
+without changing any detector, window, threshold, fault or primary number:
+
+- the evaluation over all session-level splits of the calibration recordings;
+- the rows that put the existing detectors next to each fusion;
+- the breakdown by severity level and fault.
+
+The decision rule passed on the primary split. The review showed that its false-alarm condition has
+no power at 0 against 0 in 70 s and fails on other calibration splits, so `fusion_all` is reported as
+a candidate and not recommended.

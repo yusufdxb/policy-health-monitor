@@ -10,9 +10,11 @@ exe="${1:?usage: check_fault_eval_reproduces.sh <phm_fault_eval>}"
 root="$(git rev-parse --show-toplevel)/benchmark/fault_eval"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
-mkdir "$out/synthetic_quick" "$out/example"
+mkdir "$out/synthetic_quick" "$out/example" "$out/example_splits"
 "$exe" synthetic --quick 1 --seed 0 --out "$out/synthetic_quick" >/dev/null
 "$exe" recordings --data "$root/example_recordings" --out "$out/example" >/dev/null
+"$exe" split-sensitivity --data "$root/example_recordings" --max-splits 12 \
+  --out "$out/example_splits" >/dev/null
 
 status=0
 # same <file> <key columns> <column:tolerance ...>
@@ -43,9 +45,10 @@ same() {
       exit bad
     }' "$root/results/$file" "$out/$file" >&2 || status=1
 }
+same example_splits/splits.csv "1" 3:0 4:0.01 5:0.01 6:0.01 7:0.01 10:1 11:1 12:1 13:1
 for set in synthetic_quick example; do
   same "$set/healthy.csv" "1" 4:0 5:0 7:1
-  same "$set/summary.csv" "1" 2:0 3:0.01 6:0.01 9:0.01 12:0.01
+  same "$set/summary.csv" "1" 2:0 3:0.01 6:0.01 9:0.01 12:0.01 15:0.01
   # unit fields hold commas; drop them before comparing
   for f in "$root/results/$set/faults.csv" "$out/$set/faults.csv"; do
     sed -E 's/"[^"]*"/unit/' "$f" > "$out/$(basename "$(dirname "$f")").$([ "${f#"$out"}" = "$f" ] && echo ref || echo new)"

@@ -3,16 +3,21 @@
 #include "phm_bench/fault_eval.hpp"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
 #include <functional>
 #include <limits>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include <thread>
+#include <utility>
+#include <vector>
 
 #include "phm_core/adapters.hpp"
 #include "phm_core/calibration.hpp"
@@ -135,7 +140,8 @@ const std::vector<std::string> & DetectorBank::names()
     "baseline_zscore", "baseline_rate_limit", "baseline_cusum",
     "repeat_fraction", "saturation", "roughness", "mahalanobis_sensor", "mahalanobis_latent",
     "kinematic_residual", "state_action_residual", "command_tracking",
-    "fusion_baselines", "fusion_new", "fusion_all"};
+    "fusion_baselines", "fusion_new", "fusion_all",
+    "fusion_baselines_or_existing", "fusion_all_or_existing"};
   return n;
 }
 
@@ -199,28 +205,40 @@ DetectorBank::DetectorBank(
     thresholds_.push_back(thr.threshold);
     alphas_.push_back(thr.alpha);
   }
+  for (int i = 0; i < 2; ++i) {  // the two combinations use their parts' limits
+    thresholds_.push_back(nan);
+    alphas_.push_back(nan);
+  }
+  for (const auto * set : {&fit, &threshold}) {
+    for (const auto & r : *set) {
+      calibration_.insert(r.group);
+    }
+  }
   if (thresholds_.size() != names().size()) {
     throw std::logic_error("detector bank: name list out of step");
   }
 }
 
-Trace DetectorBank::run_latent_spread(const StreamRecording & r) const
+namespace
+{
+
+Trace run_latent_spread(const StreamRecording & r, double ood_threshold)
 {
   // Alarm: the verdict as published, with its 3-tick hysteresis and the 0.25
   // severity floor inside OodCore. Score: 1 - spread / threshold.
-  auto core = ood_core(ood_threshold_);
+  auto core = ood_core(ood_threshold);
   Trace out;
   std::vector<float> z(r.z.cols);
   for (std::size_t t = 0; t < r.z.rows; ++t) {
     std::copy(r.z.row(t), r.z.row(t) + r.z.cols, z.begin());
     const bool alarm = core.update(z, "").violating;
     out.alarm.push_back(alarm ? 1 : 0);
-    out.score.push_back(core.has_spread() ? 1.0 - core.last_spread() / ood_threshold_ : -1e9);
+    out.score.push_back(core.has_spread() ? 1.0 - core.last_spread() / ood_threshold : -1e9);
   }
   return out;
 }
 
-Trace DetectorBank::run_stale(const StreamRecording & r) const
+Trace run_stale(const StreamRecording & r)
 {
   auto det = stale_adapter();
   Trace out;
@@ -238,29 +256,64 @@ Trace DetectorBank::run_stale(const StreamRecording & r) const
   return out;
 }
 
+// Alarm if either part alarms. Each part is 1 at its own alarm boundary;
+// for the spread that is 0.75 x threshold, where the severity floor lets a
+// verdict through.
+Trace combine_existing(const Trace & spread, const Trace & stale)
+{
+  Trace both = stale;
+  for (std::size_t t = 0; t < both.score.size(); ++t) {
+    both.score[t] = std::max(both.score[t], spread.score[t] / phm_core::DEGRADED_THRESHOLD);
+    both.alarm[t] = both.alarm[t] || spread.alarm[t] ? 1 : 0;
+  }
+  return both;
+}
+
+// A stream detector next to the existing ones, each with its own limit.
+Trace add_existing(const Trace & stream, double threshold, const Trace & existing)
+{
+  Trace both = existing;
+  for (std::size_t t = 0; t < both.score.size(); ++t) {
+    both.score[t] = std::max(both.score[t], stream.score[t] / threshold);
+    both.alarm[t] = both.alarm[t] || stream.alarm[t] ? 1 : 0;
+  }
+  return both;
+}
+
+// Scores `r` from the end of the warm-up on; earlier ticks score 0.
+Trace run_stream(
+  phm_core::StreamDetector & d, double threshold, const StreamRecording & judged,
+  std::size_t skipped)
+{
+  Trace tr;
+  tr.score = d.score(judged);
+  tr.score.insert(tr.score.begin(), skipped, 0.0);
+  for (double v : tr.score) {
+    tr.alarm.push_back(v > threshold ? 1 : 0);
+  }
+  return tr;
+}
+
+}  // namespace
+
 std::vector<Trace> DetectorBank::run(const StreamRecording & r)
 {
-  std::vector<Trace> out;
-  out.push_back(run_latent_spread(r));
-  out.push_back(run_stale(r));
-  Trace both = out[1];
-  for (std::size_t t = 0; t < both.score.size(); ++t) {
-    // Each part is 1 at its own alarm boundary: spread 0.75 x threshold is
-    // where the severity floor lets a verdict through.
-    both.score[t] = std::max(both.score[t], out[0].score[t] / phm_core::DEGRADED_THRESHOLD);
-    both.alarm[t] = both.alarm[t] || out[0].alarm[t] ? 1 : 0;
+  if (calibration_.count(r.group) > 0) {
+    throw std::logic_error("leakage: session " + r.group + " was used for calibration");
   }
-  out.push_back(std::move(both));
+  std::vector<Trace> out;
+  out.push_back(run_latent_spread(r, ood_threshold_));
+  out.push_back(run_stale(r));
+  out.push_back(combine_existing(out[0], out[1]));
   const StreamRecording judged = rows(r, warmup_, r.x.rows);
   for (std::size_t i = 0; i < stream_.size(); ++i) {
-    Trace tr;
-    tr.score = stream_[i]->score(judged);
-    tr.score.insert(tr.score.begin(), r.x.rows - judged.x.rows, 0.0);
-    for (double s : tr.score) {
-      tr.alarm.push_back(s > thresholds_[kExisting + i] ? 1 : 0);
-    }
-    out.push_back(std::move(tr));
+    out.push_back(
+      run_stream(
+        *stream_[i], thresholds_[kExisting + i], judged, r.x.rows - judged.x.rows));
   }
+  const std::size_t n = kExisting + stream_.size();
+  out.push_back(add_existing(out[n - 3], thresholds_[n - 3], out[2]));  // fusion_baselines
+  out.push_back(add_existing(out[n - 1], thresholds_[n - 1], out[2]));  // fusion_all
   return out;
 }
 
@@ -298,6 +351,15 @@ std::vector<std::vector<double>> DetectorBank::time_ticks(const StreamRecording 
     time(
       kExisting + i, [&](std::size_t t) {
         return stream_[i]->update(r.x.row(t), r.a.row(t), r.z.row(t), r.mode[t]);
+      });
+  }
+  for (std::size_t i : {stream_.size() - 3, stream_.size() - 1}) {
+    core.reset();
+    stream_[i]->reset();
+    time(
+      kExisting + stream_.size() + (i + 1 == stream_.size() ? 1 : 0), [&](std::size_t t) {
+        return latent(t) + stale(t) +
+               stream_[i]->update(r.x.row(t), r.a.row(t), r.z.row(t), r.mode[t]);
       });
   }
   return out;
@@ -673,7 +735,8 @@ EvalOutput report(
   std::ostringstream m;
   m << "detector,cells,mean_detection,lo,hi,minus_existing,minus_existing_lo,minus_existing_hi,"
     "minus_fusion_baselines,minus_fusion_baselines_lo,minus_fusion_baselines_hi,"
-    "mean_auroc,auroc_lo,auroc_hi\n";
+    "mean_auroc,auroc_lo,auroc_hi,minus_fusion_baselines_or_existing,"
+    "minus_fusion_baselines_or_existing_lo,minus_fusion_baselines_or_existing_hi\n";
   for (std::size_t d = 0; d < names.size(); ++d) {
     m << names[d] << ',' << cells.size();
     const auto add = [&](int rounds, const std::function<double(const std::vector<int> &)> & fn) {
@@ -690,9 +753,47 @@ EvalOutput report(
     add(cfg.bootstrap, rate("existing_combined"));
     add(cfg.bootstrap, rate("fusion_baselines"));
     add(cfg.bootstrap / 10, [&](const std::vector<int> & c) {return mean(episode_auroc, d, c);});
+    add(cfg.bootstrap, rate("fusion_baselines_or_existing"));
     m << '\n';
   }
   out.summary_csv = m.str();
+
+  // --- Where the difference between the two fusions comes from ---
+  std::ostringstream k;
+  k << "group,name,cells,fusion_baselines,fusion_all,difference\n";
+  const std::vector<int> once(fault_recordings, 1);
+  const auto row = [&](const std::string & group, const std::string & name,
+      const std::function<bool(const Episode &)> & keep) {
+      double sum[2] = {0.0, 0.0};
+      int n = 0;
+      for (const auto & cell : cells) {
+        if (keep(*cell.front())) {
+          sum[0] += detection_rate(cell, index("fusion_baselines"), once);
+          sum[1] += detection_rate(cell, index("fusion_all"), once);
+          ++n;
+        }
+      }
+      if (n > 0) {
+        k << group << ',' << name << ',' << n << ',' << fixed(sum[0] / n, 3) << ',' <<
+          fixed(sum[1] / n, 3) << ',' << fixed((sum[1] - sum[0]) / n, 3) << '\n';
+      }
+    };
+  row("all", "all", [](const Episode &) {return true;});
+  for (std::size_t v = 0; v < 5; ++v) {
+    row(
+      "severity_level", std::to_string(v + 1), [v](const Episode & e) {return e.severity == v;});
+  }
+  for (std::size_t i = 0; i < specs.size(); ++i) {
+    row("fault", specs[i].name, [i](const Episode & e) {return e.fault == i;});
+  }
+  for (std::size_t i = 0; i < specs.size(); ++i) {
+    const bool scored = std::any_of(
+      cells.begin(), cells.end(), [i](const EpisodeRefs & c) {return c.front()->fault == i;});
+    if (scored) {
+      row("without_fault", specs[i].name, [i](const Episode & e) {return e.fault != i;});
+    }
+  }
+  out.breakdown_csv = k.str();
 
   std::ostringstream c;
   c << "detector,ticks,p50_us,p99_us\n";
@@ -723,33 +824,18 @@ uint64_t fault_seed(std::size_t recording, std::size_t fault)
   return 1000003ull * (recording + 1) + 7919ull * (fault + 1);
 }
 
-}  // namespace
-
-EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
+// One fault, severity and onset on one eval recording.
+struct Job
 {
-  check_no_leakage(data.recordings);
-  std::vector<StreamRecording> fit;
-  std::vector<StreamRecording> threshold;
-  std::vector<const RobotRecording *> eval;
-  for (const auto & r : data.recordings) {
-    if (r.split == Split::kEval) {
-      eval.push_back(&r);
-    } else {
-      (r.split == Split::kFit ? fit : threshold).push_back(to_stream(r, data.policy));
-    }
-  }
-  if (eval.empty()) {
-    throw std::runtime_error("no eval recordings");
-  }
-  const auto banks = make_banks(fit, threshold, cfg);
+  std::size_t recording;
+  std::size_t fault;
+  std::size_t severity;
+  std::size_t onset;
+};
 
-  struct Job
-  {
-    std::size_t recording;
-    std::size_t fault;
-    std::size_t severity;
-    std::size_t onset;
-  };
+std::vector<Job> plan_jobs(
+  const std::vector<const RobotRecording *> & eval, const EvalConfig & cfg)
+{
   std::vector<Job> jobs;
   const std::size_t shortest = 40;  // ticks a fault must have to act in
   for (std::size_t i = 0; i < eval.size(); ++i) {
@@ -775,6 +861,50 @@ EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
       begin = t;
     }
   }
+  return jobs;
+}
+
+// The recording up to the end of the scored window, with the fault added.
+RobotRecording corrupted(
+  const RobotRecording & r, const Job & j, const EvalConfig & cfg, bool * active)
+{
+  const auto & spec = fault_specs()[j.fault];
+  const std::size_t end = std::min(r.x.rows, j.onset + cfg.horizon);
+  RobotRecording bad = r;
+  bad.x = r.x.slice_rows(0, end);
+  bad.gravity = r.gravity.slice_rows(0, end);
+  bad.cmd = r.cmd.slice_rows(0, end);
+  bad.action = r.action.slice_rows(0, end);
+  FaultInjector fault(
+    spec.name, spec.severities[j.severity], j.onset, fault_seed(j.recording, j.fault));
+  for (std::size_t t = 0; t < end; ++t) {
+    fault.apply(t, bad.x.row(t));
+  }
+  *active = fault.active();
+  return bad;
+}
+
+}  // namespace
+
+EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
+{
+  check_no_leakage(data.recordings);
+  std::vector<StreamRecording> fit;
+  std::vector<StreamRecording> threshold;
+  std::vector<const RobotRecording *> eval;
+  for (const auto & r : data.recordings) {
+    if (r.split == Split::kEval) {
+      eval.push_back(&r);
+    } else {
+      (r.split == Split::kFit ? fit : threshold).push_back(to_stream(r, data.policy));
+    }
+  }
+  if (eval.empty()) {
+    throw std::runtime_error("no eval recordings");
+  }
+  const auto banks = make_banks(fit, threshold, cfg);
+
+  const std::vector<Job> jobs = plan_jobs(eval, cfg);
 
   std::vector<StreamRecording> streams(eval.size());
   std::vector<std::vector<Trace>> clean(eval.size());
@@ -789,21 +919,15 @@ EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
   parallel_for(
     jobs.size(), cfg.threads, [&](std::size_t k, int w) {
       const Job & j = jobs[k];
-      const auto & spec = fault_specs()[j.fault];
-      RobotRecording bad = *eval[j.recording];
-      FaultInjector fault(
-        spec.name, spec.severities[j.severity], j.onset, fault_seed(j.recording, j.fault));
-      const std::size_t end = std::min(bad.x.rows, j.onset + cfg.horizon);
-      for (std::size_t t = 0; t < end; ++t) {
-        fault.apply(t, bad.x.row(t));
-      }
-      const StreamRecording s = rows(to_stream(bad, data.policy), 0, end);
+      bool active = false;
+      const StreamRecording s =
+        to_stream(corrupted(*eval[j.recording], j, cfg, &active), data.policy);
       Episode e = make_episode(
         banks[static_cast<std::size_t>(w)]->run(s), clean[j.recording], j.onset, cfg.horizon);
       e.fault = j.fault;
       e.severity = j.severity;
       e.recording = j.recording;
-      e.active = fault.active();
+      e.active = active;
       episodes[k] = std::move(e);
     });
   const auto longest = std::max_element(
@@ -811,6 +935,285 @@ EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
       return a.x.rows < b.x.rows;
     });
   return report(*banks[0], cfg, healthy, episodes, eval.size(), banks[0]->time_ticks(*longest));
+}
+
+std::string evaluate_calibration_splits(
+  const Dataset & data, const EvalConfig & cfg, std::size_t max_splits, std::string * summary)
+{
+  check_no_leakage(data.recordings);
+  // Calibration sessions in manifest order, without the latent: neither fusion
+  // reads it, and the existing detectors do not depend on the calibration.
+  struct Session
+  {
+    std::string name;
+    std::vector<StreamRecording> recordings;
+    bool moving = false;
+  };
+  std::vector<Session> sessions;
+  std::vector<const RobotRecording *> eval;
+  std::vector<StreamRecording> primary_fit;
+  uint64_t primary = 0;
+  const auto judged = [&](StreamRecording s) {
+      s.z = Matrix(s.x.rows, 0);
+      return rows(s, cfg.warmup, s.x.rows);
+    };
+  for (const auto & r : data.recordings) {
+    if (r.split == Split::kEval) {
+      eval.push_back(&r);
+      continue;
+    }
+    StreamRecording s = to_stream(r, data.policy);
+    auto it = std::find_if(
+      sessions.begin(), sessions.end(), [&](const Session & x) {return x.name == r.session;});
+    if (it == sessions.end()) {
+      it = sessions.insert(it, Session{r.session, {}, false});
+      if (r.split == Split::kFit) {
+        primary |= uint64_t{1} << (sessions.size() - 1);
+      }
+    }
+    it->moving = it->moving || std::count(s.mode.begin(), s.mode.end(), 1) > 0;
+    if (r.split == Split::kFit) {
+      primary_fit.push_back(s);
+    }
+    if (s.x.rows > cfg.warmup) {
+      it->recordings.push_back(judged(std::move(s)));
+    }
+  }
+  if (sessions.size() > 20 || eval.empty()) {
+    throw std::runtime_error("split sensitivity: needs eval recordings and at most 20 sessions");
+  }
+  double ood_threshold = cfg.ood_threshold;
+  if (!(ood_threshold > 0.0)) {
+    std::vector<double> spreads;
+    for (const auto & r : primary_fit) {
+      const auto v = phm_core::rolling_spread(r.z, kOodWindow);
+      spreads.insert(spreads.end(), v.begin(), v.end());
+    }
+    ood_threshold = phm_core::calibrate_threshold(spreads, 1.0);
+  }
+
+  // Valid: at least two moving sessions to fit on (one is held out in the
+  // cross-fit), at least one moving session for the thresholds.
+  std::vector<uint64_t> splits;
+  for (uint64_t mask = 0; mask < uint64_t{1} << sessions.size(); ++mask) {
+    int fit = 0;
+    int threshold = 0;
+    for (std::size_t i = 0; i < sessions.size(); ++i) {
+      if (sessions[i].moving) {
+        ++((mask >> i & 1) != 0 ? fit : threshold);
+      }
+    }
+    if (fit >= 2 && threshold >= 1) {
+      splits.push_back(mask);
+    }
+  }
+  const std::size_t valid = splits.size();
+  if (max_splits > 0 && valid > max_splits) {
+    Generator g(11);  // partial Fisher-Yates with a fixed seed
+    for (std::size_t i = 0; i < max_splits; ++i) {
+      std::swap(
+        splits[i], splits[i + std::min(
+          valid - i - 1,
+          static_cast<std::size_t>(g.random() * static_cast<double>(valid - i)))]);
+    }
+    splits.resize(max_splits);
+  }
+  if (splits.empty()) {
+    throw std::runtime_error("split sensitivity: no valid split of the calibration sessions");
+  }
+
+  // Everything that does not depend on the split, once.
+  struct Prepared
+  {
+    StreamRecording judged;
+    std::size_t skipped = 0;
+    Trace existing;
+    bool active = true;
+  };
+  const auto prepare = [&](const RobotRecording & r) {
+      Prepared p;
+      const StreamRecording s = to_stream(r, data.policy);
+      p.existing = combine_existing(run_latent_spread(s, ood_threshold), run_stale(s));
+      p.judged = judged(s);
+      p.skipped = s.x.rows - p.judged.x.rows;
+      return p;
+    };
+  const std::vector<Job> jobs = plan_jobs(eval, cfg);
+  std::vector<Prepared> clean(eval.size());
+  std::vector<Prepared> faulted(jobs.size());
+  parallel_for(
+    eval.size(), cfg.threads, [&](std::size_t i, int) {clean[i] = prepare(*eval[i]);});
+  parallel_for(
+    jobs.size(), cfg.threads, [&](std::size_t k, int) {
+      bool active = false;
+      faulted[k] = prepare(corrupted(*eval[jobs[k].recording], jobs[k], cfg, &active));
+      faulted[k].active = active;
+    });
+
+  // Columns: simple limits, all detectors, and both with the existing ones.
+  constexpr std::size_t kColumns = 4;
+  struct Result
+  {
+    std::size_t threshold_recordings = 0;
+    std::array<double, kColumns> detection{};
+    std::array<int, kColumns> alarmed{};
+    std::array<int, kColumns> events{};
+  };
+  std::vector<Result> results(splits.size());
+  parallel_for(
+    splits.size(), cfg.threads, [&](std::size_t n, int) {
+      phm_core::RecordingRefs fit;
+      phm_core::RecordingRefs threshold;
+      for (std::size_t i = 0; i < sessions.size(); ++i) {
+        for (const auto & r : sessions[i].recordings) {
+          ((splits[n] >> i & 1) != 0 ? fit : threshold).push_back(&r);
+        }
+      }
+      auto all = baseline_factories();
+      const auto more = new_factories(false);
+      all.insert(all.end(), more.begin(), more.end());
+      MaxFusion detectors[2] = {MaxFusion(baseline_factories()), MaxFusion(all)};
+      double limit[2];
+      for (int d = 0; d < 2; ++d) {
+        detectors[d].fit(fit);
+        std::vector<double> maxima;
+        for (const auto * r : threshold) {
+          const auto s = detectors[d].score(*r);
+          maxima.push_back(*std::max_element(s.begin(), s.end()));
+        }
+        limit[d] = phm_core::recording_threshold(maxima, cfg.alpha).threshold;
+      }
+      const auto traces = [&](const Prepared & p) {
+          std::vector<Trace> t;
+          for (int d = 0; d < 2; ++d) {
+            t.push_back(run_stream(detectors[d], limit[d], p.judged, p.skipped));
+          }
+          for (int d = 0; d < 2; ++d) {
+            t.push_back(add_existing(t[static_cast<std::size_t>(d)], limit[d], p.existing));
+          }
+          return t;
+        };
+      Result & out = results[n];
+      out.threshold_recordings = threshold.size();
+      std::vector<std::vector<Trace>> healthy;
+      for (const auto & c : clean) {
+        healthy.push_back(traces(c));
+        for (std::size_t d = 0; d < kColumns; ++d) {
+          const int e = static_cast<int>(alarm_events(healthy.back()[d].alarm, cfg.warmup).size());
+          out.events[d] += e;
+          out.alarmed[d] += e > 0 ? 1 : 0;
+        }
+      }
+      // Same mean over non-exact cells as in summary.csv.
+      std::map<std::pair<std::size_t, std::size_t>, std::array<double, kColumns + 1>> cells;
+      for (std::size_t k = 0; k < jobs.size(); ++k) {
+        if (!faulted[k].active || fault_specs()[jobs[k].fault].exact_hold) {
+          continue;
+        }
+        const auto t = traces(faulted[k]);
+        auto & cell = cells[{jobs[k].fault, jobs[k].severity}];
+        cell[kColumns] += 1.0;
+        for (std::size_t d = 0; d < kColumns; ++d) {
+          cell[d] += score_window(
+            t[d], healthy[jobs[k].recording][d], jobs[k].onset, cfg.horizon).detected ? 1.0 : 0.0;
+        }
+      }
+      for (const auto & [key, cell] : cells) {
+        for (std::size_t d = 0; d < kColumns; ++d) {
+          out.detection[d] += cell[d] / cell[kColumns] / static_cast<double>(cells.size());
+        }
+      }
+    });
+
+  std::ostringstream o;
+  o << "fit_sessions,primary,threshold_recordings,fusion_baselines,fusion_all,"
+    "fusion_baselines_or_existing,fusion_all_or_existing,gain,gain_with_existing,"
+    "alarmed_baselines,alarmed_all,alarmed_baselines_or_existing,alarmed_all_or_existing,"
+    "events_baselines,events_all\n";
+  for (std::size_t n = 0; n < splits.size(); ++n) {
+    const Result & r = results[n];
+    for (std::size_t i = 0; i < sessions.size(); ++i) {
+      o << ((splits[n] >> i & 1) != 0 ? '1' : '0');
+    }
+    o << ',' << (splits[n] == primary ? 1 : 0) << ',' << r.threshold_recordings;
+    for (double v : r.detection) {
+      o << ',' << fixed(v, 3);
+    }
+    o << ',' << fixed(r.detection[1] - r.detection[0], 3) << ',' <<
+      fixed(r.detection[3] - r.detection[2], 3);
+    for (int v : r.alarmed) {
+      o << ',' << v;
+    }
+    o << ',' << r.events[0] << ',' << r.events[1] << '\n';
+  }
+
+  // Distribution over splits, for all of them and for those with at least as
+  // many threshold recordings as the primary split has.
+  std::size_t primary_threshold = 0;
+  for (std::size_t i = 0; i < sessions.size(); ++i) {
+    primary_threshold += (primary >> i & 1) != 0 ? 0 : sessions[i].recordings.size();
+  }
+  double hours = 0.0;
+  for (const auto & c : clean) {
+    hours += static_cast<double>(c.judged.x.rows) * kTick / 3600.0;
+  }
+  std::ostringstream m;
+  m << "splits,quantity,count,valid,min,p10,median,p90,max\n";
+  for (const std::size_t least : {std::size_t{0}, primary_threshold}) {
+    std::vector<const Result *> use;
+    for (const auto & r : results) {
+      if (r.threshold_recordings >= least) {
+        use.push_back(&r);
+      }
+    }
+    if (use.empty()) {
+      continue;
+    }
+    const std::string label =
+      least == 0 ? "all" : "threshold_recordings>=" + std::to_string(least);
+    const auto line = [&](const std::string & name, int digits,
+        const std::function<double(const Result &)> & fn) {
+        std::vector<double> v;
+        for (const auto * r : use) {
+          v.push_back(fn(*r));
+        }
+        m << label << ',' << name << ',' << v.size() << ',' << valid;
+        for (double q : {0.0, 0.1, 0.5, 0.9, 1.0}) {
+          m << ',' << fixed(phm_core::quantile(v, q), digits);
+        }
+        m << '\n';
+      };
+    const std::string names[kColumns] = {
+      "fusion_baselines", "fusion_all", "fusion_baselines_or_existing", "fusion_all_or_existing"};
+    for (std::size_t d = 0; d < kColumns; ++d) {
+      line("detection_" + names[d], 3, [d](const Result & r) {return r.detection[d];});
+    }
+    line("gain", 3, [](const Result & r) {return r.detection[1] - r.detection[0];});
+    line("gain_with_existing", 3, [](const Result & r) {return r.detection[3] - r.detection[2];});
+    for (std::size_t d = 0; d < kColumns; ++d) {
+      line("alarmed_" + names[d], 1, [d](const Result & r) {return 1.0 * r.alarmed[d];});
+    }
+    for (std::size_t d = 0; d < 2; ++d) {
+      line(
+        "fa_per_hour_" + names[d], 1, [d, hours](const Result & r) {return r.events[d] / hours;});
+    }
+    const auto share = [&](const std::string & name, const std::function<bool(const Result &)> & fn) {
+        const auto n = std::count_if(
+          use.begin(), use.end(), [&](const Result * r) {return fn(*r);});
+        m << label << ',' << name << ',' << n << ',' << use.size() << ",,,,,\n";
+      };
+    share("splits_gain_above_zero", [](const Result & r) {return r.detection[1] > r.detection[0];});
+    share(
+      "splits_gain_with_existing_above_zero",
+      [](const Result & r) {return r.detection[3] > r.detection[2];});
+    share(
+      "splits_all_alarms_on_more_recordings",
+      [](const Result & r) {return r.alarmed[1] > r.alarmed[0];});
+    share("splits_all_without_false_alarm", [](const Result & r) {return r.alarmed[1] == 0;});
+    share("splits_baselines_without_false_alarm", [](const Result & r) {return r.alarmed[0] == 0;});
+  }
+  *summary = m.str();
+  return o.str();
 }
 
 EvalOutput evaluate_synthetic(const SyntheticConfig & sc, const EvalConfig & cfg)

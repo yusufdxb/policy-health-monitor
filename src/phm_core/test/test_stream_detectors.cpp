@@ -266,6 +266,55 @@ TEST_F(StreamDetectors, RejectsBadFits)
   EXPECT_THROW(phm_core::make_kinematic_residual(wrong)->fit(refs_), std::invalid_argument);
 }
 
+TEST_F(StreamDetectors, ConstantSensorChannelIsRefused)
+{
+  // Stuck at one value in all fitting data: a 1e-6 change must not become a
+  // thousand-sigma alarm, so there is no fit at all.
+  for (auto & r : healthy_) {
+    for (std::size_t t = 0; t < r.x.rows; ++t) {
+      r.x(t, 0) = 0.25;
+    }
+  }
+  for (const auto & make : std::vector<std::function<DetectorPtr()>>{
+      []() {return phm_core::make_zscore();}, []() {return phm_core::make_rate_limit();},
+      []() {return phm_core::make_cusum();}, []() {return phm_core::make_roughness();},
+      []() {return phm_core::make_mahalanobis_sensor();},
+      []() {return phm_core::make_state_action_residual();}})
+  {
+    EXPECT_THROW(make()->fit(refs_), std::invalid_argument);
+  }
+}
+
+TEST_F(StreamDetectors, DeadLatentUnitIsIgnored)
+{
+  RecordingRefs refs;
+  for (auto & r : healthy_) {
+    r.z = Matrix(r.x.rows, 3);
+    for (std::size_t t = 0; t < r.x.rows; ++t) {
+      r.z(t, 0) = r.x(t, 0);
+      r.z(t, 1) = r.x(t, 3);
+    }
+    refs.push_back(&r);
+  }
+  const auto d = phm_core::make_mahalanobis_latent();
+  d->fit(refs);
+  StreamRecording r = healthy_[0];
+  const auto before = d->score(r);
+  for (std::size_t t = 0; t < r.z.rows; ++t) {
+    r.z(t, 2) = 1e-6;
+  }
+  EXPECT_EQ(d->score(r), before);
+}
+
+TEST_F(StreamDetectors, FirstRepeatAfterARepeatFreeFitIsNotUnbounded)
+{
+  const auto d = phm_core::make_mode_scaled(phm_core::make_repeat_fraction(layout(), 50));
+  d->fit(refs_);
+  StreamRecording r = recording(42);
+  r.x(100, 0) = r.x(99, 0);
+  EXPECT_DOUBLE_EQ(peak(d->score(r), 0), 1.0);  // one repeat is one unit
+}
+
 TEST(RecordingThreshold, UsesTheConformalRankOverRecordings)
 {
   std::vector<double> m;

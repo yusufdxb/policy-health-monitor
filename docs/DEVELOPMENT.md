@@ -152,6 +152,6 @@ bit for bit. The tests pin those behaviors with fixtures.
 - Run the Phoenix walking policy in control for longer walks, turns and other speeds.
 - Inject faults on the robot while a policy is in control, with `phm_recovery` connected to
   the robot's command path.
-- Publish the stream detectors from a ROS node, advisory only, after the January recordings
-  ([JANUARY_VALIDATION.md](JANUARY_VALIDATION.md)).
+- Decide between the stream detectors and simple limits on January recordings, then publish the
+  chosen one from a ROS node, advisory only ([JANUARY_VALIDATION.md](JANUARY_VALIDATION.md)).
 - Check whether redundant readings agree, for example angular rate against the gravity vector.

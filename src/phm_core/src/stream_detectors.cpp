@@ -49,11 +49,16 @@ struct Moments
       m2[j] += d * (v[j] - mean[j]);
     }
   }
+  // Standard deviation per channel. A channel that did not vary has no scale:
+  // it is reported as +infinity, so that dividing by it ignores the channel.
   std::vector<double> stddev() const
   {
-    std::vector<double> s(m2.size(), kTiny);
+    std::vector<double> s(m2.size(), kInf);
     for (std::size_t j = 0; j < m2.size(); ++j) {
-      s[j] = std::max(kTiny, std::sqrt(m2[j] / std::max(1.0, n)));
+      const double v = std::sqrt(m2[j] / std::max(1.0, n));
+      if (v > 1e-9 * std::max(1.0, std::abs(mean[j]))) {
+        s[j] = v;
+      }
     }
     return s;
   }
@@ -61,6 +66,19 @@ struct Moments
   std::vector<double> mean;
   std::vector<double> m2;
 };
+
+// A constant sensor channel would make any later change infinitely unlikely,
+// or be ignored without notice. Neither is a fit, so it is refused.
+void require_variation(const std::vector<double> & scale, const char * what)
+{
+  for (std::size_t j = 0; j < scale.size(); ++j) {
+    if (!std::isfinite(scale[j])) {
+      throw std::invalid_argument(
+              std::string("stream detector: ") + what + " " + std::to_string(j) +
+              " did not vary in the fitting data");
+    }
+  }
+}
 
 Moments sensor_moments(const RecordingRefs & recs, std::size_t nx)
 {
@@ -194,6 +212,7 @@ public:
     }
     mean_ = m.mean;
     std_ = m.stddev();
+    require_variation(std_, "residual");
     for (auto & s : scale_) {
       s.assign(d_, 1.0);
     }
@@ -317,6 +336,7 @@ protected:
       }
     }
     std_ = m.stddev();
+    require_variation(std_, "difference of sensor channel");
     prev_.assign(nx_, 0.0);
   }
   double do_update(const double * x, const double *, const double *) override
@@ -381,6 +401,7 @@ private:
 class RepeatFraction : public StreamDetector
 {
 public:
+  double resolution() const override {return 1.0 / static_cast<double>(window_);}
   RepeatFraction(const SignalLayout & layout, std::size_t window)
   : window_(window)
   {
@@ -450,6 +471,11 @@ private:
 class Saturation : public StreamDetector
 {
 public:
+  // One extra tie in the most tolerant channel.
+  double resolution() const override
+  {
+    return 1.0 / (1.0 + *std::max_element(healthy_.begin(), healthy_.end()));
+  }
   explicit Saturation(std::size_t window)
   : window_(window)
   {
@@ -667,6 +693,8 @@ protected:
     }
     mean_ = m.mean;
     std_ = m.stddev();
+    // A latent unit that was constant while fitting (a dead unit) has an
+    // infinite scale here and does not contribute to the distance.
     // Correlation matrix S, then Ledoit and Wolf (2004) shrinkage toward the
     // identity, which is mean(diag(S)) * I once the channels are standardized.
     Matrix s(d, d);
@@ -1031,7 +1059,8 @@ protected:
         m = std::max(m, s[t]);
       }
     }
-    const double widest = std::max(kTiny, *std::max_element(scale_.begin(), scale_.end()));
+    const double widest =
+      std::max({kTiny, inner_->resolution(), *std::max_element(scale_.begin(), scale_.end())});
     for (double & v : scale_) {
       // A mode that scored exactly 0 throughout says nothing about its range.
       v = v > 0.0 ? v : widest;
@@ -1040,6 +1069,12 @@ protected:
   double do_update(const double * x, const double * a, const double * z) override
   {
     return inner_->update(x, a, z, mode_) / scale_[mode_];
+  }
+
+public:
+  double resolution() const override
+  {
+    return inner_->resolution() / *std::max_element(scale_.begin(), scale_.end());
   }
 
 private:
@@ -1078,6 +1113,7 @@ void StreamDetector::fit(const RecordingRefs & recordings)
       throw std::invalid_argument("stream detector: fitting data contains NaN or Inf");
     }
   }
+  require_variation(sensor_moments(recordings, nx_).stddev(), "sensor channel");
   do_fit(recordings);
   fitted_ = true;
   reset();
@@ -1187,7 +1223,7 @@ void MaxFusion::do_fit(const RecordingRefs & recordings)
       d->fit(fit);
       for (const auto * r : held) {
         const std::vector<double> s = d->score(*r);
-        scale_[i] = std::max(scale_[i], *std::max_element(s.begin(), s.end()));
+        scale_[i] = std::max({scale_[i], d->resolution(), *std::max_element(s.begin(), s.end())});
       }
     }
   }

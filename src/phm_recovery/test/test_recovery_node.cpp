@@ -58,14 +58,6 @@ protected:
     }
   }
 
-  void spin(std::chrono::milliseconds d)
-  {
-    const auto end = std::chrono::steady_clock::now() + d;
-    while (std::chrono::steady_clock::now() < end) {
-      exec_.spin_some(5ms);
-    }
-  }
-
   // Wait for an event, with a limit far above any scheduling delay.
   bool spin_until(const std::function<bool()> & done, std::chrono::seconds limit = 30s)
   {
@@ -77,6 +69,13 @@ protected:
       exec_.spin_once(5ms);
     }
     return true;
+  }
+
+  // Let the node's publish timer fire n more times.
+  void ticks(uint64_t n)
+  {
+    const uint64_t until = node_->publish_ticks() + n;
+    ASSERT_TRUE(spin_until([&]() {return node_->publish_ticks() >= until;}));
   }
 
   // Publish one status and wait until the node has handled it.
@@ -104,8 +103,9 @@ TEST_F(RecoveryGraph, DisabledNeverPublishes)
 {
   start(false);
   health(3, 3);
-  spin(300ms);
+  ticks(10);
   EXPECT_FALSE(node_->hold_actuating());
+  EXPECT_EQ(node_->holds_published(), 0u);
   EXPECT_TRUE(twists_.empty());
 }
 
@@ -121,10 +121,12 @@ TEST_F(RecoveryGraph, StopHoldsWithZeroVelocityUntilOk)
   }
   health(0, 0);
   EXPECT_FALSE(node_->hold_actuating());
-  spin(200ms);  // deliver what was already on the wire when the hold ended
-  twists_.clear();
-  spin(300ms);
-  EXPECT_TRUE(twists_.empty());
+  const uint64_t published = node_->holds_published();
+  ticks(10);
+  EXPECT_EQ(node_->holds_published(), published);
+  // Everything published during the hold arrives, and nothing else.
+  ASSERT_TRUE(spin_until([&]() {return twists_.size() >= published;}));
+  EXPECT_EQ(twists_.size(), published);
 }
 
 TEST_F(RecoveryGraph, NewHoldWithinCooldownIsDampedButContinuationIsNot)

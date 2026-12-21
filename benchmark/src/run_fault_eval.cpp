@@ -3,9 +3,11 @@
 //
 //   phm_fault_eval synthetic --out DIR [--seed N] [--quick 1]
 //   phm_fault_eval recordings --data DIR --out DIR [--manifest FILE]
+//   phm_fault_eval split-sensitivity --data DIR --out DIR [--max-splits N]
 //   phm_fault_eval write-synthetic --out DIR        (the committed example set)
 //
-// Writes healthy.csv, faults.csv, summary.csv, diagnosis.csv and timing.csv.
+// Writes healthy.csv, faults.csv, summary.csv, diagnosis.csv, breakdown.csv and
+// timing.csv; split-sensitivity writes splits.csv and split_summary.csv.
 // Offline only: nothing is published and no robot is contacted.
 #include <cstdio>
 #include <cstdlib>
@@ -52,18 +54,20 @@ int main(int argc, char ** argv)
   std::map<std::string, std::string> opt = {
     {"--out", ""}, {"--data", ""}, {"--manifest", "manifest.csv"}, {"--seed", "0"},
     {"--quick", "0"}, {"--alpha", ""}, {"--horizon", ""}, {"--ood-threshold", "0"},
-    {"--threads", "2"}, {"--bootstrap", "2000"}};
-  bool ok = mode == "synthetic" || mode == "recordings" || mode == "write-synthetic";
+    {"--threads", "2"}, {"--bootstrap", "2000"}, {"--max-splits", "0"}};
+  bool ok = mode == "synthetic" || mode == "recordings" || mode == "write-synthetic" ||
+    mode == "split-sensitivity";
   for (int i = 2; ok && i < argc; i += 2) {
     ok = i + 1 < argc && opt.count(argv[i]) > 0;
     if (ok) {
       opt[argv[i]] = argv[i + 1];
     }
   }
-  if (!ok || opt["--out"].empty() || (mode == "recordings" && opt["--data"].empty())) {
+  if (!ok || opt["--out"].empty() || ((mode == "recordings" || mode == "split-sensitivity") && opt["--data"].empty())) {
     std::fprintf(
       stderr,
-      "usage: phm_fault_eval synthetic|recordings|write-synthetic --out DIR [--data DIR]\n"
+      "usage: phm_fault_eval synthetic|recordings|split-sensitivity|write-synthetic --out DIR\n"
+      "  [--data DIR] [--max-splits 0]"
       "  [--manifest manifest.csv] [--seed 0] [--quick 0|1] [--alpha A] [--horizon TICKS]\n"
       "  [--ood-threshold T] [--threads 2] [--bootstrap 2000]\n");
     return 2;
@@ -85,6 +89,16 @@ int main(int argc, char ** argv)
     cfg.ood_threshold = std::stod(opt["--ood-threshold"]);
     cfg.threads = std::stoi(opt["--threads"]);
     cfg.bootstrap = std::stoi(opt["--bootstrap"]);
+    if (mode == "split-sensitivity") {
+      std::string summary;
+      const std::string rows = phm_bench::evaluate_calibration_splits(
+        phm_bench::load_dataset(opt["--data"], opt["--manifest"]), cfg,
+        std::stoul(opt["--max-splits"]), &summary);
+      write(opt["--out"] + "/splits.csv", rows);
+      write(opt["--out"] + "/split_summary.csv", summary);
+      std::printf("%s", summary.c_str());
+      return 0;
+    }
     phm_bench::EvalOutput r;
     if (synthetic) {
       phm_bench::SyntheticConfig sc;
@@ -105,6 +119,7 @@ int main(int argc, char ** argv)
     write(out + "faults.csv", r.faults_csv);
     write(out + "summary.csv", r.summary_csv);
     write(out + "diagnosis.csv", r.diagnosis_csv);
+    write(out + "breakdown.csv", r.breakdown_csv);
     write(out + "timing.csv", r.timing_csv);
     std::printf("%s\n%s", r.healthy_csv.c_str(), r.summary_csv.c_str());
   } catch (const std::exception & e) {

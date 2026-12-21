@@ -12,7 +12,9 @@ All notable changes to this project are documented here. Format loosely follows
   recording-level threshold. Library only; no node publishes them.
 - `phm_fault_eval` and `benchmark/fault_eval/`: comparison with the existing detectors and simple
   limits on a closed-loop synthetic robot and on recordings with injected faults, with session
-  splits, a tested leakage check, and the protocol committed before the results.
+  splits, a tested leakage check, and the protocol committed before the results. The new fusion is
+  a candidate only: its false alarms on robot data depend on the calibration sessions
+  (`phm_fault_eval split-sensitivity`).
 - `docs/JANUARY_VALIDATION.md`: fixed criteria for the planned hardware recordings.
 - `test_detectors_node` and `test_recovery_node` no longer depend on host load.
 - GO2 shadow integration: a third software-induced fault, `freeze_sensors`. The policy is

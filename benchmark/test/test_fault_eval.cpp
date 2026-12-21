@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -170,6 +171,100 @@ TEST(Scoring, ExactIntervals)
   EXPECT_NEAR(mid.hi, 0.8129, 1e-3);
 }
 
+namespace
+{
+
+// Detector, threshold and alpha of every healthy.csv row.
+std::string thresholds(const phm_bench::Dataset & d)
+{
+  phm_bench::EvalConfig cfg;
+  cfg.bootstrap = 10;
+  std::istringstream in(phm_bench::evaluate_recordings(d, cfg).healthy_csv);
+  std::string out;
+  for (std::string line; std::getline(in, line); ) {
+    out += line.substr(0, line.find(',', line.find(',', line.find(',') + 1) + 1)) + "\n";
+  }
+  return out;
+}
+
+phm_bench::Dataset small_dataset()
+{
+  phm_bench::Dataset d;
+  d.policy = phm_bench::synthetic_policy();
+  for (uint64_t s = 0; s < 6; ++s) {
+    d.recordings.push_back(
+      session(700 + s, s < 3 ? Split::kFit : s < 5 ? Split::kThreshold : Split::kEval, 400));
+  }
+  return d;
+}
+
+}  // namespace
+
+TEST(Leakage, EvaluatorCalibrationIgnoresTheTestData)
+{
+  auto d = small_dataset();
+  const std::string before = thresholds(d);
+  // Ten times larger test data must leave every threshold alone...
+  for (double & v : d.recordings.back().x.data) {
+    v *= 10.0;
+  }
+  EXPECT_EQ(thresholds(d), before);
+  // ...while the same change to a threshold recording must not.
+  for (double & v : d.recordings[4].x.data) {
+    v *= 10.0;
+  }
+  EXPECT_NE(thresholds(d), before);
+}
+
+TEST(Leakage, BankRefusesToScoreItsCalibrationSessions)
+{
+  const auto d = small_dataset();
+  std::vector<phm_core::StreamRecording> s;
+  for (const auto & r : d.recordings) {
+    s.push_back(phm_bench::to_stream(r, d.policy));
+  }
+  const phm_bench::EvalConfig cfg;
+  phm_bench::DetectorBank bank({s[0], s[1], s[2]}, {s[3], s[4]}, cfg);
+  EXPECT_THROW(bank.run(s[0]), std::logic_error);
+  EXPECT_THROW(bank.run(s[4]), std::logic_error);
+  EXPECT_EQ(bank.run(s[5]).size(), phm_bench::DetectorBank::names().size());
+}
+
+TEST(SplitSensitivity, PrimarySplitMatchesTheMainEvaluation)
+{
+  const auto d = small_dataset();
+  phm_bench::EvalConfig cfg;
+  cfg.bootstrap = 10;
+  std::string summary;
+  std::istringstream splits(phm_bench::evaluate_calibration_splits(d, cfg, 0, &summary));
+  std::string primary;
+  int rows = 0;
+  for (std::string line; std::getline(splits, line); ++rows) {
+    if (line.rfind("11100,1,", 0) == 0) {
+      primary = line;
+    }
+  }
+  EXPECT_GT(rows, 10);
+  ASSERT_FALSE(primary.empty());
+  const auto field = [](const std::string & line, int n) {
+      std::istringstream in(line);
+      std::string f;
+      for (int i = 0; i <= n; ++i) {
+        std::getline(in, f, ',');
+      }
+      return f;
+    };
+  std::istringstream main_eval(phm_bench::evaluate_recordings(d, cfg).summary_csv);
+  for (std::string line; std::getline(main_eval, line); ) {
+    const std::string name = field(line, 0);
+    const int column = name == "fusion_baselines" ? 3 : name == "fusion_all" ? 4 :
+      name == "fusion_baselines_or_existing" ? 5 : name == "fusion_all_or_existing" ? 6 : -1;
+    if (column > 0) {
+      EXPECT_EQ(field(primary, column), field(line, 2)) << name;
+    }
+  }
+}
+
 TEST(DetectorBank, ExistingLatentDetectorKeepsItsSeverityFloor)
 {
   const auto policy = phm_bench::synthetic_policy();
@@ -185,6 +280,7 @@ TEST(DetectorBank, ExistingLatentDetectorKeepsItsSeverityFloor)
   // Latent with a rolling spread of exactly v: one channel alternating +-sqrt(v).
   const auto alarmed = [&](double v) {
       auto r = thr[0];
+      r.group = "not a calibration session";
       for (std::size_t t = 0; t < r.z.rows; ++t) {
         for (std::size_t j = 0; j < r.z.cols; ++j) {
           r.z(t, j) = j == 0 ? (t % 2 == 0 ? 1.0 : -1.0) * std::sqrt(v) : 0.0;

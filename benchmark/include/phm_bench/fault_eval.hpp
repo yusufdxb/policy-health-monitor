@@ -12,6 +12,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -172,7 +173,8 @@ public:
   DetectorBank(
     const std::vector<phm_core::StreamRecording> & fit,
     const std::vector<phm_core::StreamRecording> & threshold, const EvalConfig & cfg);
-  // One trace per name() for a recording scored from its start.
+  // One trace per name() for a recording scored from its start. Throws
+  // std::logic_error if the recording's session was used for calibration.
   std::vector<Trace> run(const phm_core::StreamRecording & r);
   double threshold(std::size_t d) const {return thresholds_[d];}
   double alpha(std::size_t d) const {return alphas_[d];}
@@ -181,11 +183,10 @@ public:
   std::vector<std::vector<double>> time_ticks(const phm_core::StreamRecording & r);
 
 private:
-  Trace run_latent_spread(const phm_core::StreamRecording & r) const;
-  Trace run_stale(const phm_core::StreamRecording & r) const;
   std::vector<phm_core::DetectorPtr> stream_;
   std::vector<double> thresholds_;
   std::vector<double> alphas_;
+  std::set<std::string> calibration_;
   std::size_t warmup_ = 0;
   double ood_threshold_ = 0.0;
 };
@@ -231,11 +232,19 @@ struct EvalOutput
   std::string faults_csv;
   std::string summary_csv;
   std::string diagnosis_csv;
+  std::string breakdown_csv;  // fusion_all against fusion_baselines, by fault and severity
   std::string timing_csv;  // machine dependent, not checked in CI
 };
 // Data mode: faults are added to copies of the eval recordings, one onset per
 // command phase. The robot's motion does not react to them.
 EvalOutput evaluate_recordings(const Dataset & d, const EvalConfig & cfg);
+// How much the comparison of the two fusions depends on which calibration
+// sessions are fitted on and which set the thresholds. The eval recordings
+// stay fixed. Every valid session-level split is run, or a seeded sample of
+// `max_splits` (0 = no limit). Returns one CSV row per split; `summary`
+// receives the distribution.
+std::string evaluate_calibration_splits(
+  const Dataset & d, const EvalConfig & cfg, std::size_t max_splits, std::string * summary);
 // Synthetic mode: faults act inside the loop.
 struct SyntheticConfig
 {

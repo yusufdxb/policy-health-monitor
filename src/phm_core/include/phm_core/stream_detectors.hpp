@@ -10,6 +10,13 @@
 //   * Fitting never forms a difference, lag or window across two recordings.
 //   * A tick containing NaN or Inf scores +infinity and does not touch the
 //     detector state, so broken input is never reported as healthy.
+//   * There is no timestamp input. Successive samples are taken to be one
+//     nominal tick (SignalLayout::dt) apart, as a fixed-rate policy loop makes
+//     them. A late tick therefore looks like a faster motion; the jitter in the
+//     fitting data sets how much of that is tolerated. After a gap or a restart
+//     the caller must reset(), and a stalled stream is not seen here at all:
+//     that is what the dead-topic and rate checks in phm_detectors are for.
+//   * A sensor channel that is constant in the fitting data is refused.
 //   * Scores are 0 until the detector's window or lag buffer has filled.
 //
 // The detectors only compute scores. Nothing here publishes or actuates.
@@ -61,13 +68,17 @@ public:
   virtual ~StreamDetector() = default;
 
   // Fit on healthy recordings and reset. Throws std::invalid_argument on
-  // empty input or inconsistent dimensions.
+  // empty input, inconsistent dimensions or a sensor channel without variation.
   void fit(const RecordingRefs & recordings);
   // Drop per-stream state; the fit is kept.
   virtual void reset() = 0;
   // Score tick t from rows of x, a and z (z may be null for detectors that do
   // not read the latent). Throws std::invalid_argument for mode >= kModes.
   double update(const double * x, const double * a, const double * z, std::size_t mode = 0);
+  // Smallest nonzero score a counting detector can produce, 0 for the others.
+  // Scales never go below it, so a count that was always zero while fitting
+  // does not turn the first single event into an unbounded score.
+  virtual double resolution() const {return 0.0;}
   // reset(), then one score per tick.
   std::vector<double> score(const StreamRecording & r);
 

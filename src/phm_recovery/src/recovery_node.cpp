@@ -97,8 +97,10 @@ void RecoveryNode::on_publish_tick()
 {
   // Zero velocity follows the envelope-coupled actuation state, so the
   // cooldown gate decides what is actually published.
+  ++publish_ticks_;
   if (controller_->hold_actuating()) {
     pub_->publish(zero_);
+    ++holds_published_;
   }
 }
 
