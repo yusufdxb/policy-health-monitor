@@ -20,6 +20,7 @@
 #define PHM_DETECTORS__DETECTORS_NODE_HPP_
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -38,12 +39,23 @@ namespace phm_detectors
 class DetectorsNode : public rclcpp::Node
 {
 public:
-  explicit DetectorsNode(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
+  // `now_fn` is the monotonic time source in seconds behind every silence and
+  // rate decision; tests pass a manual clock so no verdict depends on how fast
+  // the host happens to run.
+  explicit DetectorsNode(
+    const rclcpp::NodeOptions & options = rclcpp::NodeOptions(),
+    std::function<double()> now_fn = monotonic_now);
 
   // Run one 1 Hz tick now (exposed for tests).
   void tick();
   // Number of watched topics with a bound subscription.
   std::size_t bound_topics() const;
+  // Messages received on all watched topics since construction.
+  uint64_t messages_received() const {return received_;}
+  // Verdicts published since construction.
+  uint64_t verdicts_published() const {return published_;}
+  // Matched subscribers of the verdict publisher.
+  std::size_t verdict_subscribers() const {return pub_->get_subscription_count();}
   // Replace the host-metric reader (tests point it at a fake /proc tree).
   void set_metrics_reader(phm_core::SystemMetricsReader reader) {metrics_ = std::move(reader);}
 
@@ -73,6 +85,9 @@ private:
   phm_core::LogFn adapter_logger(const std::string & name);
   static double monotonic_now();
 
+  std::function<double()> now_;
+  uint64_t received_ = 0;
+  uint64_t published_ = 0;
   std::vector<std::unique_ptr<phm_core::FrequencyDropAdapter>> freq_;
   std::vector<std::unique_ptr<phm_core::DeadTopicAdapter>> dead_;
   std::vector<Threshold> thresholds_;

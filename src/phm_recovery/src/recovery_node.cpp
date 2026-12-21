@@ -61,6 +61,7 @@ RecoveryNode::RecoveryNode(const rclcpp::NodeOptions & options)
 
 void RecoveryNode::on_health(const phm_msgs::msg::PolicyHealthStatus::ConstSharedPtr & msg)
 {
+  ++health_received_;
   const double now = get_clock()->now().seconds();
   const auto step = controller_->on_health(
     msg->state, msg->suggested_action, msg->source, msg->reason, now);
@@ -96,8 +97,10 @@ void RecoveryNode::on_publish_tick()
 {
   // Zero velocity follows the envelope-coupled actuation state, so the
   // cooldown gate decides what is actually published.
+  ++publish_ticks_;
   if (controller_->hold_actuating()) {
     pub_->publish(zero_);
+    ++holds_published_;
   }
 }
 

@@ -18,6 +18,7 @@
 #ifndef PHM_RECOVERY__RECOVERY_NODE_HPP_
 #define PHM_RECOVERY__RECOVERY_NODE_HPP_
 
+#include <cstdint>
 #include <memory>
 
 #include "geometry_msgs/msg/twist.hpp"
@@ -35,6 +36,11 @@ public:
 
   phm_core::RewindHook & rewind_hook() {return controller_->rewind_hook();}
   bool hold_actuating() const {return controller_->hold_actuating();}
+  // Health messages handled since construction.
+  uint64_t health_received() const {return health_received_;}
+  // Publish timer ticks, and zero-velocity messages published, since construction.
+  uint64_t publish_ticks() const {return publish_ticks_;}
+  uint64_t holds_published() const {return holds_published_;}
 
 private:
   void on_health(const phm_msgs::msg::PolicyHealthStatus::ConstSharedPtr & msg);
@@ -45,6 +51,9 @@ private:
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr pub_;
   rclcpp::TimerBase::SharedPtr timer_;
   geometry_msgs::msg::Twist zero_;
+  uint64_t health_received_ = 0;
+  uint64_t publish_ticks_ = 0;
+  uint64_t holds_published_ = 0;
 };
 
 }  // namespace phm_recovery

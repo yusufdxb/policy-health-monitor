@@ -257,6 +257,11 @@ exact freezes and held values. A sensor that drifts, saturates, spikes or stays 
 the latent moving, so neither detector sees it, even when the policy's output moved by up
 to 6.9 action units (1.7 rad of joint target) in those episodes.
 
+A later offline comparison adds detectors for these faults and scores them against simple
+per-channel limits on 2026-10-20 recordings (new to those detectors, but already scored once with
+the two existing ones):
+[benchmark/fault_eval/README.md](../benchmark/fault_eval/README.md).
+
 **Scope of the in-control runs.**
 
 - The policy was in control for one stand and four 2 s forward walks at 0.3 m/s.
