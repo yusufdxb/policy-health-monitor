@@ -1,0 +1,16 @@
+file,session,split
+synthetic_900000.npz,synthetic_900000,fit
+synthetic_900001.npz,synthetic_900001,fit
+synthetic_900002.npz,synthetic_900002,fit
+synthetic_900003.npz,synthetic_900003,fit
+synthetic_900004.npz,synthetic_900004,fit
+synthetic_900005.npz,synthetic_900005,threshold
+synthetic_900006.npz,synthetic_900006,threshold
+synthetic_900007.npz,synthetic_900007,threshold
+synthetic_900008.npz,synthetic_900008,threshold
+synthetic_900009.npz,synthetic_900009,threshold
+synthetic_900010.npz,synthetic_900010,eval
+synthetic_900011.npz,synthetic_900011,eval
+synthetic_900012.npz,synthetic_900012,eval
+synthetic_900013.npz,synthetic_900013,eval
+synthetic_900014.npz,synthetic_900014,eval

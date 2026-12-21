@@ -1,0 +1,199 @@
+// Copyright 2026 Yusuf Guenena. MIT License.
+// The fault evaluation's own guarantees: no leakage, paired injection, honest
+// attribution, exact intervals, and the existing detector scored as it runs.
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "phm_bench/fault_eval.hpp"
+
+using phm_bench::RobotRecording;
+using phm_bench::Split;
+using phm_bench::Trace;
+
+namespace
+{
+
+RobotRecording session(uint64_t seed, Split split, std::size_t ticks = 300)
+{
+  RobotRecording r = phm_bench::simulate_session(seed, ticks).recording;
+  r.split = split;
+  return r;
+}
+
+std::string leakage(const std::vector<RobotRecording> & r)
+{
+  try {
+    phm_bench::check_no_leakage(r);
+  } catch (const std::runtime_error & e) {
+    return e.what();
+  }
+  return "";
+}
+
+Trace trace(std::size_t n, std::vector<std::size_t> alarms)
+{
+  Trace t;
+  t.score.assign(n, 0.0);
+  t.alarm.assign(n, 0);
+  for (std::size_t a : alarms) {
+    t.score[a] = 2.0;
+    t.alarm[a] = 1;
+  }
+  return t;
+}
+
+}  // namespace
+
+TEST(Leakage, IndependentSessionsPass)
+{
+  EXPECT_EQ(
+    leakage({session(1, Split::kFit), session(2, Split::kThreshold), session(3, Split::kEval)}),
+    "");
+}
+
+TEST(Leakage, SessionInTwoSplitsIsRejected)
+{
+  auto a = session(1, Split::kFit);
+  auto b = session(2, Split::kEval);
+  b.session = a.session;
+  EXPECT_NE(leakage({a, b}).find("is in both fit and eval"), std::string::npos);
+  b.split = Split::kFit;  // two recordings of one session in the same split are fine
+  EXPECT_EQ(leakage({a, b}), "");
+}
+
+TEST(Leakage, CopiedDataUnderAnotherNameIsRejected)
+{
+  auto a = session(1, Split::kFit);
+  auto b = session(2, Split::kEval);
+  // Ten rows of the calibration data spliced into an eval recording.
+  for (std::size_t t = 0; t < 10; ++t) {
+    std::copy(a.x.row(100 + t), a.x.row(100 + t) + a.x.cols, b.x.row(200 + t));
+  }
+  EXPECT_NE(leakage({a, b}).find("repeats data from"), std::string::npos);
+}
+
+TEST(Leakage, DuplicateNameIsRejected)
+{
+  auto a = session(1, Split::kFit);
+  EXPECT_NE(leakage({a, a}).find("listed twice"), std::string::npos);
+}
+
+TEST(Leakage, LoadingALeakyManifestFails)
+{
+  char dir[] = "/tmp/phm_fault_eval_XXXXXX";
+  ASSERT_NE(mkdtemp(dir), nullptr);
+  phm_bench::Dataset d;
+  d.policy = phm_bench::synthetic_policy();
+  d.recordings = {session(1, Split::kFit), session(2, Split::kEval)};
+  phm_bench::save_dataset(dir, d);
+  const auto back = phm_bench::load_dataset(dir);
+  ASSERT_EQ(back.recordings.size(), 2u);
+  EXPECT_EQ(back.recordings[1].x.data, d.recordings[1].x.data);
+  EXPECT_EQ(back.recordings[1].split, Split::kEval);
+  // The recomputed latent survives the round trip.
+  EXPECT_EQ(
+    phm_bench::to_stream(back.recordings[0], back.policy).z.data,
+    phm_bench::to_stream(d.recordings[0], d.policy).z.data);
+  std::filesystem::copy_file(
+    std::string(dir) + "/" + d.recordings[0].name, std::string(dir) + "/renamed.npz");
+  FILE * f = std::fopen((std::string(dir) + "/leaky.csv").c_str(), "w");
+  std::fprintf(
+    f, "file,session,split\n%s,a,fit\nrenamed.npz,b,eval\n", d.recordings[0].name.c_str());
+  std::fclose(f);
+  EXPECT_THROW(phm_bench::load_dataset(dir, "leaky.csv"), std::runtime_error);
+  std::filesystem::remove_all(dir);
+}
+
+TEST(Faults, EveryFaultActsOnlyAfterItsOnset)
+{
+  for (const auto & spec : phm_bench::fault_specs()) {
+    const auto clean = phm_bench::simulate_session(5, 900);
+    phm_bench::FaultInjector f(spec.name, spec.severities.back(), 150, 3);
+    const auto bad = phm_bench::simulate_session(5, 900, &f);
+    for (std::size_t t = 0; t < 150; ++t) {
+      for (std::size_t j = 0; j < phm_bench::kSensors; ++j) {
+        ASSERT_EQ(clean.recording.x(t, j), bad.recording.x(t, j)) << spec.name << " tick " << t;
+      }
+    }
+    EXPECT_TRUE(bad.fault_active) << spec.name;
+    EXPECT_NE(clean.recording.x.data, bad.recording.x.data) << spec.name;
+  }
+  EXPECT_THROW(phm_bench::FaultInjector("nope", 1.0, 0, 0), std::invalid_argument);
+}
+
+TEST(Faults, ClippingThatNeverBindsIsReportedInactive)
+{
+  phm_bench::FaultInjector f("gyro_clip", 100.0, 10, 3);
+  EXPECT_FALSE(phm_bench::simulate_session(5, 100, &f).fault_active);
+}
+
+TEST(Scoring, AnAlarmTheCleanTwinAlsoRaisesIsNotADetection)
+{
+  const auto hit = phm_bench::score_window(trace(200, {120}), trace(200, {}), 100, 50);
+  EXPECT_TRUE(hit.detected);
+  EXPECT_NEAR(hit.latency_s, 0.4, 1e-12);
+  EXPECT_FALSE(phm_bench::score_window(trace(200, {120}), trace(200, {140}), 100, 50).detected);
+  // Alarm before the onset, or after the horizon.
+  EXPECT_FALSE(phm_bench::score_window(trace(200, {90}), trace(200, {}), 100, 50).detected);
+  EXPECT_FALSE(phm_bench::score_window(trace(200, {151}), trace(200, {}), 100, 50).detected);
+  // Already alarming when the fault starts.
+  EXPECT_FALSE(phm_bench::score_window(trace(200, {99, 100}), trace(200, {99}), 100, 50).detected);
+}
+
+TEST(Scoring, AlarmsWithinOneSecondAreOneEvent)
+{
+  EXPECT_EQ(
+    phm_bench::alarm_events(trace(400, {10, 60, 61, 100, 200}).alarm, 50),
+    (std::vector<std::size_t>{60, 200}));
+}
+
+TEST(Scoring, ExactIntervals)
+{
+  // Zero events in 1 h: the upper 95 percent limit is -ln(0.025).
+  const auto none = phm_bench::poisson_rate(0, 1.0);
+  EXPECT_EQ(none.lo, 0.0);
+  EXPECT_NEAR(none.hi, 3.6889, 1e-3);
+  const auto five = phm_bench::poisson_rate(5, 2.0);
+  EXPECT_NEAR(five.lo * 2.0, 1.6235, 1e-3);
+  EXPECT_NEAR(five.hi * 2.0, 11.6683, 1e-3);
+  const auto cp = phm_bench::clopper_pearson(0, 10);
+  EXPECT_NEAR(cp.hi, 0.3085, 1e-3);
+  const auto mid = phm_bench::clopper_pearson(5, 10);
+  EXPECT_NEAR(mid.lo, 0.1871, 1e-3);
+  EXPECT_NEAR(mid.hi, 0.8129, 1e-3);
+}
+
+TEST(DetectorBank, ExistingLatentDetectorKeepsItsSeverityFloor)
+{
+  const auto policy = phm_bench::synthetic_policy();
+  std::vector<phm_core::StreamRecording> fit;
+  std::vector<phm_core::StreamRecording> thr;
+  for (uint64_t s = 0; s < 4; ++s) {
+    fit.push_back(phm_bench::to_stream(session(10 + s, Split::kFit), policy));
+    thr.push_back(phm_bench::to_stream(session(20 + s, Split::kThreshold), policy));
+  }
+  phm_bench::EvalConfig cfg;
+  cfg.ood_threshold = 1.0;
+  phm_bench::DetectorBank bank(fit, thr, cfg);
+  // Latent with a rolling spread of exactly v: one channel alternating +-sqrt(v).
+  const auto alarmed = [&](double v) {
+      auto r = thr[0];
+      for (std::size_t t = 0; t < r.z.rows; ++t) {
+        for (std::size_t j = 0; j < r.z.cols; ++j) {
+          r.z(t, j) = j == 0 ? (t % 2 == 0 ? 1.0 : -1.0) * std::sqrt(v) : 0.0;
+        }
+      }
+      const auto a = bank.run(r)[0].alarm;
+      return std::count(a.begin(), a.end(), 1) > 0;
+    };
+  EXPECT_FALSE(alarmed(1.10));
+  EXPECT_FALSE(alarmed(0.80));  // below the threshold, severity 0.20 < 0.25
+  EXPECT_TRUE(alarmed(0.70));
+}

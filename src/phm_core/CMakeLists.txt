@@ -42,6 +42,7 @@ set(PHM_CORE_SOURCES
   src/recovery.cpp
   src/severity.cpp
   src/sim.cpp
+  src/stream_detectors.cpp
   src/system_metrics.cpp
   src/ziggurat_tables.cpp
 )
@@ -121,6 +122,7 @@ set(PHM_CORE_TESTS
   test_recovery
   test_severity_hysteresis
   test_sim
+  test_stream_detectors
   test_system_metrics
 )
 
