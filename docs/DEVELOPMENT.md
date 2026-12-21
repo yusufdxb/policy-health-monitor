@@ -135,6 +135,7 @@ colcon test && colcon test-result --verbose
 scripts/check_public_hygiene.sh
 scripts/check_no_project_python.sh
 scripts/check_benchmark_reproduces.sh build/standalone/benchmark/phm_benchmark
+scripts/check_fault_eval_reproduces.sh build/standalone/benchmark/phm_fault_eval
 
 # End-to-end timing of the running chain on this machine (isolated, synthetic input)
 source install/setup.bash && scripts/measure_chain.sh /tmp/phm_chain
@@ -151,5 +152,6 @@ bit for bit. The tests pin those behaviors with fixtures.
 - Run the Phoenix walking policy in control for longer walks, turns and other speeds.
 - Inject faults on the robot while a policy is in control, with `phm_recovery` connected to
   the robot's command path.
-- Add a check for sensor faults that are not exact freezes, for example whether redundant
-  readings agree.
+- Publish the stream detectors from a ROS node, advisory only, after the January recordings
+  ([JANUARY_VALIDATION.md](JANUARY_VALIDATION.md)).
+- Check whether redundant readings agree, for example angular rate against the gravity vector.

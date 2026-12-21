@@ -32,6 +32,8 @@ jobs:
           scripts/check_core_consumer.sh "$RUNNER_TEMP/phm_core"
       - name: Benchmark metrics reproduce the committed results
         run: scripts/check_benchmark_reproduces.sh build/standalone/benchmark/phm_benchmark
+      - name: Fault evaluation reproduces the committed results
+        run: scripts/check_fault_eval_reproduces.sh build/standalone/benchmark/phm_fault_eval
 
   colcon:
     name: colcon build and test (ros:humble)

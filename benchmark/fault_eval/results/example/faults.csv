@@ -1,0 +1,1072 @@
+fault,severity,unit,detector,episodes,active,detected,detection_rate,rate_lo,rate_hi,clean_alarms,latency_median_s,latency_p90_s,auroc,auroc_lo,auroc_hi
+freeze_all,1.0,"exact hold",existing_latent_spread,11,11,6,0.545,0.385,0.857,0,0.41,0.49,0.694,0.680,0.878
+freeze_all,1.0,"exact hold",existing_stale,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+freeze_all,1.0,"exact hold",existing_combined,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+freeze_all,1.0,"exact hold",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.227,0.068,0.315
+freeze_all,1.0,"exact hold",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.157,0.020,0.173
+freeze_all,1.0,"exact hold",baseline_cusum,11,11,3,0.273,0.000,0.538,2,0.86,1.28,0.537,0.455,0.686
+freeze_all,1.0,"exact hold",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+freeze_all,1.0,"exact hold",saturation,11,11,11,1.000,0.478,1.000,0,0.14,0.24,1.000,1.000,1.000
+freeze_all,1.0,"exact hold",roughness,11,11,9,0.818,0.538,1.000,2,0.22,0.39,1.000,1.000,1.000
+freeze_all,1.0,"exact hold",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.372,0.245,0.430
+freeze_all,1.0,"exact hold",mahalanobis_latent,11,11,6,0.545,0.286,0.667,0,0.13,0.64,0.818,0.429,0.964
+freeze_all,1.0,"exact hold",kinematic_residual,11,11,9,0.818,0.692,1.000,0,0.08,0.19,0.983,0.918,1.000
+freeze_all,1.0,"exact hold",state_action_residual,11,11,3,0.273,0.143,0.333,0,0.20,1.46,0.909,0.776,0.983
+freeze_all,1.0,"exact hold",command_tracking,11,11,7,0.636,0.143,0.923,2,0.10,1.28,0.843,0.570,1.000
+freeze_all,1.0,"exact hold",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.202,0.049,0.270
+freeze_all,1.0,"exact hold",fusion_new,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+freeze_all,1.0,"exact hold",fusion_all,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.603,0.586,0.776
+gyro_freeze,1.0,"exact hold",existing_stale,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",existing_combined,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.368,0.266,0.490
+gyro_freeze,1.0,"exact hold",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.430,0.328,0.490
+gyro_freeze,1.0,"exact hold",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.36,0.36,0.574,0.475,0.698
+gyro_freeze,1.0,"exact hold",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.08,0.08,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",saturation,11,11,11,1.000,0.478,1.000,0,0.86,0.94,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",roughness,11,11,9,0.818,0.538,1.000,2,0.38,0.44,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.537,0.473,0.703
+gyro_freeze,1.0,"exact hold",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.529,0.347,0.593
+gyro_freeze,1.0,"exact hold",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_freeze,1.0,"exact hold",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.628,0.547,0.752
+gyro_freeze,1.0,"exact hold",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_freeze,1.0,"exact hold",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.426,0.355,0.490
+gyro_freeze,1.0,"exact hold",fusion_new,11,11,11,1.000,0.478,1.000,0,0.08,0.08,1.000,1.000,1.000
+gyro_freeze,1.0,"exact hold",fusion_all,11,11,11,1.000,0.478,1.000,0,0.08,0.08,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.537,0.489,0.694
+joint_freeze,1.0,"exact hold",existing_stale,11,11,11,1.000,0.478,1.000,0,0.26,0.26,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",existing_combined,11,11,11,1.000,0.478,1.000,0,0.26,0.26,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_freeze,1.0,"exact hold",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_freeze,1.0,"exact hold",baseline_cusum,11,11,1,0.091,0.000,0.231,2,1.44,1.44,0.529,0.500,0.571
+joint_freeze,1.0,"exact hold",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.08,0.08,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",saturation,11,11,11,1.000,0.478,1.000,0,0.48,0.78,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",roughness,11,11,9,0.818,0.538,1.000,2,0.46,0.48,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",mahalanobis_sensor,11,11,3,0.273,0.000,0.538,0,0.36,1.37,0.818,0.509,0.923
+joint_freeze,1.0,"exact hold",mahalanobis_latent,11,11,3,0.273,0.000,0.538,0,0.36,1.30,0.686,0.493,0.888
+joint_freeze,1.0,"exact hold",kinematic_residual,11,11,3,0.273,0.000,0.538,0,0.10,0.20,0.744,0.541,0.861
+joint_freeze,1.0,"exact hold",state_action_residual,11,11,3,0.273,0.000,0.538,0,0.32,1.31,0.760,0.589,0.935
+joint_freeze,1.0,"exact hold",command_tracking,11,11,3,0.273,0.000,0.538,2,0.20,0.89,0.669,0.531,0.772
+joint_freeze,1.0,"exact hold",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_freeze,1.0,"exact hold",fusion_new,11,11,11,1.000,0.478,1.000,0,0.08,0.08,1.000,1.000,1.000
+joint_freeze,1.0,"exact hold",fusion_all,11,11,11,1.000,0.478,1.000,0,0.08,0.08,1.000,1.000,1.000
+intermittent_freeze,2.0,"ticks held of every 25",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.521,0.479,0.634
+intermittent_freeze,2.0,"ticks held of every 25",existing_stale,11,11,0,0.000,0.000,0.522,0,,,1.000,1.000,1.000
+intermittent_freeze,2.0,"ticks held of every 25",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.843,0.763,1.000
+intermittent_freeze,2.0,"ticks held of every 25",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+intermittent_freeze,2.0,"ticks held of every 25",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.570,0.510,0.648
+intermittent_freeze,2.0,"ticks held of every 25",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.504,0.455,0.592
+intermittent_freeze,2.0,"ticks held of every 25",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.54,0.54,1.000,1.000,1.000
+intermittent_freeze,2.0,"ticks held of every 25",saturation,11,11,1,0.091,0.000,0.231,0,1.56,1.56,0.822,0.741,0.914
+intermittent_freeze,2.0,"ticks held of every 25",roughness,11,11,2,0.182,0.000,0.308,2,0.92,1.03,0.686,0.519,0.837
+intermittent_freeze,2.0,"ticks held of every 25",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.504,0.419,0.592
+intermittent_freeze,2.0,"ticks held of every 25",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.521,0.407,0.595
+intermittent_freeze,2.0,"ticks held of every 25",kinematic_residual,11,11,7,0.636,0.286,0.846,0,0.56,1.56,0.938,0.673,0.996
+intermittent_freeze,2.0,"ticks held of every 25",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.719,0.653,0.790
+intermittent_freeze,2.0,"ticks held of every 25",command_tracking,11,11,2,0.182,0.000,0.308,2,1.04,1.44,0.694,0.510,0.860
+intermittent_freeze,2.0,"ticks held of every 25",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.554,0.500,0.645
+intermittent_freeze,2.0,"ticks held of every 25",fusion_new,11,11,11,1.000,0.478,1.000,0,0.54,0.54,1.000,1.000,1.000
+intermittent_freeze,2.0,"ticks held of every 25",fusion_all,11,11,11,1.000,0.478,1.000,0,0.54,0.54,1.000,1.000,1.000
+intermittent_freeze,4.0,"ticks held of every 25",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.570,0.545,0.694
+intermittent_freeze,4.0,"ticks held of every 25",existing_stale,11,11,0,0.000,0.000,0.522,0,,,1.000,1.000,1.000
+intermittent_freeze,4.0,"ticks held of every 25",existing_combined,11,11,0,0.000,0.000,0.522,0,,,1.000,1.000,1.000
+intermittent_freeze,4.0,"ticks held of every 25",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+intermittent_freeze,4.0,"ticks held of every 25",baseline_rate_limit,11,11,2,0.182,0.000,0.308,1,1.35,1.55,0.723,0.561,0.789
+intermittent_freeze,4.0,"ticks held of every 25",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.533,0.510,0.622
+intermittent_freeze,4.0,"ticks held of every 25",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,4.0,"ticks held of every 25",saturation,11,11,6,0.545,0.273,0.889,0,0.91,1.21,1.000,1.000,1.000
+intermittent_freeze,4.0,"ticks held of every 25",roughness,11,11,7,0.636,0.333,0.909,2,1.12,1.68,0.909,0.822,0.996
+intermittent_freeze,4.0,"ticks held of every 25",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.488,0.408,0.571
+intermittent_freeze,4.0,"ticks held of every 25",mahalanobis_latent,11,11,2,0.182,0.000,0.462,0,0.83,1.43,0.628,0.429,0.818
+intermittent_freeze,4.0,"ticks held of every 25",kinematic_residual,11,11,7,0.636,0.286,0.846,0,0.08,1.10,0.971,0.929,1.000
+intermittent_freeze,4.0,"ticks held of every 25",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.917,0.776,0.996
+intermittent_freeze,4.0,"ticks held of every 25",command_tracking,11,11,6,0.545,0.143,0.818,2,0.31,1.55,0.818,0.551,0.941
+intermittent_freeze,4.0,"ticks held of every 25",fusion_baselines,11,11,2,0.182,0.000,0.308,1,1.35,1.55,0.723,0.561,0.789
+intermittent_freeze,4.0,"ticks held of every 25",fusion_new,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,4.0,"ticks held of every 25",fusion_all,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",existing_latent_spread,11,11,1,0.091,0.000,0.231,0,1.58,1.58,0.595,0.580,0.755
+intermittent_freeze,8.0,"ticks held of every 25",existing_stale,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",existing_combined,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.310,0.153,0.421
+intermittent_freeze,8.0,"ticks held of every 25",baseline_rate_limit,11,11,4,0.364,0.143,0.538,1,0.68,1.38,0.818,0.531,0.896
+intermittent_freeze,8.0,"ticks held of every 25",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.599,0.510,0.789
+intermittent_freeze,8.0,"ticks held of every 25",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",saturation,11,11,11,1.000,0.478,1.000,0,0.14,0.42,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",roughness,11,11,9,0.818,0.538,1.000,2,0.20,0.90,0.983,0.951,1.000
+intermittent_freeze,8.0,"ticks held of every 25",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.488,0.419,0.592
+intermittent_freeze,8.0,"ticks held of every 25",mahalanobis_latent,11,11,7,0.636,0.286,0.846,0,0.14,1.35,0.810,0.449,0.964
+intermittent_freeze,8.0,"ticks held of every 25",kinematic_residual,11,11,10,0.909,0.769,1.000,0,0.10,1.63,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",state_action_residual,11,11,5,0.455,0.143,0.615,0,0.18,1.08,0.926,0.776,1.000
+intermittent_freeze,8.0,"ticks held of every 25",command_tracking,11,11,6,0.545,0.143,0.818,2,0.09,1.33,0.826,0.551,0.965
+intermittent_freeze,8.0,"ticks held of every 25",fusion_baselines,11,11,4,0.364,0.143,0.538,1,0.68,1.38,0.814,0.520,0.893
+intermittent_freeze,8.0,"ticks held of every 25",fusion_new,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,8.0,"ticks held of every 25",fusion_all,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",existing_latent_spread,11,11,3,0.273,0.000,0.667,0,0.72,1.22,0.669,0.649,0.857
+intermittent_freeze,12.0,"ticks held of every 25",existing_stale,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",existing_combined,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.306,0.152,0.420
+intermittent_freeze,12.0,"ticks held of every 25",baseline_rate_limit,11,11,3,0.273,0.143,0.333,1,0.76,1.16,0.793,0.459,0.869
+intermittent_freeze,12.0,"ticks held of every 25",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.640,0.510,0.876
+intermittent_freeze,12.0,"ticks held of every 25",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",saturation,11,11,11,1.000,0.478,1.000,0,0.14,0.24,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",roughness,11,11,8,0.727,0.462,1.000,2,0.22,0.41,0.975,0.925,1.000
+intermittent_freeze,12.0,"ticks held of every 25",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.455,0.370,0.552
+intermittent_freeze,12.0,"ticks held of every 25",mahalanobis_latent,11,11,8,0.727,0.286,0.933,0,0.14,1.68,0.826,0.449,0.964
+intermittent_freeze,12.0,"ticks held of every 25",kinematic_residual,11,11,11,1.000,0.478,1.000,0,0.12,0.74,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",state_action_residual,11,11,6,0.545,0.286,0.667,0,0.76,1.49,0.934,0.837,1.000
+intermittent_freeze,12.0,"ticks held of every 25",command_tracking,11,11,6,0.545,0.143,0.818,2,0.09,1.16,0.835,0.551,0.988
+intermittent_freeze,12.0,"ticks held of every 25",fusion_baselines,11,11,3,0.273,0.143,0.333,1,0.76,1.16,0.789,0.449,0.869
+intermittent_freeze,12.0,"ticks held of every 25",fusion_new,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,12.0,"ticks held of every 25",fusion_all,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",existing_latent_spread,11,11,6,0.545,0.385,0.857,0,0.52,1.48,0.686,0.668,0.878
+intermittent_freeze,18.0,"ticks held of every 25",existing_stale,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",existing_combined,11,11,11,1.000,0.478,1.000,0,0.12,0.12,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.306,0.152,0.420
+intermittent_freeze,18.0,"ticks held of every 25",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.616,0.184,0.758
+intermittent_freeze,18.0,"ticks held of every 25",baseline_cusum,11,11,2,0.182,0.000,0.308,2,0.79,1.13,0.649,0.510,0.896
+intermittent_freeze,18.0,"ticks held of every 25",repeat_fraction,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",saturation,11,11,11,1.000,0.478,1.000,0,0.14,0.24,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",roughness,11,11,9,0.818,0.538,1.000,2,0.22,0.38,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.455,0.327,0.552
+intermittent_freeze,18.0,"ticks held of every 25",mahalanobis_latent,11,11,8,0.727,0.286,0.933,0,0.14,1.47,0.826,0.449,0.964
+intermittent_freeze,18.0,"ticks held of every 25",kinematic_residual,11,11,11,1.000,0.478,1.000,0,0.12,0.74,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",state_action_residual,11,11,5,0.455,0.143,0.615,0,0.38,1.32,0.950,0.837,1.000
+intermittent_freeze,18.0,"ticks held of every 25",command_tracking,11,11,7,0.636,0.143,0.923,2,0.10,1.44,0.851,0.571,1.000
+intermittent_freeze,18.0,"ticks held of every 25",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.624,0.204,0.758
+intermittent_freeze,18.0,"ticks held of every 25",fusion_new,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+intermittent_freeze,18.0,"ticks held of every 25",fusion_all,11,11,11,1.000,0.478,1.000,0,0.06,0.08,1.000,1.000,1.000
+gyro_drift,0.02,"rad/s per s, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.496,0.367,0.580
+gyro_drift,0.02,"rad/s per s, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.500,0.408,0.527
+gyro_drift,0.02,"rad/s per s, one axis",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.529,0.500,0.653
+gyro_drift,0.02,"rad/s per s, one axis",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.496,0.473,0.500
+gyro_drift,0.02,"rad/s per s, one axis",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.496,0.473,0.500
+gyro_drift,0.02,"rad/s per s, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.492,0.447,0.500
+gyro_drift,0.02,"rad/s per s, one axis",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.496,0.413,0.634
+gyro_drift,0.02,"rad/s per s, one axis",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.496,0.413,0.694
+gyro_drift,0.02,"rad/s per s, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.455,0.366,0.462
+gyro_drift,0.02,"rad/s per s, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.02,"rad/s per s, one axis",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.479,0.327,0.574
+gyro_drift,0.05,"rad/s per s, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.483,0.327,0.527
+gyro_drift,0.05,"rad/s per s, one axis",baseline_zscore,11,11,1,0.091,0.000,0.429,1,1.04,1.04,0.562,0.503,0.724
+gyro_drift,0.05,"rad/s per s, one axis",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.496,0.473,0.500
+gyro_drift,0.05,"rad/s per s, one axis",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.599,0.481,0.829
+gyro_drift,0.05,"rad/s per s, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.483,0.418,0.500
+gyro_drift,0.05,"rad/s per s, one axis",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.504,0.413,0.678
+gyro_drift,0.05,"rad/s per s, one axis",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.545,0.484,0.714
+gyro_drift,0.05,"rad/s per s, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.455,0.366,0.462
+gyro_drift,0.05,"rad/s per s, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",fusion_baselines,11,11,1,0.091,0.000,0.429,1,1.62,1.62,0.533,0.500,0.724
+gyro_drift,0.05,"rad/s per s, one axis",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.05,"rad/s per s, one axis",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.521,0.500,0.664
+gyro_drift,0.1,"rad/s per s, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.471,0.306,0.569
+gyro_drift,0.1,"rad/s per s, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.1,"rad/s per s, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.459,0.245,0.527
+gyro_drift,0.1,"rad/s per s, one axis",baseline_zscore,11,11,2,0.182,0.000,0.444,1,0.61,0.71,0.665,0.541,0.852
+gyro_drift,0.1,"rad/s per s, one axis",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.496,0.473,0.500
+gyro_drift,0.1,"rad/s per s, one axis",baseline_cusum,11,11,3,0.273,0.000,0.692,2,1.82,1.90,0.674,0.488,0.994
+gyro_drift,0.1,"rad/s per s, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.1,"rad/s per s, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.1,"rad/s per s, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.459,0.337,0.500
+gyro_drift,0.1,"rad/s per s, one axis",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.562,0.432,0.755
+gyro_drift,0.1,"rad/s per s, one axis",mahalanobis_latent,11,11,1,0.091,0.000,0.429,0,1.92,1.92,0.702,0.617,0.918
+gyro_drift,0.1,"rad/s per s, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.1,"rad/s per s, one axis",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.512,0.378,0.634
+gyro_drift,0.1,"rad/s per s, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_drift,0.1,"rad/s per s, one axis",fusion_baselines,11,11,2,0.182,0.000,0.571,1,1.03,1.13,0.570,0.515,0.776
+gyro_drift,0.1,"rad/s per s, one axis",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.1,"rad/s per s, one axis",fusion_all,11,11,1,0.091,0.000,0.429,0,1.44,1.44,0.587,0.521,0.755
+gyro_drift,0.3,"rad/s per s, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.455,0.245,0.515
+gyro_drift,0.3,"rad/s per s, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.3,"rad/s per s, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.200,0.494
+gyro_drift,0.3,"rad/s per s, one axis",baseline_zscore,11,11,6,0.545,0.273,0.889,1,0.78,1.46,0.814,0.645,1.000
+gyro_drift,0.3,"rad/s per s, one axis",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.496,0.473,0.500
+gyro_drift,0.3,"rad/s per s, one axis",baseline_cusum,11,11,5,0.455,0.077,1.000,2,0.96,1.20,0.884,0.645,1.000
+gyro_drift,0.3,"rad/s per s, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.3,"rad/s per s, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.3,"rad/s per s, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.459,0.337,0.500
+gyro_drift,0.3,"rad/s per s, one axis",mahalanobis_sensor,11,11,2,0.182,0.000,0.571,0,1.06,1.09,0.736,0.574,0.976
+gyro_drift,0.3,"rad/s per s, one axis",mahalanobis_latent,11,11,5,0.455,0.333,0.714,0,0.78,0.99,0.793,0.684,0.980
+gyro_drift,0.3,"rad/s per s, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,0.3,"rad/s per s, one axis",state_action_residual,11,11,1,0.091,0.000,0.429,0,1.24,1.24,0.636,0.462,0.816
+gyro_drift,0.3,"rad/s per s, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_drift,0.3,"rad/s per s, one axis",fusion_baselines,11,11,6,0.545,0.385,0.857,1,1.02,1.91,0.744,0.592,1.000
+gyro_drift,0.3,"rad/s per s, one axis",fusion_new,11,11,1,0.091,0.000,0.429,0,1.78,1.78,0.541,0.500,0.745
+gyro_drift,0.3,"rad/s per s, one axis",fusion_all,11,11,4,0.364,0.154,0.714,0,0.64,1.42,0.719,0.603,0.950
+gyro_drift,1.0,"rad/s per s, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.430,0.163,0.515
+gyro_drift,1.0,"rad/s per s, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,1.0,"rad/s per s, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.200,0.494
+gyro_drift,1.0,"rad/s per s, one axis",baseline_zscore,11,11,9,0.818,0.545,1.000,1,0.26,1.75,0.992,0.951,1.000
+gyro_drift,1.0,"rad/s per s, one axis",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.473,0.525
+gyro_drift,1.0,"rad/s per s, one axis",baseline_cusum,11,11,9,0.818,0.538,1.000,2,0.64,1.07,0.992,0.947,1.000
+gyro_drift,1.0,"rad/s per s, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,1.0,"rad/s per s, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,1.0,"rad/s per s, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.459,0.337,0.500
+gyro_drift,1.0,"rad/s per s, one axis",mahalanobis_sensor,11,11,7,0.636,0.385,1.000,0,0.80,1.01,0.934,0.816,1.000
+gyro_drift,1.0,"rad/s per s, one axis",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.38,1.38,1.000,1.000,1.000
+gyro_drift,1.0,"rad/s per s, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_drift,1.0,"rad/s per s, one axis",state_action_residual,11,11,2,0.182,0.000,0.571,0,0.85,1.11,0.777,0.598,1.000
+gyro_drift,1.0,"rad/s per s, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_drift,1.0,"rad/s per s, one axis",fusion_baselines,11,11,7,0.636,0.462,0.857,1,0.32,0.56,0.942,0.918,1.000
+gyro_drift,1.0,"rad/s per s, one axis",fusion_new,11,11,6,0.545,0.182,1.000,0,1.26,1.81,0.740,0.553,1.000
+gyro_drift,1.0,"rad/s per s, one axis",fusion_all,11,11,8,0.727,0.462,1.000,0,0.51,1.04,0.793,0.680,1.000
+gyro_bias,0.05,"rad/s step, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.471,0.370,0.572
+gyro_bias,0.05,"rad/s step, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.475,0.426,0.592
+gyro_bias,0.05,"rad/s step, one axis",baseline_zscore,11,11,1,0.091,0.000,0.231,1,0.00,0.00,0.599,0.500,0.714
+gyro_bias,0.05,"rad/s step, one axis",baseline_rate_limit,11,11,1,0.091,0.000,0.231,1,0.00,0.00,0.558,0.500,0.654
+gyro_bias,0.05,"rad/s step, one axis",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.550,0.451,0.672
+gyro_bias,0.05,"rad/s step, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.529,0.432,0.634
+gyro_bias,0.05,"rad/s step, one axis",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.545,0.429,0.628
+gyro_bias,0.05,"rad/s step, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.512,0.408,0.676
+gyro_bias,0.05,"rad/s step, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",fusion_baselines,11,11,1,0.091,0.000,0.231,1,0.00,0.00,0.545,0.464,0.654
+gyro_bias,0.05,"rad/s step, one axis",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.05,"rad/s step, one axis",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.446,0.367,0.551
+gyro_bias,0.1,"rad/s step, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.385,0.572
+gyro_bias,0.1,"rad/s step, one axis",baseline_zscore,11,11,3,0.273,0.000,0.538,1,0.02,0.10,0.669,0.510,0.840
+gyro_bias,0.1,"rad/s step, one axis",baseline_rate_limit,11,11,2,0.182,0.000,0.444,1,0.00,0.00,0.591,0.515,0.765
+gyro_bias,0.1,"rad/s step, one axis",baseline_cusum,11,11,3,0.273,0.000,0.692,2,1.86,1.92,0.665,0.457,0.896
+gyro_bias,0.1,"rad/s step, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.562,0.491,0.703
+gyro_bias,0.1,"rad/s step, one axis",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.620,0.578,0.776
+gyro_bias,0.1,"rad/s step, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.521,0.408,0.676
+gyro_bias,0.1,"rad/s step, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",fusion_baselines,11,11,3,0.273,0.067,0.714,1,0.00,0.00,0.620,0.547,0.837
+gyro_bias,0.1,"rad/s step, one axis",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.1,"rad/s step, one axis",fusion_all,11,11,2,0.182,0.000,0.444,0,0.00,0.00,0.607,0.547,0.755
+gyro_bias,0.2,"rad/s step, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.438,0.358,0.531
+gyro_bias,0.2,"rad/s step, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.385,0.572
+gyro_bias,0.2,"rad/s step, one axis",baseline_zscore,11,11,3,0.273,0.000,0.538,1,0.00,0.00,0.777,0.574,0.976
+gyro_bias,0.2,"rad/s step, one axis",baseline_rate_limit,11,11,5,0.455,0.182,0.857,1,0.00,0.00,0.715,0.607,0.867
+gyro_bias,0.2,"rad/s step, one axis",baseline_cusum,11,11,7,0.636,0.111,1.000,2,0.76,1.39,0.789,0.432,1.000
+gyro_bias,0.2,"rad/s step, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.645,0.580,0.796
+gyro_bias,0.2,"rad/s step, one axis",mahalanobis_latent,11,11,1,0.091,0.000,0.231,0,0.20,0.20,0.752,0.677,0.959
+gyro_bias,0.2,"rad/s step, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.587,0.428,0.692
+gyro_bias,0.2,"rad/s step, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",fusion_baselines,11,11,5,0.455,0.182,0.857,1,0.00,0.00,0.744,0.733,0.878
+gyro_bias,0.2,"rad/s step, one axis",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.2,"rad/s step, one axis",fusion_all,11,11,5,0.455,0.333,0.714,0,0.00,0.58,0.649,0.574,0.867
+gyro_bias,0.5,"rad/s step, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.438,0.358,0.531
+gyro_bias,0.5,"rad/s step, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.5,"rad/s step, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.385,0.572
+gyro_bias,0.5,"rad/s step, one axis",baseline_zscore,11,11,8,0.727,0.333,1.000,1,0.00,0.14,0.851,0.645,1.000
+gyro_bias,0.5,"rad/s step, one axis",baseline_rate_limit,11,11,7,0.636,0.231,1.000,1,0.00,0.00,0.884,0.769,1.000
+gyro_bias,0.5,"rad/s step, one axis",baseline_cusum,11,11,9,0.818,0.538,1.000,2,0.36,1.21,0.934,0.605,1.000
+gyro_bias,0.5,"rad/s step, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.5,"rad/s step, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.5,"rad/s step, one axis",roughness,11,11,0,0.000,0.000,0.522,2,,,0.628,0.500,0.821
+gyro_bias,0.5,"rad/s step, one axis",mahalanobis_sensor,11,11,4,0.364,0.091,0.667,0,0.03,0.04,0.810,0.605,1.000
+gyro_bias,0.5,"rad/s step, one axis",mahalanobis_latent,11,11,7,0.636,0.385,1.000,0,0.00,0.17,0.802,0.684,1.000
+gyro_bias,0.5,"rad/s step, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,0.5,"rad/s step, one axis",state_action_residual,11,11,2,0.182,0.000,0.462,0,0.25,0.26,0.727,0.603,0.905
+gyro_bias,0.5,"rad/s step, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,0.5,"rad/s step, one axis",fusion_baselines,11,11,8,0.727,0.462,1.000,1,0.00,0.25,0.975,0.875,1.000
+gyro_bias,0.5,"rad/s step, one axis",fusion_new,11,11,2,0.182,0.000,0.455,0,0.27,0.34,0.649,0.605,0.800
+gyro_bias,0.5,"rad/s step, one axis",fusion_all,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.835,0.680,1.000
+gyro_bias,1.0,"rad/s step, one axis",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.438,0.358,0.531
+gyro_bias,1.0,"rad/s step, one axis",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,1.0,"rad/s step, one axis",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.385,0.572
+gyro_bias,1.0,"rad/s step, one axis",baseline_zscore,11,11,8,0.727,0.333,1.000,1,0.00,0.00,0.872,0.689,1.000
+gyro_bias,1.0,"rad/s step, one axis",baseline_rate_limit,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_bias,1.0,"rad/s step, one axis",baseline_cusum,11,11,9,0.818,0.538,1.000,2,0.16,0.44,0.992,0.947,1.000
+gyro_bias,1.0,"rad/s step, one axis",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,1.0,"rad/s step, one axis",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,1.0,"rad/s step, one axis",roughness,11,11,4,0.364,0.000,0.889,2,0.00,0.00,0.806,0.645,0.975
+gyro_bias,1.0,"rad/s step, one axis",mahalanobis_sensor,11,11,8,0.727,0.462,1.000,0,0.03,0.13,0.884,0.778,1.000
+gyro_bias,1.0,"rad/s step, one axis",mahalanobis_latent,11,11,9,0.818,0.538,1.000,0,0.00,0.37,0.975,0.929,1.000
+gyro_bias,1.0,"rad/s step, one axis",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_bias,1.0,"rad/s step, one axis",state_action_residual,11,11,3,0.273,0.000,0.538,0,0.10,0.29,0.884,0.753,1.000
+gyro_bias,1.0,"rad/s step, one axis",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_bias,1.0,"rad/s step, one axis",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_bias,1.0,"rad/s step, one axis",fusion_new,11,11,4,0.364,0.091,0.667,0,0.03,0.04,0.826,0.686,1.000
+gyro_bias,1.0,"rad/s step, one axis",fusion_all,11,11,10,0.909,0.769,1.000,0,0.00,0.03,1.000,1.000,1.000
+encoder_drift,0.01,"rad/s, q and dq agree",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.446,0.306,0.462
+encoder_drift,0.01,"rad/s, q and dq agree",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.475,0.327,0.494
+encoder_drift,0.01,"rad/s, q and dq agree",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.533,0.500,0.571
+encoder_drift,0.01,"rad/s, q and dq agree",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+encoder_drift,0.01,"rad/s, q and dq agree",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.554,0.554,0.634
+encoder_drift,0.01,"rad/s, q and dq agree",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.595,0.449,0.686
+encoder_drift,0.01,"rad/s, q and dq agree",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.504,0.500,0.527
+encoder_drift,0.01,"rad/s, q and dq agree",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.661,0.556,0.776
+encoder_drift,0.01,"rad/s, q and dq agree",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+encoder_drift,0.01,"rad/s, q and dq agree",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.01,"rad/s, q and dq agree",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.03,"rad/s, q and dq agree",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.430,0.224,0.456
+encoder_drift,0.03,"rad/s, q and dq agree",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.03,"rad/s, q and dq agree",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.200,0.494
+encoder_drift,0.03,"rad/s, q and dq agree",baseline_zscore,11,11,1,0.091,0.000,0.231,1,0.60,0.60,0.727,0.554,0.864
+encoder_drift,0.03,"rad/s, q and dq agree",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+encoder_drift,0.03,"rad/s, q and dq agree",baseline_cusum,11,11,1,0.091,0.000,0.231,2,1.92,1.92,0.533,0.510,0.571
+encoder_drift,0.03,"rad/s, q and dq agree",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.03,"rad/s, q and dq agree",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.03,"rad/s, q and dq agree",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+encoder_drift,0.03,"rad/s, q and dq agree",mahalanobis_sensor,11,11,2,0.182,0.000,0.455,0,1.39,1.73,0.752,0.666,0.857
+encoder_drift,0.03,"rad/s, q and dq agree",mahalanobis_latent,11,11,4,0.364,0.154,0.714,0,1.35,1.68,0.752,0.684,0.980
+encoder_drift,0.03,"rad/s, q and dq agree",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.504,0.500,0.527
+encoder_drift,0.03,"rad/s, q and dq agree",state_action_residual,11,11,3,0.273,0.077,0.571,0,1.16,1.53,1.000,1.000,1.000
+encoder_drift,0.03,"rad/s, q and dq agree",command_tracking,11,11,3,0.273,0.000,0.692,2,1.52,1.58,0.864,0.745,0.973
+encoder_drift,0.03,"rad/s, q and dq agree",fusion_baselines,11,11,1,0.091,0.000,0.231,1,0.72,0.72,0.583,0.500,0.678
+encoder_drift,0.03,"rad/s, q and dq agree",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.636,0.509,0.745
+encoder_drift,0.03,"rad/s, q and dq agree",fusion_all,11,11,1,0.091,0.000,0.231,0,1.26,1.26,0.628,0.509,0.745
+encoder_drift,0.1,"rad/s, q and dq agree",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.405,0.163,0.446
+encoder_drift,0.1,"rad/s, q and dq agree",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.1,"rad/s, q and dq agree",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.417,0.199,0.494
+encoder_drift,0.1,"rad/s, q and dq agree",baseline_zscore,11,11,6,0.545,0.111,0.909,1,0.75,1.25,0.872,0.662,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.504,0.500,0.527
+encoder_drift,0.1,"rad/s, q and dq agree",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.90,0.90,0.810,0.740,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.1,"rad/s, q and dq agree",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.1,"rad/s, q and dq agree",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+encoder_drift,0.1,"rad/s, q and dq agree",mahalanobis_sensor,11,11,8,0.727,0.462,1.000,0,0.74,1.19,0.983,0.973,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",mahalanobis_latent,11,11,9,0.818,0.692,1.000,0,0.52,1.80,0.983,0.964,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.496,0.473,0.500
+encoder_drift,0.1,"rad/s, q and dq agree",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.78,1.38,1.000,1.000,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",command_tracking,11,11,9,0.818,0.444,1.000,2,0.82,1.10,1.000,1.000,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",fusion_baselines,11,11,6,0.545,0.182,1.000,1,1.10,1.64,0.798,0.591,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",fusion_new,11,11,10,0.909,0.769,1.000,0,1.23,1.94,1.000,1.000,1.000
+encoder_drift,0.1,"rad/s, q and dq agree",fusion_all,11,11,10,0.909,0.769,1.000,0,1.23,1.94,1.000,1.000,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.397,0.163,0.496
+encoder_drift,0.3,"rad/s, q and dq agree",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.3,"rad/s, q and dq agree",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.166,0.494
+encoder_drift,0.3,"rad/s, q and dq agree",baseline_zscore,11,11,8,0.727,0.429,0.923,1,0.36,0.99,0.975,0.901,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",baseline_rate_limit,11,11,1,0.091,0.000,0.231,1,0.00,0.00,0.545,0.500,0.599
+encoder_drift,0.3,"rad/s, q and dq agree",baseline_cusum,11,11,9,0.818,0.538,1.000,2,1.26,1.46,0.967,0.941,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.3,"rad/s, q and dq agree",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,0.3,"rad/s, q and dq agree",roughness,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+encoder_drift,0.3,"rad/s, q and dq agree",mahalanobis_sensor,11,11,11,1.000,0.478,1.000,0,0.36,0.98,1.000,1.000,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.22,0.82,1.000,1.000,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.508,0.500,0.537
+encoder_drift,0.3,"rad/s, q and dq agree",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.32,0.58,1.000,1.000,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",command_tracking,11,11,9,0.818,0.444,1.000,2,0.38,0.49,1.000,1.000,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",fusion_baselines,11,11,7,0.636,0.231,1.000,1,0.38,0.58,0.876,0.753,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",fusion_new,11,11,11,1.000,0.478,1.000,0,0.46,0.76,1.000,1.000,1.000
+encoder_drift,0.3,"rad/s, q and dq agree",fusion_all,11,11,11,1.000,0.478,1.000,0,0.46,0.76,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.339,0.122,0.405
+encoder_drift,1.0,"rad/s, q and dq agree",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,1.0,"rad/s, q and dq agree",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.368,0.166,0.465
+encoder_drift,1.0,"rad/s, q and dq agree",baseline_zscore,11,11,10,0.909,0.571,1.000,1,0.13,0.75,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",baseline_rate_limit,11,11,2,0.182,0.000,0.455,1,0.00,0.00,0.657,0.500,0.855
+encoder_drift,1.0,"rad/s, q and dq agree",baseline_cusum,11,11,9,0.818,0.538,1.000,2,0.64,0.70,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,1.0,"rad/s, q and dq agree",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+encoder_drift,1.0,"rad/s, q and dq agree",roughness,11,11,0,0.000,0.000,0.522,2,,,0.574,0.500,0.648
+encoder_drift,1.0,"rad/s, q and dq agree",mahalanobis_sensor,11,11,11,1.000,0.478,1.000,0,0.10,0.34,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.06,0.28,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",kinematic_residual,11,11,1,0.091,0.000,0.231,0,0.00,0.00,0.607,0.500,0.722
+encoder_drift,1.0,"rad/s, q and dq agree",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.12,0.24,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",command_tracking,11,11,9,0.818,0.444,1.000,2,0.14,0.20,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.13,1.04,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",fusion_new,11,11,11,1.000,0.478,1.000,0,0.18,0.34,1.000,1.000,1.000
+encoder_drift,1.0,"rad/s, q and dq agree",fusion_all,11,11,11,1.000,0.478,1.000,0,0.18,0.34,1.000,1.000,1.000
+position_drift,0.01,"rad/s, q only",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.479,0.327,0.527
+position_drift,0.01,"rad/s, q only",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.455,0.385,0.500
+position_drift,0.01,"rad/s, q only",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.475,0.327,0.494
+position_drift,0.01,"rad/s, q only",baseline_zscore,11,11,1,0.091,0.000,0.231,1,0.64,0.64,0.562,0.500,0.703
+position_drift,0.01,"rad/s, q only",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+position_drift,0.01,"rad/s, q only",baseline_cusum,11,11,1,0.091,0.000,0.429,2,1.74,1.74,0.525,0.500,0.663
+position_drift,0.01,"rad/s, q only",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.01,"rad/s, q only",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.01,"rad/s, q only",roughness,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+position_drift,0.01,"rad/s, q only",mahalanobis_sensor,11,11,2,0.182,0.000,0.455,0,1.45,1.62,0.603,0.568,0.744
+position_drift,0.01,"rad/s, q only",mahalanobis_latent,11,11,1,0.091,0.000,0.429,0,1.68,1.68,0.579,0.435,0.755
+position_drift,0.01,"rad/s, q only",kinematic_residual,11,11,1,0.091,0.000,0.231,0,0.64,0.64,0.521,0.500,0.598
+position_drift,0.01,"rad/s, q only",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.661,0.621,0.857
+position_drift,0.01,"rad/s, q only",command_tracking,11,11,3,0.273,0.000,0.692,2,1.42,1.58,0.665,0.540,0.975
+position_drift,0.01,"rad/s, q only",fusion_baselines,11,11,2,0.182,0.000,0.455,1,0.83,1.09,0.595,0.500,0.746
+position_drift,0.01,"rad/s, q only",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.579,0.500,0.690
+position_drift,0.01,"rad/s, q only",fusion_all,11,11,1,0.091,0.000,0.429,0,1.94,1.94,0.570,0.500,0.690
+position_drift,0.03,"rad/s, q only",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.463,0.245,0.527
+position_drift,0.03,"rad/s, q only",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.455,0.385,0.500
+position_drift,0.03,"rad/s, q only",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.200,0.494
+position_drift,0.03,"rad/s, q only",baseline_zscore,11,11,1,0.091,0.000,0.231,1,0.22,0.22,0.624,0.500,0.802
+position_drift,0.03,"rad/s, q only",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+position_drift,0.03,"rad/s, q only",baseline_cusum,11,11,2,0.182,0.000,0.455,2,1.25,1.42,0.545,0.500,0.723
+position_drift,0.03,"rad/s, q only",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.03,"rad/s, q only",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.03,"rad/s, q only",roughness,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+position_drift,0.03,"rad/s, q only",mahalanobis_sensor,11,11,2,0.182,0.000,0.455,0,0.54,0.60,0.769,0.640,0.959
+position_drift,0.03,"rad/s, q only",mahalanobis_latent,11,11,4,0.364,0.154,0.714,0,1.15,1.70,0.769,0.684,0.980
+position_drift,0.03,"rad/s, q only",kinematic_residual,11,11,2,0.182,0.000,0.455,0,1.00,1.50,0.566,0.500,0.704
+position_drift,0.03,"rad/s, q only",state_action_residual,11,11,4,0.364,0.154,0.714,0,1.14,1.57,0.975,0.876,1.000
+position_drift,0.03,"rad/s, q only",command_tracking,11,11,5,0.455,0.091,0.889,2,0.66,1.49,0.897,0.818,1.000
+position_drift,0.03,"rad/s, q only",fusion_baselines,11,11,2,0.182,0.000,0.455,1,0.28,0.36,0.632,0.500,0.756
+position_drift,0.03,"rad/s, q only",fusion_new,11,11,4,0.364,0.000,0.857,0,1.47,1.81,0.740,0.518,1.000
+position_drift,0.03,"rad/s, q only",fusion_all,11,11,4,0.364,0.000,0.857,0,1.34,1.81,0.740,0.518,1.000
+position_drift,0.1,"rad/s, q only",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.455,0.245,0.521
+position_drift,0.1,"rad/s, q only",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.455,0.385,0.500
+position_drift,0.1,"rad/s, q only",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.200,0.494
+position_drift,0.1,"rad/s, q only",baseline_zscore,11,11,6,0.545,0.273,0.889,1,1.03,1.55,0.831,0.665,1.000
+position_drift,0.1,"rad/s, q only",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+position_drift,0.1,"rad/s, q only",baseline_cusum,11,11,2,0.182,0.000,0.455,2,0.68,0.76,0.690,0.669,0.878
+position_drift,0.1,"rad/s, q only",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.1,"rad/s, q only",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.1,"rad/s, q only",roughness,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+position_drift,0.1,"rad/s, q only",mahalanobis_sensor,11,11,7,0.636,0.385,1.000,0,0.88,0.93,0.975,0.950,1.000
+position_drift,0.1,"rad/s, q only",mahalanobis_latent,11,11,10,0.909,0.769,1.000,0,0.56,1.65,1.000,1.000,1.000
+position_drift,0.1,"rad/s, q only",kinematic_residual,11,11,2,0.182,0.000,0.455,0,0.10,0.10,0.793,0.633,0.980
+position_drift,0.1,"rad/s, q only",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.62,1.26,1.000,1.000,1.000
+position_drift,0.1,"rad/s, q only",command_tracking,11,11,9,0.818,0.444,1.000,2,0.64,1.00,1.000,1.000,1.000
+position_drift,0.1,"rad/s, q only",fusion_baselines,11,11,6,0.545,0.182,1.000,1,1.46,1.86,0.764,0.535,1.000
+position_drift,0.1,"rad/s, q only",fusion_new,11,11,9,0.818,0.692,1.000,0,0.84,1.82,1.000,1.000,1.000
+position_drift,0.1,"rad/s, q only",fusion_all,11,11,9,0.818,0.692,1.000,0,0.84,1.82,1.000,1.000,1.000
+position_drift,0.3,"rad/s, q only",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.446,0.184,0.521
+position_drift,0.3,"rad/s, q only",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.455,0.385,0.500
+position_drift,0.3,"rad/s, q only",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.409,0.166,0.494
+position_drift,0.3,"rad/s, q only",baseline_zscore,11,11,7,0.636,0.333,0.909,1,0.38,0.54,0.967,0.901,1.000
+position_drift,0.3,"rad/s, q only",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+position_drift,0.3,"rad/s, q only",baseline_cusum,11,11,9,0.818,0.538,1.000,2,1.40,1.53,0.942,0.917,1.000
+position_drift,0.3,"rad/s, q only",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.3,"rad/s, q only",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,0.3,"rad/s, q only",roughness,11,11,0,0.000,0.000,0.522,2,,,0.504,0.500,0.527
+position_drift,0.3,"rad/s, q only",mahalanobis_sensor,11,11,11,1.000,0.478,1.000,0,0.36,0.96,1.000,1.000,1.000
+position_drift,0.3,"rad/s, q only",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.24,0.72,1.000,1.000,1.000
+position_drift,0.3,"rad/s, q only",kinematic_residual,11,11,8,0.727,0.462,1.000,0,0.12,0.13,0.917,0.852,1.000
+position_drift,0.3,"rad/s, q only",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.28,0.52,1.000,1.000,1.000
+position_drift,0.3,"rad/s, q only",command_tracking,11,11,9,0.818,0.444,1.000,2,0.30,0.44,1.000,1.000,1.000
+position_drift,0.3,"rad/s, q only",fusion_baselines,11,11,7,0.636,0.231,1.000,1,0.50,0.64,0.851,0.751,1.000
+position_drift,0.3,"rad/s, q only",fusion_new,11,11,11,1.000,0.478,1.000,0,0.36,0.80,1.000,1.000,1.000
+position_drift,0.3,"rad/s, q only",fusion_all,11,11,11,1.000,0.478,1.000,0,0.36,0.80,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.446,0.163,0.546
+position_drift,1.0,"rad/s, q only",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.455,0.385,0.500
+position_drift,1.0,"rad/s, q only",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.409,0.166,0.494
+position_drift,1.0,"rad/s, q only",baseline_zscore,11,11,10,0.909,0.571,1.000,1,0.17,0.84,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",baseline_rate_limit,11,11,2,0.182,0.000,0.455,1,0.02,0.02,0.599,0.500,0.745
+position_drift,1.0,"rad/s, q only",baseline_cusum,11,11,9,0.818,0.538,1.000,2,0.72,0.74,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,1.0,"rad/s, q only",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+position_drift,1.0,"rad/s, q only",roughness,11,11,0,0.000,0.000,0.522,2,,,0.583,0.500,0.648
+position_drift,1.0,"rad/s, q only",mahalanobis_sensor,11,11,11,1.000,0.478,1.000,0,0.14,0.34,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.10,0.26,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",kinematic_residual,11,11,11,1.000,0.478,1.000,0,0.02,0.18,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.12,0.22,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",command_tracking,11,11,9,0.818,0.444,1.000,2,0.14,0.20,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.20,1.08,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",fusion_new,11,11,11,1.000,0.478,1.000,0,0.08,0.34,1.000,1.000,1.000
+position_drift,1.0,"rad/s, q only",fusion_all,11,11,11,1.000,0.478,1.000,0,0.08,0.34,1.000,1.000,1.000
+gyro_clip,0.5,"rad/s limit, all axes",existing_latent_spread,11,1,0,0.000,0.000,0.975,0,,,0.000,0.000,0.000
+gyro_clip,0.5,"rad/s limit, all axes",existing_stale,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",existing_combined,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",baseline_zscore,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",baseline_rate_limit,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",baseline_cusum,11,1,0,0.000,0.000,0.975,1,,,0.000,0.000,0.000
+gyro_clip,0.5,"rad/s limit, all axes",repeat_fraction,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",saturation,11,1,1,1.000,0.025,1.000,0,0.98,0.98,1.000,1.000,1.000
+gyro_clip,0.5,"rad/s limit, all axes",roughness,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",mahalanobis_sensor,11,1,0,0.000,0.000,0.975,0,,,0.000,0.000,0.000
+gyro_clip,0.5,"rad/s limit, all axes",mahalanobis_latent,11,1,0,0.000,0.000,0.975,0,,,0.000,0.000,0.000
+gyro_clip,0.5,"rad/s limit, all axes",kinematic_residual,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",state_action_residual,11,1,0,0.000,0.000,0.975,0,,,0.000,0.000,0.000
+gyro_clip,0.5,"rad/s limit, all axes",command_tracking,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",fusion_baselines,11,1,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+gyro_clip,0.5,"rad/s limit, all axes",fusion_new,11,1,1,1.000,0.025,1.000,0,0.98,0.98,1.000,1.000,1.000
+gyro_clip,0.5,"rad/s limit, all axes",fusion_all,11,1,1,1.000,0.025,1.000,0,0.98,0.98,1.000,1.000,1.000
+gyro_clip,0.3,"rad/s limit, all axes",existing_latent_spread,11,5,0,0.000,0.000,0.708,0,,,0.500,0.375,0.625
+gyro_clip,0.3,"rad/s limit, all axes",existing_stale,11,5,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.3,"rad/s limit, all axes",existing_combined,11,5,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.3,"rad/s limit, all axes",baseline_zscore,11,5,0,0.000,0.000,0.708,0,,,0.300,0.000,0.390
+gyro_clip,0.3,"rad/s limit, all axes",baseline_rate_limit,11,5,0,0.000,0.000,0.708,0,,,0.620,0.375,0.875
+gyro_clip,0.3,"rad/s limit, all axes",baseline_cusum,11,5,0,0.000,0.000,0.708,1,,,0.420,0.000,0.429
+gyro_clip,0.3,"rad/s limit, all axes",repeat_fraction,11,5,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.3,"rad/s limit, all axes",saturation,11,5,2,0.400,0.000,1.000,0,0.93,1.59,0.960,0.938,1.000
+gyro_clip,0.3,"rad/s limit, all axes",roughness,11,5,1,0.200,0.000,0.500,1,0.48,0.48,0.680,0.500,0.875
+gyro_clip,0.3,"rad/s limit, all axes",mahalanobis_sensor,11,5,0,0.000,0.000,0.708,0,,,0.420,0.000,0.429
+gyro_clip,0.3,"rad/s limit, all axes",mahalanobis_latent,11,5,0,0.000,0.000,0.708,0,,,0.420,0.000,0.429
+gyro_clip,0.3,"rad/s limit, all axes",kinematic_residual,11,5,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.3,"rad/s limit, all axes",state_action_residual,11,5,0,0.000,0.000,0.708,0,,,0.540,0.375,1.000
+gyro_clip,0.3,"rad/s limit, all axes",command_tracking,11,5,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+gyro_clip,0.3,"rad/s limit, all axes",fusion_baselines,11,5,0,0.000,0.000,0.708,0,,,0.540,0.000,0.875
+gyro_clip,0.3,"rad/s limit, all axes",fusion_new,11,5,2,0.400,0.000,1.000,0,0.95,1.61,0.840,0.750,1.000
+gyro_clip,0.3,"rad/s limit, all axes",fusion_all,11,5,2,0.400,0.000,1.000,0,0.95,1.61,0.840,0.750,1.000
+gyro_clip,0.2,"rad/s limit, all axes",existing_latent_spread,11,8,0,0.000,0.000,0.708,0,,,0.508,0.444,0.611
+gyro_clip,0.2,"rad/s limit, all axes",existing_stale,11,8,0,0.000,0.000,0.708,0,,,0.602,0.500,0.778
+gyro_clip,0.2,"rad/s limit, all axes",existing_combined,11,8,0,0.000,0.000,0.708,0,,,0.570,0.500,0.778
+gyro_clip,0.2,"rad/s limit, all axes",baseline_zscore,11,8,0,0.000,0.000,0.708,0,,,0.273,0.125,0.306
+gyro_clip,0.2,"rad/s limit, all axes",baseline_rate_limit,11,8,0,0.000,0.000,0.708,1,,,0.547,0.375,0.612
+gyro_clip,0.2,"rad/s limit, all axes",baseline_cusum,11,8,0,0.000,0.000,0.708,2,,,0.422,0.333,0.429
+gyro_clip,0.2,"rad/s limit, all axes",repeat_fraction,11,8,0,0.000,0.000,0.708,0,,,0.547,0.500,0.611
+gyro_clip,0.2,"rad/s limit, all axes",saturation,11,8,5,0.625,0.500,0.667,0,0.96,1.79,0.930,0.875,1.000
+gyro_clip,0.2,"rad/s limit, all axes",roughness,11,8,1,0.125,0.000,0.333,2,0.48,0.48,0.625,0.500,0.833
+gyro_clip,0.2,"rad/s limit, all axes",mahalanobis_sensor,11,8,0,0.000,0.000,0.708,0,,,0.445,0.375,0.446
+gyro_clip,0.2,"rad/s limit, all axes",mahalanobis_latent,11,8,0,0.000,0.000,0.708,0,,,0.500,0.250,0.611
+gyro_clip,0.2,"rad/s limit, all axes",kinematic_residual,11,8,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.2,"rad/s limit, all axes",state_action_residual,11,8,0,0.000,0.000,0.708,0,,,0.492,0.375,0.611
+gyro_clip,0.2,"rad/s limit, all axes",command_tracking,11,8,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+gyro_clip,0.2,"rad/s limit, all axes",fusion_baselines,11,8,0,0.000,0.000,0.708,1,,,0.508,0.375,0.612
+gyro_clip,0.2,"rad/s limit, all axes",fusion_new,11,8,5,0.625,0.500,0.667,0,1.00,1.81,0.898,0.820,1.000
+gyro_clip,0.2,"rad/s limit, all axes",fusion_all,11,8,5,0.625,0.500,0.667,0,1.00,1.81,0.898,0.820,1.000
+gyro_clip,0.1,"rad/s limit, all axes",existing_latent_spread,11,8,0,0.000,0.000,0.708,0,,,0.523,0.500,0.625
+gyro_clip,0.1,"rad/s limit, all axes",existing_stale,11,8,0,0.000,0.000,0.708,0,,,0.781,0.722,1.000
+gyro_clip,0.1,"rad/s limit, all axes",existing_combined,11,8,0,0.000,0.000,0.708,0,,,0.695,0.600,0.778
+gyro_clip,0.1,"rad/s limit, all axes",baseline_zscore,11,8,0,0.000,0.000,0.708,0,,,0.273,0.125,0.306
+gyro_clip,0.1,"rad/s limit, all axes",baseline_rate_limit,11,8,1,0.125,0.000,0.333,1,0.00,0.00,0.555,0.375,0.612
+gyro_clip,0.1,"rad/s limit, all axes",baseline_cusum,11,8,0,0.000,0.000,0.708,2,,,0.422,0.333,0.429
+gyro_clip,0.1,"rad/s limit, all axes",repeat_fraction,11,8,2,0.250,0.000,0.333,0,1.14,1.19,0.672,0.500,0.778
+gyro_clip,0.1,"rad/s limit, all axes",saturation,11,8,8,1.000,0.292,1.000,0,0.98,1.48,1.000,1.000,1.000
+gyro_clip,0.1,"rad/s limit, all axes",roughness,11,8,2,0.250,0.000,0.667,2,1.18,1.74,0.664,0.500,0.833
+gyro_clip,0.1,"rad/s limit, all axes",mahalanobis_sensor,11,8,0,0.000,0.000,0.708,0,,,0.445,0.375,0.446
+gyro_clip,0.1,"rad/s limit, all axes",mahalanobis_latent,11,8,0,0.000,0.000,0.708,0,,,0.500,0.250,0.611
+gyro_clip,0.1,"rad/s limit, all axes",kinematic_residual,11,8,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.1,"rad/s limit, all axes",state_action_residual,11,8,0,0.000,0.000,0.708,0,,,0.492,0.375,0.611
+gyro_clip,0.1,"rad/s limit, all axes",command_tracking,11,8,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+gyro_clip,0.1,"rad/s limit, all axes",fusion_baselines,11,8,1,0.125,0.000,0.333,1,0.00,0.00,0.508,0.375,0.611
+gyro_clip,0.1,"rad/s limit, all axes",fusion_new,11,8,8,1.000,0.292,1.000,0,1.05,1.64,1.000,1.000,1.000
+gyro_clip,0.1,"rad/s limit, all axes",fusion_all,11,8,8,1.000,0.292,1.000,0,1.05,1.64,1.000,1.000,1.000
+gyro_clip,0.05,"rad/s limit, all axes",existing_latent_spread,11,8,0,0.000,0.000,0.708,0,,,0.523,0.500,0.625
+gyro_clip,0.05,"rad/s limit, all axes",existing_stale,11,8,1,0.125,0.000,0.333,0,0.96,0.96,1.000,1.000,1.000
+gyro_clip,0.05,"rad/s limit, all axes",existing_combined,11,8,1,0.125,0.000,0.333,0,0.96,0.96,0.961,0.944,1.000
+gyro_clip,0.05,"rad/s limit, all axes",baseline_zscore,11,8,0,0.000,0.000,0.708,0,,,0.273,0.125,0.306
+gyro_clip,0.05,"rad/s limit, all axes",baseline_rate_limit,11,8,1,0.125,0.000,0.333,1,0.00,0.00,0.555,0.375,0.612
+gyro_clip,0.05,"rad/s limit, all axes",baseline_cusum,11,8,0,0.000,0.000,0.708,2,,,0.422,0.333,0.429
+gyro_clip,0.05,"rad/s limit, all axes",repeat_fraction,11,8,7,0.875,0.667,1.000,0,0.92,1.82,0.984,0.944,1.000
+gyro_clip,0.05,"rad/s limit, all axes",saturation,11,8,8,1.000,0.292,1.000,0,0.65,1.40,1.000,1.000,1.000
+gyro_clip,0.05,"rad/s limit, all axes",roughness,11,8,3,0.375,0.000,0.667,2,1.24,1.67,0.758,0.611,0.833
+gyro_clip,0.05,"rad/s limit, all axes",mahalanobis_sensor,11,8,0,0.000,0.000,0.708,0,,,0.445,0.375,0.446
+gyro_clip,0.05,"rad/s limit, all axes",mahalanobis_latent,11,8,0,0.000,0.000,0.708,0,,,0.531,0.500,0.722
+gyro_clip,0.05,"rad/s limit, all axes",kinematic_residual,11,8,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+gyro_clip,0.05,"rad/s limit, all axes",state_action_residual,11,8,0,0.000,0.000,0.708,0,,,0.508,0.375,0.611
+gyro_clip,0.05,"rad/s limit, all axes",command_tracking,11,8,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+gyro_clip,0.05,"rad/s limit, all axes",fusion_baselines,11,8,1,0.125,0.000,0.333,1,0.00,0.00,0.508,0.375,0.611
+gyro_clip,0.05,"rad/s limit, all axes",fusion_new,11,8,8,1.000,0.292,1.000,0,0.57,1.43,1.000,1.000,1.000
+gyro_clip,0.05,"rad/s limit, all axes",fusion_all,11,8,8,1.000,0.292,1.000,0,0.57,1.43,1.000,1.000,1.000
+dq_clip,5.0,"rad/s limit, one joint",existing_latent_spread,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",existing_stale,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",existing_combined,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",baseline_zscore,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",baseline_rate_limit,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",baseline_cusum,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",repeat_fraction,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",saturation,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",roughness,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",mahalanobis_sensor,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",mahalanobis_latent,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",kinematic_residual,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",state_action_residual,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",command_tracking,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",fusion_baselines,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",fusion_new,11,0,0,,,,,,,,,
+dq_clip,5.0,"rad/s limit, one joint",fusion_all,11,0,0,,,,,,,,,
+dq_clip,3.0,"rad/s limit, one joint",existing_latent_spread,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",existing_stale,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",existing_combined,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",baseline_zscore,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",baseline_rate_limit,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",baseline_cusum,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",repeat_fraction,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",saturation,11,2,1,0.500,0.500,0.500,0,0.98,0.98,0.875,0.875,0.875
+dq_clip,3.0,"rad/s limit, one joint",roughness,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",mahalanobis_sensor,11,2,0,0.000,0.000,0.975,0,,,0.625,0.625,0.625
+dq_clip,3.0,"rad/s limit, one joint",mahalanobis_latent,11,2,0,0.000,0.000,0.975,0,,,0.750,0.750,0.750
+dq_clip,3.0,"rad/s limit, one joint",kinematic_residual,11,2,0,0.000,0.000,0.975,0,,,0.625,0.625,0.625
+dq_clip,3.0,"rad/s limit, one joint",state_action_residual,11,2,0,0.000,0.000,0.975,0,,,0.625,0.625,0.625
+dq_clip,3.0,"rad/s limit, one joint",command_tracking,11,2,0,0.000,0.000,0.975,1,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",fusion_baselines,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,3.0,"rad/s limit, one joint",fusion_new,11,2,1,0.500,0.500,0.500,0,1.02,1.02,0.875,0.875,0.875
+dq_clip,3.0,"rad/s limit, one joint",fusion_all,11,2,1,0.500,0.500,0.500,0,1.02,1.02,0.875,0.875,0.875
+dq_clip,2.0,"rad/s limit, one joint",existing_latent_spread,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",existing_stale,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",existing_combined,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",baseline_zscore,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",baseline_rate_limit,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",baseline_cusum,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",repeat_fraction,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",saturation,11,2,2,1.000,0.025,1.000,0,1.19,1.55,1.000,1.000,1.000
+dq_clip,2.0,"rad/s limit, one joint",roughness,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",mahalanobis_sensor,11,2,0,0.000,0.000,0.975,0,,,0.875,0.875,0.875
+dq_clip,2.0,"rad/s limit, one joint",mahalanobis_latent,11,2,0,0.000,0.000,0.975,0,,,0.750,0.750,0.750
+dq_clip,2.0,"rad/s limit, one joint",kinematic_residual,11,2,0,0.000,0.000,0.975,0,,,0.875,0.875,0.875
+dq_clip,2.0,"rad/s limit, one joint",state_action_residual,11,2,0,0.000,0.000,0.975,0,,,0.375,0.375,0.375
+dq_clip,2.0,"rad/s limit, one joint",command_tracking,11,2,0,0.000,0.000,0.975,1,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",fusion_baselines,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,2.0,"rad/s limit, one joint",fusion_new,11,2,2,1.000,0.025,1.000,0,1.21,1.59,1.000,1.000,1.000
+dq_clip,2.0,"rad/s limit, one joint",fusion_all,11,2,2,1.000,0.025,1.000,0,1.21,1.59,1.000,1.000,1.000
+dq_clip,1.0,"rad/s limit, one joint",existing_latent_spread,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",existing_stale,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",existing_combined,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",baseline_zscore,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",baseline_rate_limit,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",baseline_cusum,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",repeat_fraction,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",saturation,11,2,2,1.000,0.025,1.000,0,1.11,1.39,1.000,1.000,1.000
+dq_clip,1.0,"rad/s limit, one joint",roughness,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",mahalanobis_sensor,11,2,0,0.000,0.000,0.975,0,,,1.000,1.000,1.000
+dq_clip,1.0,"rad/s limit, one joint",mahalanobis_latent,11,2,0,0.000,0.000,0.975,0,,,0.750,0.750,0.750
+dq_clip,1.0,"rad/s limit, one joint",kinematic_residual,11,2,0,0.000,0.000,0.975,0,,,1.000,1.000,1.000
+dq_clip,1.0,"rad/s limit, one joint",state_action_residual,11,2,0,0.000,0.000,0.975,0,,,0.625,0.625,0.625
+dq_clip,1.0,"rad/s limit, one joint",command_tracking,11,2,0,0.000,0.000,0.975,1,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",fusion_baselines,11,2,0,0.000,0.000,0.975,0,,,0.500,0.500,0.500
+dq_clip,1.0,"rad/s limit, one joint",fusion_new,11,2,2,1.000,0.025,1.000,0,1.13,1.43,1.000,1.000,1.000
+dq_clip,1.0,"rad/s limit, one joint",fusion_all,11,2,2,1.000,0.025,1.000,0,1.13,1.43,1.000,1.000,1.000
+dq_clip,0.5,"rad/s limit, one joint",existing_latent_spread,11,4,0,0.000,0.000,0.708,0,,,0.438,0.000,0.500
+dq_clip,0.5,"rad/s limit, one joint",existing_stale,11,4,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",existing_combined,11,4,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",baseline_zscore,11,4,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",baseline_rate_limit,11,4,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",baseline_cusum,11,4,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",repeat_fraction,11,4,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",saturation,11,4,3,0.750,0.000,1.000,0,0.94,1.29,0.969,0.938,1.000
+dq_clip,0.5,"rad/s limit, one joint",roughness,11,4,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",mahalanobis_sensor,11,4,0,0.000,0.000,0.708,0,,,0.688,0.000,1.000
+dq_clip,0.5,"rad/s limit, one joint",mahalanobis_latent,11,4,0,0.000,0.000,0.708,0,,,0.562,0.000,1.000
+dq_clip,0.5,"rad/s limit, one joint",kinematic_residual,11,4,1,0.250,0.000,0.500,0,0.20,0.20,0.781,0.500,1.000
+dq_clip,0.5,"rad/s limit, one joint",state_action_residual,11,4,0,0.000,0.000,0.708,0,,,0.625,0.500,1.000
+dq_clip,0.5,"rad/s limit, one joint",command_tracking,11,4,0,0.000,0.000,0.708,1,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",fusion_baselines,11,4,0,0.000,0.000,0.708,0,,,0.500,0.500,0.500
+dq_clip,0.5,"rad/s limit, one joint",fusion_new,11,4,3,0.750,0.000,1.000,0,0.98,1.33,0.906,0.500,1.000
+dq_clip,0.5,"rad/s limit, one joint",fusion_all,11,4,3,0.750,0.000,1.000,0,0.98,1.33,0.906,0.500,1.000
+gyro_spike,0.5,"rad/s, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.393,0.271,0.429
+gyro_spike,0.5,"rad/s, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,0.5,"rad/s, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.405,0.278,0.500
+gyro_spike,0.5,"rad/s, one tick, 2 per s",baseline_zscore,11,11,7,0.636,0.333,0.909,1,0.00,0.02,0.880,0.679,1.000
+gyro_spike,0.5,"rad/s, one tick, 2 per s",baseline_rate_limit,11,11,8,0.727,0.462,1.000,1,0.00,0.00,0.967,0.938,1.000
+gyro_spike,0.5,"rad/s, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.525,0.500,0.655
+gyro_spike,0.5,"rad/s, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,0.5,"rad/s, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,0.5,"rad/s, one tick, 2 per s",roughness,11,11,5,0.455,0.143,0.769,2,0.02,0.20,0.822,0.704,0.953
+gyro_spike,0.5,"rad/s, one tick, 2 per s",mahalanobis_sensor,11,11,2,0.182,0.000,0.444,0,0.35,0.63,0.636,0.586,0.817
+gyro_spike,0.5,"rad/s, one tick, 2 per s",mahalanobis_latent,11,11,3,0.273,0.067,0.714,0,0.00,0.00,0.760,0.657,1.000
+gyro_spike,0.5,"rad/s, one tick, 2 per s",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,0.5,"rad/s, one tick, 2 per s",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.512,0.408,0.595
+gyro_spike,0.5,"rad/s, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_spike,0.5,"rad/s, one tick, 2 per s",fusion_baselines,11,11,8,0.727,0.462,1.000,1,0.00,0.00,0.967,0.938,1.000
+gyro_spike,0.5,"rad/s, one tick, 2 per s",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.789,0.531,0.982
+gyro_spike,0.5,"rad/s, one tick, 2 per s",fusion_all,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.876,0.753,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.393,0.271,0.429
+gyro_spike,1.0,"rad/s, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,1.0,"rad/s, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.405,0.278,0.500
+gyro_spike,1.0,"rad/s, one tick, 2 per s",baseline_zscore,11,11,7,0.636,0.333,0.909,1,0.00,0.00,0.926,0.852,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",baseline_rate_limit,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.566,0.500,0.786
+gyro_spike,1.0,"rad/s, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,1.0,"rad/s, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,1.0,"rad/s, one tick, 2 per s",roughness,11,11,8,0.727,0.333,1.000,2,0.01,0.08,0.967,0.901,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",mahalanobis_sensor,11,11,3,0.273,0.067,0.714,0,0.00,0.00,0.760,0.680,0.918
+gyro_spike,1.0,"rad/s, one tick, 2 per s",mahalanobis_latent,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.785,0.675,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,1.0,"rad/s, one tick, 2 per s",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.744,0.663,0.939
+gyro_spike,1.0,"rad/s, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_spike,1.0,"rad/s, one tick, 2 per s",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",fusion_new,11,11,2,0.182,0.000,0.444,0,0.08,0.08,0.930,0.795,1.000
+gyro_spike,1.0,"rad/s, one tick, 2 per s",fusion_all,11,11,10,0.909,0.769,1.000,0,0.00,0.07,1.000,1.000,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.393,0.271,0.429
+gyro_spike,2.0,"rad/s, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,2.0,"rad/s, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.405,0.278,0.500
+gyro_spike,2.0,"rad/s, one tick, 2 per s",baseline_zscore,11,11,10,0.909,0.571,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",baseline_rate_limit,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.599,0.524,0.821
+gyro_spike,2.0,"rad/s, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,2.0,"rad/s, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,2.0,"rad/s, one tick, 2 per s",roughness,11,11,9,0.818,0.538,1.000,2,0.00,0.00,1.000,1.000,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",mahalanobis_sensor,11,11,7,0.636,0.462,0.857,0,0.00,0.02,0.868,0.728,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",mahalanobis_latent,11,11,8,0.727,0.462,1.000,0,0.00,0.01,0.959,0.920,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,2.0,"rad/s, one tick, 2 per s",state_action_residual,11,11,5,0.455,0.273,0.692,0,0.00,0.00,0.959,0.901,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_spike,2.0,"rad/s, one tick, 2 per s",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",fusion_new,11,11,8,0.727,0.462,1.000,0,0.14,1.05,1.000,1.000,1.000
+gyro_spike,2.0,"rad/s, one tick, 2 per s",fusion_all,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.393,0.271,0.429
+gyro_spike,5.0,"rad/s, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,5.0,"rad/s, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.405,0.278,0.500
+gyro_spike,5.0,"rad/s, one tick, 2 per s",baseline_zscore,11,11,10,0.909,0.571,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",baseline_rate_limit,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",baseline_cusum,11,11,2,0.182,0.000,0.444,2,1.23,1.45,0.818,0.639,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,5.0,"rad/s, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,5.0,"rad/s, one tick, 2 per s",roughness,11,11,9,0.818,0.538,1.000,2,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",mahalanobis_sensor,11,11,8,0.727,0.462,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,5.0,"rad/s, one tick, 2 per s",state_action_residual,11,11,10,0.909,0.769,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_spike,5.0,"rad/s, one tick, 2 per s",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",fusion_new,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,5.0,"rad/s, one tick, 2 per s",fusion_all,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.376,0.222,0.418
+gyro_spike,10.0,"rad/s, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,10.0,"rad/s, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.405,0.278,0.500
+gyro_spike,10.0,"rad/s, one tick, 2 per s",baseline_zscore,11,11,10,0.909,0.571,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",baseline_rate_limit,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",baseline_cusum,11,11,6,0.545,0.385,0.857,2,0.18,1.02,0.884,0.834,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,10.0,"rad/s, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,10.0,"rad/s, one tick, 2 per s",roughness,11,11,9,0.818,0.538,1.000,2,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",mahalanobis_sensor,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_spike,10.0,"rad/s, one tick, 2 per s",state_action_residual,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_spike,10.0,"rad/s, one tick, 2 per s",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",fusion_new,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_spike,10.0,"rad/s, one tick, 2 per s",fusion_all,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.02,"rad on q, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.384,0.143,0.474
+joint_spike,0.02,"rad on q, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.199,0.465
+joint_spike,0.02,"rad on q, one tick, 2 per s",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.521,0.479,0.633
+joint_spike,0.02,"rad on q, one tick, 2 per s",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.537,0.432,0.653
+joint_spike,0.02,"rad on q, one tick, 2 per s",kinematic_residual,11,11,3,0.273,0.000,0.667,0,0.00,0.02,0.628,0.574,0.796
+joint_spike,0.02,"rad on q, one tick, 2 per s",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.512,0.420,0.654
+joint_spike,0.02,"rad on q, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.537,0.473,0.643
+joint_spike,0.02,"rad on q, one tick, 2 per s",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.02,"rad on q, one tick, 2 per s",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.05,"rad on q, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.368,0.143,0.442
+joint_spike,0.05,"rad on q, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.05,"rad on q, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.199,0.465
+joint_spike,0.05,"rad on q, one tick, 2 per s",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.591,0.500,0.759
+joint_spike,0.05,"rad on q, one tick, 2 per s",baseline_rate_limit,11,11,1,0.091,0.000,0.429,1,0.02,0.02,0.550,0.500,0.724
+joint_spike,0.05,"rad on q, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+joint_spike,0.05,"rad on q, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.05,"rad on q, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.05,"rad on q, one tick, 2 per s",roughness,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+joint_spike,0.05,"rad on q, one tick, 2 per s",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.579,0.556,0.715
+joint_spike,0.05,"rad on q, one tick, 2 per s",mahalanobis_latent,11,11,1,0.091,0.000,0.231,0,1.26,1.26,0.711,0.644,0.939
+joint_spike,0.05,"rad on q, one tick, 2 per s",kinematic_residual,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.777,0.719,0.959
+joint_spike,0.05,"rad on q, one tick, 2 per s",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.620,0.504,0.816
+joint_spike,0.05,"rad on q, one tick, 2 per s",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.620,0.500,0.802
+joint_spike,0.05,"rad on q, one tick, 2 per s",fusion_baselines,11,11,1,0.091,0.000,0.429,1,0.02,0.02,0.541,0.500,0.714
+joint_spike,0.05,"rad on q, one tick, 2 per s",fusion_new,11,11,3,0.273,0.000,0.667,0,0.00,0.02,0.636,0.580,0.800
+joint_spike,0.05,"rad on q, one tick, 2 per s",fusion_all,11,11,3,0.273,0.000,0.667,0,0.00,0.02,0.628,0.565,0.800
+joint_spike,0.1,"rad on q, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.372,0.143,0.471
+joint_spike,0.1,"rad on q, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.1,"rad on q, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.199,0.465
+joint_spike,0.1,"rad on q, one tick, 2 per s",baseline_zscore,11,11,3,0.273,0.077,0.556,1,0.14,0.20,0.669,0.537,0.929
+joint_spike,0.1,"rad on q, one tick, 2 per s",baseline_rate_limit,11,11,5,0.455,0.182,0.857,1,0.00,0.00,0.678,0.642,0.867
+joint_spike,0.1,"rad on q, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.517,0.500,0.655
+joint_spike,0.1,"rad on q, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.1,"rad on q, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.1,"rad on q, one tick, 2 per s",roughness,11,11,1,0.091,0.000,0.231,2,0.38,0.38,0.579,0.504,0.746
+joint_spike,0.1,"rad on q, one tick, 2 per s",mahalanobis_sensor,11,11,3,0.273,0.077,0.571,0,0.92,1.19,0.694,0.644,0.878
+joint_spike,0.1,"rad on q, one tick, 2 per s",mahalanobis_latent,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.769,0.677,1.000
+joint_spike,0.1,"rad on q, one tick, 2 per s",kinematic_residual,11,11,9,0.818,0.538,1.000,0,0.00,0.24,1.000,1.000,1.000
+joint_spike,0.1,"rad on q, one tick, 2 per s",state_action_residual,11,11,1,0.091,0.000,0.429,0,0.92,0.92,0.760,0.693,0.939
+joint_spike,0.1,"rad on q, one tick, 2 per s",command_tracking,11,11,1,0.091,0.000,0.231,2,0.00,0.00,0.851,0.592,1.000
+joint_spike,0.1,"rad on q, one tick, 2 per s",fusion_baselines,11,11,5,0.455,0.182,0.857,1,0.00,0.00,0.649,0.574,0.867
+joint_spike,0.1,"rad on q, one tick, 2 per s",fusion_new,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.682,0.609,0.878
+joint_spike,0.1,"rad on q, one tick, 2 per s",fusion_all,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.665,0.586,0.878
+joint_spike,0.2,"rad on q, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.364,0.143,0.426
+joint_spike,0.2,"rad on q, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.2,"rad on q, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.199,0.465
+joint_spike,0.2,"rad on q, one tick, 2 per s",baseline_zscore,11,11,5,0.455,0.273,0.692,1,0.00,0.00,0.731,0.574,0.970
+joint_spike,0.2,"rad on q, one tick, 2 per s",baseline_rate_limit,11,11,5,0.455,0.182,0.857,1,0.00,0.00,0.760,0.751,0.878
+joint_spike,0.2,"rad on q, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.517,0.500,0.655
+joint_spike,0.2,"rad on q, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.2,"rad on q, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.2,"rad on q, one tick, 2 per s",roughness,11,11,9,0.818,0.538,1.000,2,0.22,0.67,0.983,0.953,1.000
+joint_spike,0.2,"rad on q, one tick, 2 per s",mahalanobis_sensor,11,11,6,0.545,0.385,0.857,0,0.00,0.00,0.818,0.752,0.959
+joint_spike,0.2,"rad on q, one tick, 2 per s",mahalanobis_latent,11,11,7,0.636,0.385,1.000,0,0.00,0.14,0.810,0.711,1.000
+joint_spike,0.2,"rad on q, one tick, 2 per s",kinematic_residual,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.2,"rad on q, one tick, 2 per s",state_action_residual,11,11,6,0.545,0.385,0.857,0,0.00,0.08,0.934,0.876,1.000
+joint_spike,0.2,"rad on q, one tick, 2 per s",command_tracking,11,11,9,0.818,0.444,1.000,2,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.2,"rad on q, one tick, 2 per s",fusion_baselines,11,11,5,0.455,0.182,0.857,1,0.00,0.00,0.760,0.751,0.878
+joint_spike,0.2,"rad on q, one tick, 2 per s",fusion_new,11,11,6,0.545,0.385,0.857,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.2,"rad on q, one tick, 2 per s",fusion_all,11,11,6,0.545,0.385,0.857,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.355,0.143,0.409
+joint_spike,0.5,"rad on q, one tick, 2 per s",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.5,"rad on q, one tick, 2 per s",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.199,0.465
+joint_spike,0.5,"rad on q, one tick, 2 per s",baseline_zscore,11,11,5,0.455,0.273,0.692,1,0.00,0.00,0.950,0.878,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",baseline_rate_limit,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.545,0.506,0.655
+joint_spike,0.5,"rad on q, one tick, 2 per s",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.5,"rad on q, one tick, 2 per s",saturation,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_spike,0.5,"rad on q, one tick, 2 per s",roughness,11,11,9,0.818,0.538,1.000,2,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",mahalanobis_sensor,11,11,10,0.909,0.769,1.000,0,0.00,0.55,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",mahalanobis_latent,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",kinematic_residual,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",state_action_residual,11,11,9,0.818,0.538,1.000,0,0.00,0.62,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",command_tracking,11,11,9,0.818,0.444,1.000,2,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",fusion_baselines,11,11,10,0.909,0.769,1.000,1,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",fusion_new,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+joint_spike,0.5,"rad on q, one tick, 2 per s",fusion_all,11,11,11,1.000,0.478,1.000,0,0.00,0.00,1.000,1.000,1.000
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.603,0.586,0.776
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.566,0.506,0.755
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.372,0.266,0.500
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.430,0.328,0.490
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.36,0.36,0.579,0.475,0.698
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",saturation,11,11,0,0.000,0.000,0.522,0,,,0.517,0.408,0.571
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",roughness,11,11,9,0.818,0.538,1.000,2,0.40,0.44,1.000,1.000,1.000
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.537,0.473,0.703
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.529,0.347,0.593
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.628,0.547,0.752
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.430,0.358,0.500
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",fusion_new,11,11,9,0.818,0.556,1.000,0,0.76,1.04,1.000,1.000,1.000
+gyro_noisy_hold,0.002,"rad/s noise on a held gyro",fusion_all,11,11,9,0.818,0.556,1.000,0,0.76,1.04,1.000,1.000,1.000
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.562,0.529,0.735
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.525,0.473,0.704
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.376,0.269,0.525
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.430,0.328,0.490
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.36,0.36,0.579,0.475,0.698
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.402,0.541
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",roughness,11,11,7,0.636,0.333,0.909,2,0.66,0.77,0.917,0.827,1.000
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.537,0.473,0.703
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.529,0.347,0.593
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.628,0.547,0.752
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.430,0.358,0.500
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.777,0.571,0.893
+gyro_noisy_hold,0.005,"rad/s noise on a held gyro",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.781,0.571,0.902
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.463,0.347,0.572
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.459,0.340,0.592
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.417,0.310,0.624
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.430,0.328,0.490
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.36,0.36,0.579,0.475,0.698
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.402,0.541
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",roughness,11,11,0,0.000,0.000,0.522,2,,,0.492,0.318,0.735
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.545,0.491,0.703
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.537,0.407,0.598
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.628,0.547,0.752
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.430,0.358,0.500
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.496,0.376,0.586
+gyro_noisy_hold,0.01,"rad/s noise on a held gyro",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.508,0.463,0.595
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.421,0.184,0.509
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.384,0.166,0.494
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",baseline_zscore,11,11,4,0.364,0.091,0.667,1,0.23,0.38,0.612,0.430,0.857
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",baseline_rate_limit,11,11,5,0.455,0.182,0.857,1,0.12,0.15,0.612,0.498,0.857
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.36,0.36,0.595,0.518,0.704
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",saturation,11,11,0,0.000,0.000,0.522,0,,,0.455,0.382,0.500
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",roughness,11,11,0,0.000,0.000,0.522,2,,,0.492,0.290,0.735
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.570,0.544,0.707
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",mahalanobis_latent,11,11,0,0.000,0.000,0.522,0,,,0.603,0.545,0.776
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.628,0.556,0.752
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",fusion_baselines,11,11,5,0.455,0.182,0.857,1,0.12,0.15,0.587,0.454,0.857
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.471,0.304,0.574
+gyro_noisy_hold,0.03,"rad/s noise on a held gyro",fusion_all,11,11,3,0.273,0.067,0.714,0,1.18,1.29,0.657,0.566,0.867
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.364,0.143,0.471
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.368,0.166,0.465
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",baseline_zscore,11,11,5,0.455,0.273,0.692,1,0.00,0.06,0.893,0.827,0.963
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",baseline_rate_limit,11,11,7,0.636,0.462,0.857,1,0.00,1.41,0.967,0.920,1.000
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.38,0.38,0.603,0.518,0.727
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",saturation,11,11,0,0.000,0.000,0.522,0,,,0.455,0.382,0.500
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",roughness,11,11,9,0.818,0.538,1.000,2,0.46,1.13,1.000,1.000,1.000
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.719,0.675,0.878
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",mahalanobis_latent,11,11,4,0.364,0.222,0.571,0,0.52,1.01,0.793,0.684,1.000
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.686,0.630,0.826
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",command_tracking,11,11,0,0.000,0.000,0.522,2,,,0.500,0.500,0.500
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",fusion_baselines,11,11,7,0.636,0.462,0.857,1,0.00,1.41,0.967,0.920,1.000
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.917,0.694,0.984
+gyro_noisy_hold,0.1,"rad/s noise on a held gyro",fusion_all,11,11,6,0.545,0.385,0.857,0,0.02,0.05,1.000,1.000,1.000
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.562,0.544,0.714
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.533,0.506,0.680
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.86,0.86,0.587,0.500,0.663
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.438,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",roughness,11,11,9,0.818,0.538,1.000,2,0.44,0.48,1.000,1.000,1.000
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",mahalanobis_sensor,11,11,6,0.545,0.286,0.667,0,0.29,1.76,0.893,0.571,0.969
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",mahalanobis_latent,11,11,6,0.545,0.286,0.667,0,0.23,0.81,0.802,0.429,0.982
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.492,0.463,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",state_action_residual,11,11,5,0.455,0.143,0.615,0,0.34,1.50,0.909,0.571,0.996
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",command_tracking,11,11,7,0.636,0.143,0.923,2,0.24,1.56,0.847,0.622,0.997
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",fusion_new,11,11,6,0.545,0.333,0.727,0,0.40,1.68,1.000,1.000,1.000
+joint_noisy_hold,0.0002,"rad noise on a held q, dq near 0",fusion_all,11,11,6,0.545,0.333,0.727,0,0.40,1.68,1.000,1.000,1.000
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.562,0.544,0.714
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.533,0.506,0.680
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.86,0.86,0.587,0.500,0.663
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.438,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",roughness,11,11,9,0.818,0.538,1.000,2,0.48,0.50,1.000,1.000,1.000
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",mahalanobis_sensor,11,11,6,0.545,0.286,0.667,0,0.29,1.76,0.893,0.571,0.969
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",mahalanobis_latent,11,11,6,0.545,0.286,0.667,0,0.23,0.81,0.810,0.449,0.982
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",kinematic_residual,11,11,0,0.000,0.000,0.522,0,,,0.492,0.463,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",state_action_residual,11,11,5,0.455,0.143,0.615,0,0.34,1.50,0.917,0.671,0.996
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",command_tracking,11,11,7,0.636,0.143,0.923,2,0.24,1.56,0.847,0.622,0.997
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",fusion_new,11,11,6,0.545,0.333,0.727,0,0.88,1.94,0.917,0.783,0.976
+joint_noisy_hold,0.0005,"rad noise on a held q, dq near 0",fusion_all,11,11,6,0.545,0.333,0.727,0,0.88,1.94,0.913,0.783,0.973
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.529,0.429,0.642
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.500,0.408,0.527
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.86,0.86,0.587,0.500,0.663
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.438,0.500
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",roughness,11,11,2,0.182,0.000,0.556,2,1.36,1.82,0.764,0.628,0.959
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",mahalanobis_sensor,11,11,6,0.545,0.286,0.667,0,0.29,1.76,0.901,0.600,0.987
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",mahalanobis_latent,11,11,6,0.545,0.286,0.667,0,0.23,0.81,0.810,0.449,0.982
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",kinematic_residual,11,11,1,0.091,0.000,0.429,0,0.52,0.52,0.504,0.467,0.653
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",state_action_residual,11,11,5,0.455,0.143,0.615,0,0.34,1.50,0.917,0.671,0.996
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",command_tracking,11,11,7,0.636,0.143,0.923,2,0.24,1.56,0.847,0.622,0.997
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",fusion_new,11,11,5,0.455,0.143,0.615,0,0.32,1.73,0.888,0.694,0.959
+joint_noisy_hold,0.001,"rad noise on a held q, dq near 0",fusion_all,11,11,5,0.455,0.143,0.615,0,0.32,1.73,0.893,0.694,0.962
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.446,0.245,0.497
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.442,0.200,0.494
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.521,0.500,0.681
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.86,0.86,0.587,0.500,0.663
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.438,0.500
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",roughness,11,11,0,0.000,0.000,0.522,2,,,0.512,0.500,0.562
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",mahalanobis_sensor,11,11,6,0.545,0.286,0.667,0,0.29,1.76,0.901,0.600,0.987
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",mahalanobis_latent,11,11,6,0.545,0.286,0.667,0,0.23,0.81,0.835,0.653,0.994
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",kinematic_residual,11,11,1,0.091,0.000,0.429,0,0.06,0.06,0.525,0.473,0.653
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",state_action_residual,11,11,5,0.455,0.143,0.615,0,0.34,1.50,0.950,0.840,1.000
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",command_tracking,11,11,7,0.636,0.143,0.923,2,0.24,1.56,0.847,0.622,0.997
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.521,0.500,0.681
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",fusion_new,11,11,6,0.545,0.333,0.727,0,0.30,1.68,0.909,0.783,0.970
+joint_noisy_hold,0.003,"rad noise on a held q, dq near 0",fusion_all,11,11,6,0.545,0.333,0.727,0,0.30,1.68,0.913,0.783,0.973
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.413,0.163,0.486
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.401,0.166,0.494
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.566,0.503,0.753
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",baseline_rate_limit,11,11,1,0.091,0.000,0.429,1,0.00,0.00,0.529,0.500,0.714
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",baseline_cusum,11,11,1,0.091,0.000,0.231,2,0.88,0.88,0.587,0.500,0.663
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",saturation,11,11,0,0.000,0.000,0.522,0,,,0.488,0.438,0.500
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",roughness,11,11,0,0.000,0.000,0.522,2,,,0.550,0.500,0.704
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",mahalanobis_sensor,11,11,7,0.636,0.429,0.778,0,0.26,1.73,0.942,0.837,1.000
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",mahalanobis_latent,11,11,6,0.545,0.286,0.667,0,0.23,0.81,0.893,0.702,1.000
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",kinematic_residual,11,11,5,0.455,0.182,0.857,0,0.04,0.46,0.748,0.711,0.959
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",state_action_residual,11,11,6,0.545,0.308,0.727,0,0.30,1.39,0.950,0.840,1.000
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",command_tracking,11,11,7,0.636,0.143,0.923,2,0.24,1.56,0.847,0.622,0.997
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",fusion_baselines,11,11,1,0.091,0.000,0.429,1,0.00,0.00,0.529,0.500,0.714
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",fusion_new,11,11,8,0.727,0.444,0.923,0,0.49,1.59,0.979,0.836,1.000
+joint_noisy_hold,0.01,"rad noise on a held q, dq near 0",fusion_all,11,11,8,0.727,0.444,0.923,0,0.49,1.59,0.979,0.836,1.000
+sensor_delay,1.0,"ticks, all sensors",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.529,0.429,0.628
+sensor_delay,1.0,"ticks, all sensors",existing_stale,11,11,0,0.000,0.000,0.522,0,,,1.000,1.000,1.000
+sensor_delay,1.0,"ticks, all sensors",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.727,0.627,0.902
+sensor_delay,1.0,"ticks, all sensors",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.521,0.500,0.598
+sensor_delay,1.0,"ticks, all sensors",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+sensor_delay,1.0,"ticks, all sensors",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.508,0.408,0.553
+sensor_delay,1.0,"ticks, all sensors",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.727,0.678,0.867
+sensor_delay,1.0,"ticks, all sensors",saturation,11,11,0,0.000,0.000,0.522,0,,,0.616,0.537,0.776
+sensor_delay,1.0,"ticks, all sensors",roughness,11,11,0,0.000,0.000,0.522,2,,,0.533,0.506,0.673
+sensor_delay,1.0,"ticks, all sensors",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.504,0.419,0.592
+sensor_delay,1.0,"ticks, all sensors",mahalanobis_latent,11,11,3,0.273,0.000,0.538,0,1.84,1.84,0.562,0.469,0.675
+sensor_delay,1.0,"ticks, all sensors",kinematic_residual,11,11,1,0.091,0.000,0.231,0,0.00,0.00,0.707,0.478,0.858
+sensor_delay,1.0,"ticks, all sensors",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.562,0.407,0.631
+sensor_delay,1.0,"ticks, all sensors",command_tracking,11,11,1,0.091,0.000,0.231,2,1.76,1.76,0.678,0.510,0.841
+sensor_delay,1.0,"ticks, all sensors",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.512,0.500,0.537
+sensor_delay,1.0,"ticks, all sensors",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.731,0.633,1.000
+sensor_delay,1.0,"ticks, all sensors",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.731,0.633,1.000
+sensor_delay,2.0,"ticks, all sensors",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.512,0.395,0.628
+sensor_delay,2.0,"ticks, all sensors",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+sensor_delay,2.0,"ticks, all sensors",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.525,0.500,0.653
+sensor_delay,2.0,"ticks, all sensors",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.517,0.475,0.598
+sensor_delay,2.0,"ticks, all sensors",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.500,0.500,0.500
+sensor_delay,2.0,"ticks, all sensors",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.508,0.408,0.553
+sensor_delay,2.0,"ticks, all sensors",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+sensor_delay,2.0,"ticks, all sensors",saturation,11,11,0,0.000,0.000,0.522,0,,,0.640,0.532,0.816
+sensor_delay,2.0,"ticks, all sensors",roughness,11,11,0,0.000,0.000,0.522,2,,,0.533,0.506,0.673
+sensor_delay,2.0,"ticks, all sensors",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.504,0.408,0.571
+sensor_delay,2.0,"ticks, all sensors",mahalanobis_latent,11,11,3,0.273,0.000,0.538,0,1.38,1.68,0.653,0.553,0.766
+sensor_delay,2.0,"ticks, all sensors",kinematic_residual,11,11,4,0.364,0.143,0.538,0,0.00,0.00,0.864,0.721,0.951
+sensor_delay,2.0,"ticks, all sensors",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.711,0.449,0.834
+sensor_delay,2.0,"ticks, all sensors",command_tracking,11,11,4,0.364,0.000,0.769,2,0.79,1.73,0.785,0.551,0.941
+sensor_delay,2.0,"ticks, all sensors",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.508,0.475,0.537
+sensor_delay,2.0,"ticks, all sensors",fusion_new,11,11,0,0.000,0.000,0.522,0,,,0.727,0.520,0.876
+sensor_delay,2.0,"ticks, all sensors",fusion_all,11,11,0,0.000,0.000,0.522,0,,,0.731,0.520,0.897
+sensor_delay,3.0,"ticks, all sensors",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.504,0.367,0.646
+sensor_delay,3.0,"ticks, all sensors",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+sensor_delay,3.0,"ticks, all sensors",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.508,0.408,0.536
+sensor_delay,3.0,"ticks, all sensors",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.517,0.475,0.598
+sensor_delay,3.0,"ticks, all sensors",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.517,0.500,0.547
+sensor_delay,3.0,"ticks, all sensors",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.525,0.418,0.571
+sensor_delay,3.0,"ticks, all sensors",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.500,0.500,0.500
+sensor_delay,3.0,"ticks, all sensors",saturation,11,11,0,0.000,0.000,0.522,0,,,0.719,0.580,0.939
+sensor_delay,3.0,"ticks, all sensors",roughness,11,11,0,0.000,0.000,0.522,2,,,0.574,0.540,0.684
+sensor_delay,3.0,"ticks, all sensors",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.512,0.479,0.614
+sensor_delay,3.0,"ticks, all sensors",mahalanobis_latent,11,11,3,0.273,0.000,0.538,0,0.20,1.11,0.752,0.449,0.888
+sensor_delay,3.0,"ticks, all sensors",kinematic_residual,11,11,5,0.455,0.143,0.615,0,0.00,0.00,0.843,0.541,0.947
+sensor_delay,3.0,"ticks, all sensors",state_action_residual,11,11,0,0.000,0.000,0.522,0,,,0.793,0.531,0.917
+sensor_delay,3.0,"ticks, all sensors",command_tracking,11,11,6,0.545,0.143,0.818,2,0.10,1.25,0.843,0.735,0.988
+sensor_delay,3.0,"ticks, all sensors",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.508,0.475,0.537
+sensor_delay,3.0,"ticks, all sensors",fusion_new,11,11,3,0.273,0.000,0.538,0,0.22,1.45,0.876,0.643,0.982
+sensor_delay,3.0,"ticks, all sensors",fusion_all,11,11,3,0.273,0.000,0.538,0,0.22,1.45,0.876,0.643,0.982
+sensor_delay,5.0,"ticks, all sensors",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.529,0.420,0.680
+sensor_delay,5.0,"ticks, all sensors",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.533,0.500,0.704
+sensor_delay,5.0,"ticks, all sensors",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.525,0.506,0.612
+sensor_delay,5.0,"ticks, all sensors",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.517,0.475,0.598
+sensor_delay,5.0,"ticks, all sensors",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.616,0.510,0.751
+sensor_delay,5.0,"ticks, all sensors",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.533,0.418,0.574
+sensor_delay,5.0,"ticks, all sensors",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.521,0.500,0.664
+sensor_delay,5.0,"ticks, all sensors",saturation,11,11,0,0.000,0.000,0.522,0,,,0.835,0.775,0.959
+sensor_delay,5.0,"ticks, all sensors",roughness,11,11,2,0.182,0.000,0.308,2,0.00,0.00,0.690,0.595,0.846
+sensor_delay,5.0,"ticks, all sensors",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.496,0.408,0.592
+sensor_delay,5.0,"ticks, all sensors",mahalanobis_latent,11,11,8,0.727,0.286,0.933,0,0.16,1.67,0.843,0.566,0.988
+sensor_delay,5.0,"ticks, all sensors",kinematic_residual,11,11,5,0.455,0.143,0.615,0,0.00,0.00,0.843,0.541,0.947
+sensor_delay,5.0,"ticks, all sensors",state_action_residual,11,11,1,0.091,0.000,0.231,0,0.00,0.00,0.843,0.531,0.933
+sensor_delay,5.0,"ticks, all sensors",command_tracking,11,11,7,0.636,0.143,0.923,2,0.00,1.52,0.860,0.735,1.000
+sensor_delay,5.0,"ticks, all sensors",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.599,0.510,0.716
+sensor_delay,5.0,"ticks, all sensors",fusion_new,11,11,6,0.545,0.143,0.818,0,0.00,1.66,0.938,0.784,0.991
+sensor_delay,5.0,"ticks, all sensors",fusion_all,11,11,6,0.545,0.143,0.818,0,0.00,1.66,0.938,0.784,0.991
+sensor_delay,8.0,"ticks, all sensors",existing_latent_spread,11,11,0,0.000,0.000,0.522,0,,,0.545,0.444,0.684
+sensor_delay,8.0,"ticks, all sensors",existing_stale,11,11,0,0.000,0.000,0.522,0,,,0.533,0.500,0.704
+sensor_delay,8.0,"ticks, all sensors",existing_combined,11,11,0,0.000,0.000,0.522,0,,,0.533,0.506,0.673
+sensor_delay,8.0,"ticks, all sensors",baseline_zscore,11,11,0,0.000,0.000,0.522,1,,,0.504,0.453,0.595
+sensor_delay,8.0,"ticks, all sensors",baseline_rate_limit,11,11,0,0.000,0.000,0.522,1,,,0.723,0.561,0.784
+sensor_delay,8.0,"ticks, all sensors",baseline_cusum,11,11,0,0.000,0.000,0.522,2,,,0.533,0.408,0.573
+sensor_delay,8.0,"ticks, all sensors",repeat_fraction,11,11,0,0.000,0.000,0.522,0,,,0.521,0.500,0.664
+sensor_delay,8.0,"ticks, all sensors",saturation,11,11,1,0.091,0.000,0.231,0,0.80,0.80,0.826,0.740,0.969
+sensor_delay,8.0,"ticks, all sensors",roughness,11,11,4,0.364,0.143,0.538,2,0.00,0.00,0.764,0.636,0.908
+sensor_delay,8.0,"ticks, all sensors",mahalanobis_sensor,11,11,0,0.000,0.000,0.522,0,,,0.488,0.387,0.527
+sensor_delay,8.0,"ticks, all sensors",mahalanobis_latent,11,11,8,0.727,0.286,0.933,0,0.06,1.45,0.835,0.449,0.982
+sensor_delay,8.0,"ticks, all sensors",kinematic_residual,11,11,5,0.455,0.143,0.615,0,0.00,0.00,0.835,0.541,0.913
+sensor_delay,8.0,"ticks, all sensors",state_action_residual,11,11,3,0.273,0.000,0.538,0,0.00,0.00,0.860,0.600,0.959
+sensor_delay,8.0,"ticks, all sensors",command_tracking,11,11,7,0.636,0.143,0.923,2,0.00,1.30,0.860,0.735,1.000
+sensor_delay,8.0,"ticks, all sensors",fusion_baselines,11,11,0,0.000,0.000,0.522,1,,,0.723,0.561,0.784
+sensor_delay,8.0,"ticks, all sensors",fusion_new,11,11,7,0.636,0.286,0.846,0,0.00,1.26,0.979,0.914,1.000
+sensor_delay,8.0,"ticks, all sensors",fusion_all,11,11,7,0.636,0.286,0.846,0,0.00,1.26,0.979,0.914,1.000
