@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <exception>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -32,8 +33,8 @@ double DetectorsNode::monotonic_now()
     std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-DetectorsNode::DetectorsNode(const rclcpp::NodeOptions & options)
-: rclcpp::Node("phm_detectors", options)
+DetectorsNode::DetectorsNode(const rclcpp::NodeOptions & options, std::function<double()> now_fn)
+: rclcpp::Node("phm_detectors", options), now_(std::move(now_fn))
 {
   const auto freq_topics = declare_parameter<std::vector<std::string>>(
     "freq_topics", std::vector<std::string>{},
@@ -69,7 +70,7 @@ DetectorsNode::DetectorsNode(const rclcpp::NodeOptions & options)
     describe("Before a watched topic's first message, no dead verdict for this long after "
     "startup (sec)"));
 
-  const double now = monotonic_now();
+  const double now = now_();
   start_sec_ = now;
   // One adapter per distinct topic, kept in parameter order (first occurrence).
   for (const auto & t : dead_topics) {
@@ -131,7 +132,7 @@ phm_core::LogFn DetectorsNode::adapter_logger(const std::string & name)
              RCLCPP_INFO(get_logger(), "%s", msg.c_str());
            } else if (level == phm_core::LogLevel::kWarn) {
              // At most one warning per adapter every 5 s.
-             const double now = monotonic_now();
+             const double now = now_();
              auto it = last_log_.find(name);
              if (it == last_log_.end() || now - it->second >= 5.0) {
                last_log_[name] = now;
@@ -193,7 +194,8 @@ void DetectorsNode::try_bind_watch_subs()
 
 void DetectorsNode::on_message(Watch & w)
 {
-  const double now = monotonic_now();
+  const double now = now_();
+  ++received_;
   if (w.dead != nullptr) {
     w.dead->mark_alive(now);
     w.last_seen = now;
@@ -211,7 +213,7 @@ void DetectorsNode::on_message(Watch & w)
 
 void DetectorsNode::tick()
 {
-  const double now = monotonic_now();
+  const double now = now_();
 
   for (const auto & adapter : dead_) {
     const Watch & w = watches_.at(adapter->target_topic());
@@ -262,6 +264,7 @@ void DetectorsNode::publish(const phm_core::VerdictData & v)
   out_.reason = v.reason;
   out_.suggested_action = v.suggested_action;
   pub_->publish(out_);
+  ++published_;
 }
 
 }  // namespace phm_detectors

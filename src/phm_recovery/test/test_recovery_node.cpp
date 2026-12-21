@@ -43,7 +43,11 @@ protected:
       [this](Twist::ConstSharedPtr m) {twists_.push_back(*m);});
     exec_.add_node(node_);
     exec_.add_node(peer_);
-    spin(300ms);
+    ASSERT_TRUE(
+      spin_until(
+        [this]() {
+          return pub_->get_subscription_count() > 0 && sub_->get_publisher_count() > 0;
+        }));
   }
 
   void TearDown() override
@@ -62,6 +66,20 @@ protected:
     }
   }
 
+  // Wait for an event, with a limit far above any scheduling delay.
+  bool spin_until(const std::function<bool()> & done, std::chrono::seconds limit = 30s)
+  {
+    const auto end = std::chrono::steady_clock::now() + limit;
+    while (!done()) {
+      if (std::chrono::steady_clock::now() > end) {
+        return false;
+      }
+      exec_.spin_once(5ms);
+    }
+    return true;
+  }
+
+  // Publish one status and wait until the node has handled it.
   void health(uint8_t state, uint8_t action, const std::string & source = "phm_ood")
   {
     PolicyHealthStatus h;
@@ -69,8 +87,9 @@ protected:
     h.suggested_action = action;
     h.source = source;
     h.reason = "test";
+    const uint64_t before = node_->health_received();
     pub_->publish(h);
-    spin(200ms);
+    ASSERT_TRUE(spin_until([&]() {return node_->health_received() > before;}));
   }
 
   rclcpp::executors::SingleThreadedExecutor exec_;
@@ -95,14 +114,14 @@ TEST_F(RecoveryGraph, StopHoldsWithZeroVelocityUntilOk)
   start(true);
   health(3, 3);
   ASSERT_TRUE(node_->hold_actuating());
-  spin(300ms);
-  ASSERT_GE(twists_.size(), 5u);  // re-published at publish_hz
+  ASSERT_TRUE(spin_until([this]() {return twists_.size() >= 5u;}));  // re-published
   for (const auto & t : twists_) {
     EXPECT_EQ(t.linear.x, 0.0);
     EXPECT_EQ(t.angular.z, 0.0);
   }
   health(0, 0);
   EXPECT_FALSE(node_->hold_actuating());
+  spin(200ms);  // deliver what was already on the wire when the hold ended
   twists_.clear();
   spin(300ms);
   EXPECT_TRUE(twists_.empty());

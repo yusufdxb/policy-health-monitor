@@ -61,6 +61,7 @@ RecoveryNode::RecoveryNode(const rclcpp::NodeOptions & options)
 
 void RecoveryNode::on_health(const phm_msgs::msg::PolicyHealthStatus::ConstSharedPtr & msg)
 {
+  ++health_received_;
   const double now = get_clock()->now().seconds();
   const auto step = controller_->on_health(
     msg->state, msg->suggested_action, msg->source, msg->reason, now);
