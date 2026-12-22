@@ -31,7 +31,21 @@ struct Outcome
 // The registered stops and decision for 5 pairs; for another number the same
 // limits as rates. A campaign that stops is scored on the pairs it has.
 Outcome decide(const std::vector<PairResult> & pairs);
+// The conditions that keep five pairs from ending in "keep", each judged on
+// all of them. "keep" fails exactly when one holds.
+struct Failed
+{
+  bool pooled = false;         // P: more than 19 events
+  bool transfers = false;      // T: over 3 events in more than 2 transfers
+  bool detection = false;      // D: a pair without a gain
+  bool first_pair = false;     // S: 16 or more events in the first pair
+  bool small_gain = false;     // G: twice the comparator's events for under 0.05
+  bool any() const {return pooled || transfers || detection || first_pair || small_gain;}
+};
+Failed failed_criteria(const std::vector<PairResult> & five_pairs);
 Tables compare_designs(const std::vector<World> & worlds, std::size_t campaigns, int threads);
+
+Tables decompose_rejection(const std::vector<World> & worlds, std::size_t campaigns, int threads);
 
 }  // namespace phm_sample_size
 

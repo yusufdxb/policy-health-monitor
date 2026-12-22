@@ -177,6 +177,7 @@ TEST(Validation, DecisionIsTheRegisteredOne)
     ASSERT_EQ(x.stop1, y.stop1);
     ASSERT_EQ(x.stop2, y.stop2);
     ASSERT_EQ(x.keep, y.keep);
+    ASSERT_EQ(x.keep, !phm_sample_size::failed_criteria(a).any());
     kept += x.keep ? 1 : 0;
   }
   EXPECT_GT(kept, 100);

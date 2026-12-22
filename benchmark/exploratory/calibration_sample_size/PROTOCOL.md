@@ -146,3 +146,34 @@ battery change, one per 12 recordings after the first 12. All but the first two 
 decision; the limit grid of the Monte Carlo is compared with exact limits. (2) Leave-one-session-out on 40 development-shaped synthetic
 worlds, 8 random splits per held-out session, against the same on the recorded data: alarm share of walks, of stands, and events per alarmed recording must lie
 inside the simulated range.
+
+## 8. Which criterion rejects a good detector (committed before running)
+
+Known beforehand: section 7 put wrong rejection of lambda 4, delta 0.10 at 0.21 to 0.33, standard error 0.011, just above the
+0.20 fixed there. The registered criteria do not change.
+
+**Good detector**: lambda 4, delta 0.10, existing detectors silent. Designs: 12x1, 12x3 (adopted), 24x6, 32x8, five pairs. Scenarios 0/0, 0.25/0 and 0/0.25
+(power cycle / day sd).
+
+**Criteria**, each judged on all five pairs, stopped or not, so that they can be counted alone and together:
+
+- P: more than 19 events in all; T: more than 3 events in more than 2 of 10 transfers; D: detection not higher in at least one pair;
+- S: 16 or more events in the first pair; G: more than twice the comparator's events with a mean gain under 0.05.
+
+"Keep" fails exactly when at least one holds; the other registered conditions are implied by these (tested). Reported per
+criterion: how often it fails, how often it alone fails, and all combinations.
+
+**Sources, switched off one at a time.** After each switch the added constant is solved again, so lambda stays 4: otherwise the detector
+would change, not the source.
+
+- *calibration*: every transfer gets the threshold at which its own world has the wanted rate (oracle);
+- *clustering*: an alarmed recording counts one event;
+- *detection noise*: every pair shows exactly delta;
+- *restart effect* and *day effect*: sd zero;
+- *all of them*: what is left is counting events against the limits, the decision rule itself.
+
+The bottleneck is the source whose removal lowers the rejection most, and the criterion that fails alone most often.
+
+**Precision.** 60 worlds, 20000 campaigns per cell: Monte Carlo standard error at most 0.004 at 0.20. Separately, a 95 percent interval from 200
+bootstrap samples of the worlds, because the bank is itself a sample. A design is called above or below 0.20 only if this interval excludes 0.20;
+otherwise it cannot be told apart.

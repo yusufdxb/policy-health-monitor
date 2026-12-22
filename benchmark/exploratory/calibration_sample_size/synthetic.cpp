@@ -885,4 +885,12 @@ Tables synthetic(std::size_t count, std::size_t stages, int threads)
   return out;
 }
 
+Tables decompose(std::size_t count, std::size_t campaigns, int threads)
+{
+  std::vector<World> worlds(count);
+  phm_explore::parallel_for(
+    count, threads, [&](std::size_t i) {worlds[i] = make_world(600000000ull + 1000ull * i);});
+  return decompose_rejection(worlds, campaigns, threads);
+}
+
 }  // namespace phm_sample_size

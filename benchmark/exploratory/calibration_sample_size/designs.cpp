@@ -63,6 +63,29 @@ Outcome decide(const std::vector<PairResult> & p)
   return o;
 }
 
+Failed failed_criteria(const std::vector<PairResult> & p)
+{
+  Failed f;
+  int events = 0;
+  int other = 0;
+  int loud = 0;
+  double gain = 0.0;
+  for (const auto & x : p) {
+    for (std::size_t t = 0; t < 2; ++t) {
+      events += x.candidate[t];
+      other += x.comparator[t];
+      loud += x.candidate[t] >= 4 ? 1 : 0;
+    }
+    f.detection = f.detection || !(x.gain > 0.0);
+    gain += x.gain / static_cast<double>(p.size());
+  }
+  f.pooled = events > 19;
+  f.transfers = loud > 2;
+  f.first_pair = p.front().candidate[0] + p.front().candidate[1] >= 16;
+  f.small_gain = events > 2 * other && gain < 0.05;
+  return f;
+}
+
 namespace
 {
 
@@ -331,6 +354,246 @@ Tables compare_designs(const std::vector<World> & worlds, std::size_t campaigns,
   for (std::size_t j = 0; j < jobs; ++j) {
     a += grid[j];
     b += summary[j];
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+namespace
+{
+
+struct Switches
+{
+  bool oracle = false;
+  bool single_events = false;
+  bool exact_gain = false;
+  bool no_restart = false;
+  bool no_day = false;
+};
+
+struct Rejection
+{
+  double rejected = 0.0;
+  std::array<double, 5> fails{};
+  std::array<double, 5> alone{};
+  std::array<double, 32> pattern{};
+  double lambda = 0.0;
+};
+
+constexpr double kGoodLambda = 4.0;
+constexpr double kGoodDelta = 0.10;
+
+// Log2 threshold at which a world has the wanted rate on its own recordings.
+double oracle_limit(const World & w, bool single)
+{
+  double lo = kLow;
+  double hi = kLow + (kGrid - 1) * kStep;
+  for (int i = 0; i < 20; ++i) {
+    const double mid = 0.5 * (lo + hi);
+    double n = 0.0;
+    for (const auto & r : w.campaign) {
+      const int e = events_at(r, mid, true);
+      n += single ? std::min(e, 1) : e;
+    }
+    (n * 3600.0 / (static_cast<double>(kCampaign) * 59.0) > kGoodLambda ? lo : hi) = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+Rejection simulate_rejection(
+  const std::vector<World> & worlds, const std::vector<std::size_t> & use, const Design & d,
+  Scenario s, const Switches & off, std::size_t campaigns, uint64_t seed)
+{
+  s.cycle = off.no_restart ? 0.0 : s.cycle;
+  s.day = off.no_day ? 0.0 : s.day;
+  Generator g(seed);
+  std::map<const World *, double> oracle;
+  if (off.oracle) {
+    for (std::size_t w : use) {
+      if (oracle.count(&worlds[w]) == 0) {
+        oracle[&worlds[w]] = oracle_limit(worlds[w], off.single_events);
+      }
+    }
+  }
+  const std::size_t pairs = campaigns * d.pairs;
+  std::vector<Transfer> transfers;
+  std::vector<int> comparator;
+  std::vector<double> gain;
+  double mean_gain = 0.0;
+  for (std::size_t p = 0; p < pairs; ++p) {
+    std::array<const World *, 2> world;
+    std::array<double, 2> day;
+    std::array<std::vector<double>, 2> cycle;
+    std::array<std::array<double, 5>, 2> test;
+    for (std::size_t k = 0; k < 2; ++k) {
+      world[k] = &worlds[use[std::min(
+              use.size() - 1,
+              static_cast<std::size_t>(g.random() * static_cast<double>(use.size())))]];
+      day[k] = s.day * g.standard_normal();
+      test[k][0] = s.cycle * g.standard_normal();
+      test[k][1] = s.cycle * g.standard_normal();
+      for (std::size_t c = 0; c < d.cycles.size(); ++c) {
+        cycle[k].push_back(s.cycle * g.standard_normal());
+      }
+      for (std::size_t c = 0; c < 3; ++c) {
+        test[k][2 + c] = cycle[k][d.cycles.size() == 1 ? 0 : c];
+      }
+    }
+    double found = 0.0;
+    for (std::size_t k = 0; k < 2; ++k) {
+      transfers.push_back(draw_transfer(d, *world[k], cycle[k], day[k], test[1 - k], day[1 - k], g));
+      Transfer & t = transfers.back();
+      if (!off.exact_gain) {
+        const auto effect = [&t](std::size_t i) {return t.effect[2 * i];};
+        found += 0.5 * (detection(*t.world, 0, t.limit, effect, true) -
+          detection(*t.world, 1, t.base, effect, true));
+      }
+      comparator.push_back(comparator_events(t, true));
+      if (off.oracle) {
+        t.limit = oracle.at(t.world);
+      }
+    }
+    gain.push_back(found);
+    mean_gain += found / static_cast<double>(pairs);
+  }
+  const auto count = [&](const Transfer & t, double shift) {
+      int n = 0;
+      for (std::size_t i = 0; i < 20; ++i) {
+        const int e = events_at(t.world->campaign[t.test[i]], t.limit - t.effect[i] - shift, true);
+        n += off.single_events ? std::min(e, 1) : e;
+      }
+      return n;
+    };
+  const auto rate = [&](double shift, std::size_t n) {
+      double e = 0.0;
+      for (std::size_t i = 0; i < n; ++i) {
+        e += count(transfers[i], shift);
+      }
+      return e * 3600.0 / (static_cast<double>(n) * 20.0 * 59.0);
+    };
+  double lo = -8.0;
+  double hi = 4.0;
+  for (int i = 0; i < 13; ++i) {
+    const double mid = 0.5 * (lo + hi);
+    (rate(mid, std::min<std::size_t>(4000, transfers.size())) < kGoodLambda ? lo : hi) = mid;
+  }
+  double shift = 0.5 * (lo + hi);
+  for (double step : {0.04, 0.02, 0.01, 0.005}) {
+    shift += rate(shift, transfers.size()) < kGoodLambda ? step : -step;
+  }
+  Rejection r;
+  r.lambda = rate(shift, transfers.size());
+  const double w = 1.0 / static_cast<double>(campaigns);
+  for (std::size_t c = 0; c < campaigns; ++c) {
+    std::vector<PairResult> five(d.pairs);
+    for (std::size_t p = 0; p < d.pairs; ++p) {
+      const std::size_t at = c * d.pairs + p;
+      five[p].gain = kGoodDelta + (off.exact_gain ? 0.0 : gain[at] - mean_gain);
+      for (std::size_t k = 0; k < 2; ++k) {
+        five[p].candidate[k] = count(transfers[2 * at + k], shift);
+        five[p].comparator[k] = comparator[2 * at + k];
+      }
+    }
+    const Failed f = failed_criteria(five);
+    const std::array<bool, 5> fails = {
+      f.pooled, f.transfers, f.detection, f.first_pair, f.small_gain};
+    std::size_t bits = 0;
+    for (std::size_t i = 0; i < 5; ++i) {
+      bits |= fails[i] ? std::size_t{1} << i : 0;
+      r.fails[i] += fails[i] ? w : 0.0;
+    }
+    for (std::size_t i = 0; i < 5; ++i) {
+      r.alone[i] += bits == std::size_t{1} << i ? w : 0.0;
+    }
+    r.pattern[bits] += w;
+    r.rejected += f.any() ? w : 0.0;
+  }
+  return r;
+}
+
+}  // namespace
+
+Tables decompose_rejection(const std::vector<World> & worlds, std::size_t campaigns, int threads)
+{
+  const std::vector<std::size_t> which = {0, 1, 3, 4};  // of designs()
+  const std::vector<Scenario> scenarios = {{0.0, 0.0}, {0.25, 0.0}, {0.0, 0.25}};
+  struct Case
+  {
+    const char * name;
+    Switches off;
+  };
+  const std::vector<Case> cases = {
+    {"nothing", {}}, {"calibration", {true, false, false, false, false}},
+    {"clustering", {false, true, false, false, false}},
+    {"detection noise", {false, false, true, false, false}},
+    {"restart effect", {false, false, false, true, false}},
+    {"day effect", {false, false, false, false, true}}, {"all", {true, true, true, true, true}}};
+  std::vector<std::size_t> every(worlds.size());
+  for (std::size_t i = 0; i < every.size(); ++i) {
+    every[i] = i;
+  }
+  const std::size_t jobs = which.size() * scenarios.size() * cases.size();
+  std::vector<std::string> rows(jobs);
+  std::vector<std::string> patterns(jobs);
+  phm_explore::parallel_for(
+    jobs, threads, [&](std::size_t job) {
+      const Design & d = designs()[which[job / (scenarios.size() * cases.size())]];
+      const Scenario & s = scenarios[job / cases.size() % scenarios.size()];
+      const Case & c = cases[job % cases.size()];
+      if ((c.off.no_restart && !c.off.oracle && s.cycle <= 0.0) ||
+        (c.off.no_day && !c.off.oracle && s.day <= 0.0))
+      {
+        return;  // that source is off already
+      }
+      const uint64_t seed = 2100 + job / cases.size() % scenarios.size();
+      const Rejection r = simulate_rejection(worlds, every, d, s, c.off, campaigns, seed);
+      Generator g(43);
+      std::vector<double> boot;
+      for (uint64_t b = 0; b < 200; ++b) {
+        auto use = every;
+        for (auto & w : use) {
+          w = std::min(
+            every.size() - 1,
+            static_cast<std::size_t>(g.random() * static_cast<double>(every.size())));
+        }
+        boot.push_back(
+          simulate_rejection(
+            worlds, use, d, s, c.off, std::max<std::size_t>(10, campaigns / 10), 5000 + b).rejected);
+      }
+      std::sort(boot.begin(), boot.end());
+      const double lo = boot[static_cast<std::size_t>(0.025 * static_cast<double>(boot.size()))];
+      const double hi = boot[static_cast<std::size_t>(0.975 * static_cast<double>(boot.size()))];
+      const double se = std::sqrt(r.rejected * (1.0 - r.rejected) / static_cast<double>(campaigns));
+      std::ostringstream o;
+      const std::string head = std::string(d.name) + "," + fixed(s.cycle, 2) + "," + fixed(s.day, 2) +
+        "," + c.name + ",";
+      o << head << fixed(r.lambda, 2) << ',' << fixed(r.rejected, 4) << ',' << fixed(se, 4) << ',' <<
+        fixed(lo, 3) << ',' << fixed(hi, 3) << ',' <<
+        (lo > 0.20 ? "above" : hi < 0.20 ? "below" : "cannot be told apart");
+      for (std::size_t i = 0; i < 5; ++i) {
+        o << ',' << fixed(r.fails[i], 4) << ',' << fixed(r.alone[i], 4);
+      }
+      o << '\n';
+      rows[job] = o.str();
+      for (std::size_t p = 1; p < r.pattern.size(); ++p) {
+        if (r.pattern[p] > 0.0) {
+          std::string letters;
+          for (std::size_t i = 0; i < 5; ++i) {
+            letters += (p >> i & 1) != 0 ? std::string(1, "PTDSG"[i]) : "";
+          }
+          patterns[job] += head + letters + "," + fixed(r.pattern[p], 4) + "\n";
+        }
+      }
+    });
+  Tables out;
+  std::string & a = out["rejection_by_source.csv"];
+  a = "design,cycle_sd_log2,day_sd_log2,switched_off,lambda,rejected,monte_carlo_se,lo,hi,against_0.20,"
+    "P_fails,P_alone,T_fails,T_alone,D_fails,D_alone,S_fails,S_alone,G_fails,G_alone\n";
+  std::string & b = out["rejection_by_criteria.csv"];
+  b = "design,cycle_sd_log2,day_sd_log2,switched_off,criteria_failed,share\n";
+  for (std::size_t j = 0; j < jobs; ++j) {
+    a += rows[j];
+    b += patterns[j];
   }
   return out;
 }
