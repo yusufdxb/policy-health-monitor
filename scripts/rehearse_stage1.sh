@@ -3,8 +3,9 @@
 # and check after every recording, seal both days, stop rule and restart summary. Then
 # break day B in every known way and require that it is refused.
 #   scripts/rehearse_stage1.sh <phm_stage1> [work dir] [seconds] [recordings per power cycle]
-# With RECORDINGS=<dir> (p1A/ and p1B/ written by an exporter, plus policy_mlp.npz and
-# plan.csv) the first part runs on those files instead of synthetic ones.
+# With RECORDINGS=<dir> all of it runs on files from an exporter: p1A/ and p1B/ with day.csv,
+# policy_mlp.npz and plan.csv (written with --rehearsal 1). If it has stopped/, the raw files
+# of a run that was stopped, those are used for the stopped trial.
 set -euo pipefail
 
 exe="${1:?usage: rehearse_stage1.sh <phm_stage1> [work dir] [seconds] [per cycle]}"
@@ -64,11 +65,17 @@ for day in p1A p1B; do
     }
     begin
     if [ "$day$number" = p1A2 ]; then  # a trial is stopped, kept and repeated
-      echo '{"outcome": "stopped"}' >"$work/stopped_run.jsonl"
+      kept="$work/stopped_run.jsonl"
+      if [ -d "$source/stopped" ]; then
+        kept="$(printf '%s,' "$source"/stopped/*)"
+        kept="${kept%,}"
+      else
+        echo '{"outcome": "stopped"}' >"$kept"
+      fi
       stop=("$exe" stopped --root "$root" --day "$day" --number "$number" --note rehearsal --now "$now")
-      refused "not a reason" "${stop[@]}" --reason bad_score --files "$work/stopped_run.jsonl"
+      refused "not a reason" "${stop[@]}" --reason bad_score --files "$kept"
       refused "ran to its end" "${stop[@]}" --reason battery_warning --files "$source/$day/$file"
-      "${stop[@]}" --reason battery_warning --files "$work/stopped_run.jsonl" >>"$log" 2>&1 ||
+      "${stop[@]}" --reason battery_warning --files "$kept" >>"$log" 2>&1 ||
         fail "logging a stopped trial"
       refused "cause was resolved" "$exe" preflight --root "$root" --day "$day" \
         --number "$number" --identity "$work/identity.txt" --now "$now"
@@ -98,14 +105,13 @@ echo "acquired: $number recordings per day"
 refused "is complete" "$exe" repeat-day --root "$root" --day p1B --note "wanted another one"
 
 # --- Failures on day B, each on a fresh copy ---
-if [ -z "${RECORDINGS:-}" ]; then
-  while IFS='|' read -r kind words; do
-    rm -rf "$work/broken"
-    cp -r "$root" "$work/broken"
-    "$exe" break --root "$work/broken" --kind "$kind" >>"$log" 2>&1
-    refused "$words" "$exe" seal --root "$work/broken" --day p1B --reference p1A
-    refused "p1B is not sealed" "$exe" stop-rule --root "$work/broken"
-  done <<'LIST'
+while IFS='|' read -r kind words; do
+  rm -rf "$work/broken"
+  cp -r "$root" "$work/broken"
+  "$exe" break --root "$work/broken" --kind "$kind" >>"$log" 2>&1
+  refused "$words" "$exe" seal --root "$work/broken" --day p1B --reference p1A
+  refused "p1B is not sealed" "$exe" stop-rule --root "$work/broken"
+done <<'LIST'
 missing|missing
 policy|does not run the planned policy
 restart|no restart since
@@ -115,12 +121,13 @@ duplicate|repeats data of p1A
 format|recording format
 schedule|no restart since
 LIST
-  rm -rf "$work/broken"
-fi
+rm -rf "$work/broken"
 
 # --- Verdict ---
 "$exe" seal --root "$root" --day p1B --reference p1A >>"$log" 2>&1 || fail "sealing p1B"
+start="$(date +%s)"
 "$exe" stop-rule --root "$root" >>"$log" 2>&1 || fail "stop rule"
+echo "verdict after $(($(date +%s) - start)) s"
 refused "scored already" "$exe" stop-rule --root "$root"
 grep -E "^verdict" "$root/stage1_results/stop_rule.csv"
 [ "$(wc -l <"$root/stage1_results/restart_variability.csv")" -eq 3 ] || fail "restart summary"
