@@ -60,7 +60,9 @@ sessions, injected faults) or **calculated** (no data). They are never pooled.
   from its pool. A score multiplier 2^(cycle + day) is added; cycle effects are normal, one per power
   cycle, sd 0, 0.25, 0.5, 1. Day effect: none; **scale**, normal per day with sd 0.25, 0.5, 1, which
   raises one transfer and lowers the other; **location**, +0.25, 0.5, 1 in both transfers. The existing detectors
-  are left out; they raised no false alarm on recorded data. 10000 stages per case, 1000 for detection.
+  are included, unshifted, with the limit the simulator's policy gets from the fitting recordings (amended
+  before scoring, after the review of #14). 10000 stages per case, 1000 for detection. Also reported: how often
+  five such pairs meet both false-alarm limits of "keep".
 - **Stage 1 can tell a day effect apart** if a test on its alarmed recordings has power of at least 0.8 at a day
   effect of 0.5, at level 0.05 under **every** cycle sd above.
 - Alternatives, same rule and same 20 test recordings: B, limit walks in three cycles of 4 instead of one of 12;
