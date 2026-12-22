@@ -35,9 +35,8 @@ does not know is an error in the exporter, not an empty field.
 |---|---|---|
 | `format` | `phm-recording/1` | constant |
 | `recording` | `p1A_c3_r09`, the file name without `.npz` | operator's argument |
-| `boot_id` | UUID | `/proc/sys/kernel/random/boot_id` of the onboard computer, read **when the recording starts** |
-| `boot_id_end` | UUID | the same, read when it ends |
-| `uptime_start_s`, `uptime_end_s` | decimal seconds | first field of `/proc/uptime`, first and last tick |
+| `boot_id` | UUID | `/proc/sys/kernel/random/boot_id` of the onboard computer, read **when the policy starts**, not at export |
+| `uptime_start_s`, `uptime_end_s` | decimal seconds | time since that boot at the first and last tick: `/proc/uptime`, or the absolute CLOCK_MONOTONIC tick times |
 | `robot_tick_start_ms`, `robot_tick_end_ms` | integer | `tick` of the robot's own `/lowstate` message, first and last tick |
 | `utc_start` | `2027-01-12T14:03:22Z` | wall clock; information only, no check relies on it |
 | `policy_onnx_sha256` | 64 hex digits | the file the policy node loaded, hashed on the robot |
@@ -48,7 +47,7 @@ does not know is an error in the exporter, not an empty field.
 | `ticks_planned` | integer, 3000 for 60 s | the sequence |
 | `end_reason` | `completed`, `stopped` or `fault` | the controller; only `completed` counts as a recording |
 
-The two boot values are there because a power cycle has to be a real one. `boot_id` changes on any reboot of the onboard
+`boot_id` and the robot's tick are both there because a power cycle has to be a real one. `boot_id` changes on any reboot of the onboard
 computer, also a warm one. The robot's own tick counter only restarts when the robot does. Both are needed, neither is
 typed by a person.
 
@@ -58,8 +57,11 @@ starts again after a power cycle. `phm_stage1` relies on it.
 ## Identity file, before any motion
 
 The robot side writes the same `key=value` lines as a plain text file before the first recording of every power cycle:
-all keys except `recording`, `boot_id_end`, `uptime_end_s`, `robot_tick_end_ms` and `end_reason`. `phm_stage1 preflight` checks it
+all keys except `recording`, `uptime_end_s`, `robot_tick_end_ms` and `end_reason`. `phm_stage1 preflight` checks it
 against the plan, so that a wrong policy, configuration, sequence or format is refused before robot time is spent.
+
+The two start values in it are read when it is written; the checks need them only to see that computer and robot were switched on
+together (within 120 s).
 
 ## Names
 
@@ -70,4 +72,4 @@ are the fitting cycles, c3, c4 and c5 the threshold cycles, 4 recordings each; n
 
 - all arrays have T rows and are finite;
 - `t` ends about `ticks_planned` x 0.02 s after it starts, and T is at least 99 percent of `ticks_planned`;
-- `boot_id` equals `boot_id_end`; uptime, robot tick and `t` advance by the same time within 1 s.
+- uptime, robot tick and `t` advance by the same time within 1 s.

@@ -1,6 +1,8 @@
 # January hardware validation: does the calibration transfer between days?
 
 Status: planned, nothing collected. Everything below is fixed before the first January recording.
+**Amended on 2026-12-21, before any data: see [Amendments](#amendments).** Only stage 1 is planned now. Stages 2 and 3
+stay described because the rules refer to them; running them is a separate decision.
 
 Offline, the fused stream detectors (`fusion_all`) found more injected faults than simple limits, but
 their false alarms changed with the sessions they were calibrated on: 0 to 8 of 11 healthy recordings
@@ -29,9 +31,9 @@ calibrates and day B is tested, then the reverse: two transfers. No day is in tw
 a pair are at least two calendar days apart.
 
 Every day is the same, in every stage: 20 recordings of 60 s, each mixing standing, walking at 0.2 to
-0.5 m/s, turns, starts and stops. Two power cycles of 4 are for fitting and one of 12 sets the
-thresholds (nominal false-alarm level 1/13 per recording, about 4.7 per hour if each alarmed recording
-has one event). All 20 are the healthy test set when the partner day calibrates.
+0.5 m/s, turns, starts and stops. Two power cycles of 4 are for fitting, and three further power cycles
+of 4 set the thresholds, all 12 threshold recordings together (nominal false-alarm level 1/13 per recording, about 4.7
+per hour if each alarmed recording has one event). All 20 are the healthy test set when the partner day calibrates.
 
 The study runs in stages, so that robot time is spent only while "keep" is still reachable.
 
@@ -143,3 +145,69 @@ that applies decides.
 All pairs collected are reported whatever the outcome. Anything that makes a fault reach the policy in
 control, or connects PHM to anything that moves the robot, is outside this protocol and needs its own
 review.
+
+## Amendments
+
+### 2026-12-21, before any January recording
+
+Decided by the owner. **The primary endpoint, the stopping rules, the decision steps and every number in them are
+unchanged, word for word.** So are the candidate, the comparator, the fitting recordings, the 20 recordings per day and the
+12 that set the thresholds.
+
+**1. Threshold recordings over three power cycles.**
+
+- Old text: "Two power cycles of 4 are for fitting and one of 12 sets the thresholds (nominal false-alarm level 1/13
+  per recording, about 4.7 per hour if each alarmed recording has one event)."
+- New text: "Two power cycles of 4 are for fitting, and three further power cycles of 4 set the thresholds, all 12 threshold
+  recordings together (nominal false-alarm level 1/13 per recording, about 4.7 per hour if each alarmed recording has
+  one event)."
+- Reason: with all 12 in one power cycle, whatever is particular to that cycle goes into the threshold and cannot be told
+  from anything else. With three cycles the spread between restarts can be measured.
+- **Recordings and walks.** The registered text counts recordings: 12 of 60 s, each mixing standing, walking, turns, starts
+  and stops. The decision behind this amendment was worded as "12 walks". They are the same 12 units: a "walk" is one such
+  recording, not one stretch of walking, of which a recording holds several. Standing ticks of these recordings count towards the
+  threshold as before. Recordings without walking do not count as threshold recordings.
+- Fitting and threshold recordings never share a power cycle.
+- A power cycle means that the robot is switched off and on. It is checked from the log
+  ([RECORDING_FORMAT.md](RECORDING_FORMAT.md)), not from a note.
+- Cost: two more power cycles per day. The robot times in the table above do not contain them, nor battery changes. Five minutes
+  each is an assumption; it would add about 0.3 h to the 4.3 h of stage 1.
+
+**2. What stage 1 is for.** Stage 1 is an early screen on one pair of days. It characterizes the variability between
+restarts and shows whether the calibration procedure is feasible on the robot. It applies the registered stop rule. **Two days
+do not establish day-to-day effects**, whatever the outcome:
+
+| Outcome | Means | Does not mean |
+|---|---|---|
+| Stop | a registered futility rule was met on this pair | that days differ, or which of restart, chance or day caused it |
+| Continue | no futility rule was met on this pair | that the calibration holds from day to day, or that the candidate is good |
+
+Stage 1 commits nobody to stage 2 or 3.
+
+**3. Restart variability, stage 1, no decision attached.** Fixed now, computed by `phm_stage1 stop-rule` after both days are
+sealed:
+
+- Score of a threshold recording: log2 of its largest `fusion_all` score after the 1.0 s warm-up, from the detectors
+  fitted on that day's 8 fitting recordings. The same for `fusion_baselines`. The existing detectors are not in it.
+- Within each day, one-way analysis of variance of the 12 scores over 3 power cycles. The mean squares are
+  averaged over the two days (4 and 18 degrees of freedom). Reported: the sd between recordings of one cycle, sqrt(MSW); the sd between
+  restarts, sqrt(max(0, (MSB - MSW) / 4)); and a 95 percent interval for the latter from the two chi-square pivots (100000
+  draws, fixed seed).
+- Leave one cycle out: thresholds from the 8 recordings of two cycles, tested on the 4 of the third, for each cycle and
+  day. Reported: recordings that alarm out of 24, events, and the 1 in 9 expected if restarts made no difference.
+- With 4 degrees of freedom the interval is wide: even without sampling error in MSW, the sd is only known to within a factor of about 0.6 to 2.9.
+  A result near zero does not show that restarts are harmless.
+- No difference between the two days is reported as a day effect.
+
+**4. Pooled leave-one-day-out calibration, secondary, no decision attached.**
+
+- For every complete day d of the campaign: the detectors are fitted on the fitting recordings of all other days, one group per power
+  cycle, and the threshold is set by the same conformal rule at the same level 1/13 on the threshold recordings of all other
+  days. With ten days that is the 101st smallest of 108 maxima. Day d's 20 recordings are the healthy test set, with
+  the same faults, events and detection as the primary endpoint, for the candidate and the comparator.
+- One variant and no other: the largest of those maxima instead of level 1/13.
+- Reported: false alarms per hour and detection per day and pooled, next to the primary numbers.
+- It needs more than two days: with one pair, leaving one day out *is* the primary transfer. So it is not computed in stage 1. It is
+  computed once, after the last day of the campaign, on all complete days, and only if there are at least six.
+- It answers another question, whether limits from many days hold on a new day. **It can never override, soften or
+  replace the primary verdict**, turn a stop into a continuation, or be a reason to change a threshold.
