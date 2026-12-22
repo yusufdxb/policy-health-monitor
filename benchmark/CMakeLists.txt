@@ -83,4 +83,6 @@ if(BUILD_TESTING)
   add_executable(bench_test_stage1 stage1/test_stage1.cpp)
   target_link_libraries(bench_test_stage1 phm_stage1_lib GTest::gtest GTest::gtest_main)
   add_test(NAME phm_benchmark.test_stage1 COMMAND bench_test_stage1)
+  add_test(NAME phm_benchmark.rehearse_stage1
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/rehearse_stage1.sh $<TARGET_FILE:phm_stage1>)
 endif()

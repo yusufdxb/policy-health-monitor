@@ -7,6 +7,8 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <map>
 #include <iterator>
 #include <set>
 #include <sstream>
@@ -18,6 +20,7 @@
 
 #include "phm_core/format.hpp"
 #include "phm_core/npy.hpp"
+#include "phm_core/numerics.hpp"
 #include "phm_core/numpy_random.hpp"
 
 namespace phm_stage1
@@ -34,14 +37,46 @@ namespace
 
 constexpr double kMaxTiltDeg = 25.0;
 constexpr double kMaxMissing = 0.01;
+constexpr double kMaxClockError = 1.0;     // s, between uptime, robot tick and `t`
+// The robot and its onboard computer get power together. A robot that has been
+// up much longer than the computer was not switched off.
+constexpr double kMaxPowerOnGap = 120.0;   // s
+
+struct KnownPolicy
+{
+  uint64_t weights;
+  double latent_limit;
+  const char * onnx;
+  const char * onnx_data;
+};
 // The walking policy of the October 2026 runs, for which the latent limit 0.008572 was set.
-constexpr uint64_t kOctoberPolicy = 12438601065625744303ull;
+constexpr KnownPolicy kOctoberPolicy = {
+  12438601065625744303ull, 0.008572065182597335,
+  "6d36796f857a490b3d446492581aa1952fa9afdb689bef88b09410db10512c32",
+  "b6ec50ed6e295aecc0bb3b6d801d3a089c890af491956b1f4f1358c25079797b"};
+// The simulator's policy has no files on a robot.
+const std::string kNoFile(64, '0');
+
+double number(const Meta & m, const std::string & key)
+{
+  std::size_t used = 0;
+  double v = std::nan("");
+  try {
+    v = std::stod(m.at(key), &used);
+  } catch (const std::exception &) {
+    used = 0;
+  }
+  if (used == 0 || used != m.at(key).size() || !std::isfinite(v)) {
+    throw std::runtime_error("metadata: " + key + " is not a number");
+  }
+  return v;
+}
 constexpr double kMaxActionError = 0.02;  // median over ticks of the largest joint difference
 
 const std::vector<std::string> & day_keys()
 {
   static const std::vector<std::string> k = {
-    "date", "policy", "controller", "firmware", "stopped_trials", "events_noted"};
+    "date", "firmware", "stopped_trials", "events_noted"};
   return k;
 }
 
@@ -138,30 +173,40 @@ uint64_t policy_hash(const phm_bench::PolicyMlp & p)
   return h;
 }
 
-double latent_limit_for(uint64_t policy)
+void bind_policy(const phm_bench::PolicyMlp & policy, Plan * plan)
 {
-  if (policy == kOctoberPolicy) {
-    return 0.008572065182597335;
+  plan->policy = policy_hash(policy);
+  plan->format = kFormat;
+  if (plan->policy == kOctoberPolicy.weights) {
+    plan->latent_limit = kOctoberPolicy.latent_limit;
+    plan->onnx = kOctoberPolicy.onnx;
+    plan->onnx_data = kOctoberPolicy.onnx_data;
+  } else if (plan->policy == policy_hash(phm_bench::synthetic_policy())) {
+    plan->latent_limit = 0.0;
+    plan->onnx = plan->onnx_data = kNoFile;
+  } else {
+    throw std::runtime_error(
+            "policy_mlp.npz holds a policy without a derived latent limit (" +
+            std::to_string(plan->policy) + "); the existing detectors cannot judge it");
   }
-  if (policy == policy_hash(phm_bench::synthetic_policy())) {
-    return 0.0;
-  }
-  throw std::runtime_error(
-          "policy_mlp.npz holds a policy without a derived latent limit (" +
-          std::to_string(policy) + "); the existing detectors cannot judge it");
 }
 
-void write_plan(const std::string & root, const Plan & p)
+void write_plan(const std::string & root, Plan p)
 {
-  const uint64_t policy = policy_hash(phm_bench::load_policy(root + "/policy_mlp.npz"));
-  const double limit = latent_limit_for(policy);
+  bind_policy(phm_bench::load_policy(root + "/policy_mlp.npz"), &p);
   const std::string path = root + "/plan.csv";
   if (fs::exists(path)) {
     throw std::runtime_error("plan.csv exists; the plan is fixed before the first recording");
   }
+  if (p.sequence.size() != 64) {
+    throw std::runtime_error("the plan needs the sha256 of the command sequence file");
+  }
   std::ofstream f(path);
-  f << "seconds,fit_cycle_1,fit_cycle_2,limit_cycle,latent_limit,policy\n" << p.seconds << ',' << p.cycles[0] << ',' <<
-    p.cycles[1] << ',' << p.cycles[2] << ',' << phm_core::fmt::repr(limit) << ',' << policy << '\n';
+  f << "key,value\nformat," << p.format << "\nseconds," << phm_core::fmt::repr(p.seconds) <<
+    "\nrecordings_per_power_cycle," << p.per_cycle << "\nfitting_power_cycles," << kFitCycles <<
+    "\nthreshold_power_cycles," << kThresholdCycles << "\nsequence_sha256," << p.sequence <<
+    "\npolicy," << p.policy << "\nlatent_limit," << phm_core::fmt::repr(p.latent_limit) <<
+    "\npolicy_onnx_sha256," << p.onnx << "\npolicy_data_sha256," << p.onnx_data << '\n';
   if (!f) {
     throw std::runtime_error("cannot write " + path);
   }
@@ -169,22 +214,39 @@ void write_plan(const std::string & root, const Plan & p)
 
 Plan read_plan(const std::string & root)
 {
-  std::ifstream f(root + "/plan.csv");
-  std::string header;
-  Plan p;
-  char c = 0;
-  if (!std::getline(f, header) ||
-    !(f >> p.seconds >> c >> p.cycles[0] >> c >> p.cycles[1] >> c >> p.cycles[2] >> c >>
-    p.latent_limit >> c >> p.policy) ||
-    !(p.seconds > 0.0) || p.cycles[0] < 1 || p.cycles[1] < 1 || p.cycles[2] < 1)
-  {
-    throw std::runtime_error(root + "/plan.csv: missing or not a plan");
+  const Meta m = read_day_file(root + "/plan.csv");
+  const auto text_of = [&m](const std::string & key) {
+      const auto it = m.find(key);
+      if (it == m.end()) {
+        throw std::runtime_error("plan.csv: '" + key + "' is missing");
+      }
+      return it->second;
+    };
+  if (text_of("format") != kFormat) {
+    throw std::runtime_error(
+            "plan.csv: recording format " + text_of("format") + ", this tool reads " + kFormat);
   }
-  if (policy_hash(phm_bench::load_policy(root + "/policy_mlp.npz")) != p.policy) {
+  if (text_of("fitting_power_cycles") != std::to_string(kFitCycles) ||
+    text_of("threshold_power_cycles") != std::to_string(kThresholdCycles))
+  {
+    throw std::runtime_error("plan.csv: not the amended schedule of 2 fitting and 3 threshold power cycles");
+  }
+  Plan p;
+  p.sequence = text_of("sequence_sha256");
+  p.seconds = std::stod(text_of("seconds"));
+  p.per_cycle = std::stoul(text_of("recordings_per_power_cycle"));
+  if (!(p.seconds > 0.0) || p.per_cycle < 1 || p.sequence.size() != 64) {
+    throw std::runtime_error(root + "/plan.csv: not a plan");
+  }
+  bind_policy(phm_bench::load_policy(root + "/policy_mlp.npz"), &p);
+  if (text_of("policy") != std::to_string(p.policy)) {
     throw std::runtime_error("policy_mlp.npz is not the policy the plan was written for");
   }
-  if (p.latent_limit != latent_limit_for(p.policy)) {
+  if (std::stod(text_of("latent_limit")) != p.latent_limit) {
     throw std::runtime_error("plan.csv: the latent limit is not the one derived for its policy");
+  }
+  if (text_of("policy_onnx_sha256") != p.onnx || text_of("policy_data_sha256") != p.onnx_data) {
+    throw std::runtime_error("plan.csv: the policy files are not those of its policy");
   }
   return p;
 }
@@ -194,7 +256,12 @@ std::string cycle_of(const Plan & p, std::size_t number)
   if (number < 1 || number > p.recordings()) {
     throw std::invalid_argument("recording number " + std::to_string(number) + " is not in the plan");
   }
-  return number <= p.cycles[0] ? "c1" : number <= p.cycles[0] + p.cycles[1] ? "c2" : "c3";
+  return "c" + std::to_string((number - 1) / p.per_cycle + 1);
+}
+
+bool sets_threshold(const std::string & cycle)
+{
+  return std::stoul(cycle.substr(1)) > kFitCycles;
 }
 
 std::string recording_name(const Plan & p, const std::string & day, std::size_t number)
@@ -205,41 +272,131 @@ std::string recording_name(const Plan & p, const std::string & day, std::size_t 
 }
 
 // ---------------------------------------------------------------------------
-const std::vector<Segment> & command_profile()
+Meta parse_meta(const std::string & text)
 {
-  static const std::vector<Segment> s = {
-    {5.0, 0.0, 0.0}, {6.0, 0.3, 0.0}, {3.0, 0.0, 0.0}, {6.8, 0.0, 0.5}, {3.0, 0.0, 0.0},
-    {8.7, 0.2, 0.0}, {3.0, 0.0, 0.0}, {6.8, 0.0, 0.5}, {3.0, 0.0, 0.0}, {3.9, 0.5, 0.0},
-    {3.0, 0.0, 0.0}, {3.5, 0.2, 0.5}, {4.3, 0.0, 0.0}};
-  return s;
+  Meta m;
+  std::istringstream s(text);
+  for (std::string line; std::getline(s, line); ) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    const auto at = line.find('=');
+    if (line.empty()) {
+      continue;
+    }
+    if (at == std::string::npos || at == 0 || at + 1 == line.size() ||
+      !m.emplace(line.substr(0, at), line.substr(at + 1)).second)
+    {
+      throw std::runtime_error("metadata: bad or repeated line '" + line + "'");
+    }
+  }
+  return m;
 }
 
-Matrix profile_commands(double seconds)
+namespace
 {
-  const auto ticks = static_cast<std::size_t>(std::llround(seconds / kTick));
-  double total = 0.0;
-  for (const auto & s : command_profile()) {
-    total += s.seconds;
+
+Meta meta_of(const std::map<std::string, npy::Array> & z)
+{
+  const auto it = z.find("meta");
+  if (it == z.end() || it->second.itemsize() != 1 || it->second.shape.size() != 1) {
+    throw std::runtime_error("no metadata: needs a 1-D uint8 array 'meta'");
   }
-  const double stretch = seconds / total;  // another length keeps every segment
-  Matrix out(ticks, 3);
-  for (std::size_t t = 0; t < ticks; ++t) {
-    double at = static_cast<double>(t) * kTick;
-    for (const auto & s : command_profile()) {
-      const double length = s.seconds * stretch;
-      if (at < length) {
-        const double ramp = std::max(0.0, std::min({1.0, at / 0.5, (length - at) / 0.5}));
-        out(t, 0) = s.vx * ramp;
-        out(t, 2) = s.wz * ramp;
-        break;
+  return parse_meta(std::string(it->second.bytes.begin(), it->second.bytes.end()));
+}
+
+}  // namespace
+
+Meta read_meta(const std::string & path) {return meta_of(npy::load_npz(path));}
+
+std::vector<std::string> check_identity(const Plan & p, const Meta & m)
+{
+  // An unknown format says nothing reliable about the rest.
+  if (m.count("format") == 0 || m.at("format") != p.format) {
+    return {"recording format " + (m.count("format") > 0 ? m.at("format") : std::string("missing")) +
+      ", planned " + p.format};
+  }
+  std::vector<std::string> bad;
+  for (const char * key : {"boot_id", "uptime_start_s", "robot_tick_start_ms", "utc_start",
+      "policy_onnx_sha256", "policy_data_sha256", "controller", "config_sha256", "sequence_sha256",
+      "ticks_planned"})
+  {
+    if (m.count(key) == 0) {
+      bad.push_back(std::string("metadata: '") + key + "' is missing");
+    }
+  }
+  if (!bad.empty()) {
+    return bad;
+  }
+  if (m.at("policy_onnx_sha256") != p.onnx || m.at("policy_data_sha256") != p.onnx_data) {
+    bad.push_back("the robot does not run the planned policy");
+  }
+  if (m.at("sequence_sha256") != p.sequence) {
+    bad.push_back("the command sequence is not the planned one");
+  }
+  try {
+    if (number(m, "ticks_planned") != std::round(p.seconds / kTick)) {
+      bad.push_back("ticks_planned is " + m.at("ticks_planned") + text(", the plan has %.0f", p.seconds / kTick));
+    }
+    const double gap = number(m, "robot_tick_start_ms") / 1000.0 - number(m, "uptime_start_s");
+    if (std::abs(gap) > kMaxPowerOnGap) {
+      bad.push_back(
+        text("not a power cycle: the robot has been up %.0f s longer than its computer", gap));
+    }
+  } catch (const std::exception & e) {
+    bad.push_back(e.what());
+  }
+  return bad;
+}
+
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+Matrix sequence_commands(const std::string & path)
+{
+  std::ifstream f(path);
+  std::string line;
+  std::vector<std::array<double, 4>> key;  // t, vx, vy, wz
+  bool columns = false;
+  while (std::getline(f, line)) {
+    if (line.empty() || line[0] == '#') {
+      continue;
+    }
+    if (!columns) {
+      if (line.rfind("t_s,vx,vy,wz", 0) != 0) {
+        throw std::runtime_error(path + ": expected columns t_s,vx,vy,wz");
       }
-      at -= length;
+      columns = true;
+      continue;
+    }
+    std::array<double, 4> k{};
+    std::istringstream s(line);
+    char comma = 0;
+    if (!(s >> k[0] >> comma >> k[1] >> comma >> k[2] >> comma >> k[3]) ||
+      (key.empty() ? k[0] != 0.0 : !(k[0] > key.back()[0])))
+    {
+      throw std::runtime_error(path + ": bad row '" + line + "'");
+    }
+    key.push_back(k);
+  }
+  if (key.size() < 2) {
+    throw std::runtime_error(path + ": not a command sequence");
+  }
+  Matrix out(static_cast<std::size_t>(std::llround(key.back()[0] / kTick)), 3);
+  std::size_t i = 0;
+  for (std::size_t t = 0; t < out.rows; ++t) {
+    const double at = static_cast<double>(t) * kTick;
+    while (i + 2 < key.size() && at >= key[i + 1][0]) {
+      ++i;
+    }
+    const double part = (at - key[i][0]) / (key[i + 1][0] - key[i][0]);
+    for (std::size_t j = 0; j < 3; ++j) {
+      out(t, j) = key[i][j + 1] + part * (key[i + 1][j + 1] - key[i][j + 1]);
     }
   }
   return out;
 }
 
-Footprint profile_footprint(const Matrix & c)
+Footprint footprint(const Matrix & c)
 {
   double x = 0.0;
   double y = 0.0;
@@ -304,6 +461,32 @@ std::vector<std::string> check_recording(const Plan & p, const std::string & pat
     return {"timestamps do not increase"};
   }
   const double span = t.back() - t.front() + kTick;
+  try {
+    const Meta m = meta_of(z);
+    bad = check_identity(p, m);
+    for (const char * key : {"recording", "uptime_end_s", "robot_tick_end_ms", "end_reason"}) {
+      if (m.count(key) == 0) {
+        bad.push_back(std::string("metadata: '") + key + "' is missing");
+      }
+    }
+    if (!bad.empty()) {
+      return bad;
+    }
+    if (m.at("recording") != fs::path(path).stem().string()) {
+      bad.push_back("the log says it is " + m.at("recording"));
+    }
+    if (m.at("end_reason") != "completed") {
+      bad.push_back("the sequence did not complete: " + m.at("end_reason"));
+    }
+    const double up = number(m, "uptime_end_s") - number(m, "uptime_start_s");
+    const double tick = (number(m, "robot_tick_end_ms") - number(m, "robot_tick_start_ms")) / 1000.0;
+    if (std::abs(up - (span - kTick)) > kMaxClockError || std::abs(tick - (span - kTick)) > kMaxClockError) {
+      bad.push_back(text("clocks disagree: uptime %.1f s, robot tick %.1f s", up, tick) +
+        text(", log %.1f s", span - kTick));
+    }
+  } catch (const std::exception & e) {
+    return {e.what()};
+  }
   if (span < p.seconds - 0.5 || span > p.seconds + 2.0) {
     bad.push_back(text("length %.1f s, planned %.1f s", span, p.seconds));
   }
@@ -394,35 +577,174 @@ std::string check_policy(const phm_bench::PolicyMlp & policy, const std::string 
          text("the policy file does not reproduce the logged actions (median error %.3f)", median);
 }
 
-std::string find_copy(const std::string & root, const std::string & path)
+std::vector<Indexed> index_campaign(const std::string & root)
 {
-  const auto own = sample_hashes(path);
-  const std::set<uint64_t> mine(own.begin(), own.end());
+  std::vector<Indexed> all;
   for (const auto & day : fs::directory_iterator(root)) {
-    if (!day.is_directory()) {
+    if (!day.is_directory() || !fs::exists(day.path())) {
       continue;
     }
     for (const auto & e : fs::directory_iterator(day.path())) {
-      if (e.path().extension() != ".npz" || fs::equivalent(e.path(), path)) {
+      if (e.path().extension() != ".npz") {
         continue;
       }
-      std::size_t shared = 0;
       try {
-        for (uint64_t h : sample_hashes(e.path().string())) {
-          shared += mine.count(h);
-        }
+        all.push_back(
+          {day.path().filename().string(), e.path().filename().string(),
+            read_meta(e.path().string()), sample_hashes(e.path().string())});
       } catch (const std::exception &) {
         continue;  // unreadable: its own check says so
       }
-      if (shared >= 5) {  // as in the evaluation's leakage check
-        return e.path().filename().string();
-      }
+    }
+  }
+  std::sort(
+    all.begin(), all.end(), [](const Indexed & a, const Indexed & b) {return a.name < b.name;});
+  return all;
+}
+
+namespace
+{
+
+const Indexed * find(
+  const std::vector<Indexed> & all, const std::string & day, const std::string & name)
+{
+  for (const auto & x : all) {
+    if (x.day == day && x.name == name) {
+      return &x;
+    }
+  }
+  return nullptr;
+}
+
+}  // namespace
+
+std::string find_copy(
+  const std::vector<Indexed> & all, const std::string & day, const std::string & name)
+{
+  const Indexed * own = find(all, day, name);
+  if (own == nullptr) {
+    return "";
+  }
+  const std::set<uint64_t> mine(own->samples.begin(), own->samples.end());
+  for (const auto & x : all) {
+    if (&x == own) {
+      continue;
+    }
+    std::size_t shared = 0;
+    for (uint64_t h : x.samples) {
+      shared += mine.count(h);
+    }
+    if (shared >= 5) {  // as in the evaluation's leakage check
+      return x.name;
     }
   }
   return "";
 }
 
-std::map<std::string, std::string> read_day_file(const std::string & path)
+std::vector<std::string> check_power_cycle(
+  const Plan & p, const std::vector<Indexed> & all, const std::string & day,
+  const std::string & name)
+{
+  const Indexed * own = find(all, day, name);
+  if (own == nullptr) {
+    return {"not readable"};
+  }
+  std::map<std::string, std::size_t> number_of;
+  for (std::size_t i = 1; i <= p.recordings(); ++i) {
+    number_of[recording_name(p, day, i)] = i;
+  }
+  std::vector<std::string> bad;
+  if (number_of.count(name) == 0) {
+    return {"not in the plan"};
+  }
+  const std::size_t mine = number_of.at(name);
+  try {
+    for (const auto & x : all) {
+      if (&x == own) {
+        continue;
+      }
+      for (const char * key : {"controller", "config_sha256"}) {
+        if (x.meta.at(key) != own->meta.at(key)) {
+          bad.push_back(std::string(key) + " differs from " + x.name);
+        }
+      }
+      const bool same_boot = x.meta.at("boot_id") == own->meta.at("boot_id");
+      const bool same_cycle = x.day == day && number_of.count(x.name) > 0 &&
+        cycle_of(p, number_of.at(x.name)) == cycle_of(p, mine);
+      if (same_cycle && !same_boot) {
+        bad.push_back("restarted since " + x.name + ", which is in the same power cycle");
+      } else if (!same_cycle && same_boot) {
+        bad.push_back("no restart since " + x.name + ", which is in another power cycle");
+      } else if (same_cycle) {
+        const bool later = number_of.at(x.name) < mine;
+        const Meta & first = later ? x.meta : own->meta;
+        const Meta & second = later ? own->meta : x.meta;
+        if (!(number(first, "uptime_end_s") < number(second, "uptime_start_s")) ||
+          !(number(first, "robot_tick_end_ms") < number(second, "robot_tick_start_ms")))
+        {
+          bad.push_back("out of order with " + x.name);
+        }
+      }
+    }
+  } catch (const std::exception &) {
+    bad.push_back("a recording lacks metadata");
+  }
+  return bad;
+}
+
+std::vector<std::string> preflight(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const Meta & identity)
+{
+  auto bad = check_identity(p, identity);
+  if (!bad.empty()) {
+    return bad;
+  }
+  const std::string cycle = cycle_of(p, number);
+  if (day != "p1A") {
+    try {
+      require_sealed(p, root, "p1A");
+    } catch (const std::exception & e) {
+      bad.push_back(e.what());
+    }
+  }
+  for (const auto & x : index_campaign(root)) {
+    const bool same_cycle = x.day == day && x.name.find("_" + cycle + "_") != std::string::npos;
+    const bool same_boot = x.meta.count("boot_id") > 0 && x.meta.at("boot_id") == identity.at("boot_id");
+    if (same_cycle != same_boot) {
+      bad.push_back(
+        same_cycle ? "restarted since " + x.name + ", which is in the same power cycle" :
+        "no restart since " + x.name + ", which is in another power cycle");
+      break;
+    }
+  }
+  return bad;
+}
+
+std::vector<std::string> check_new(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number)
+{
+  const std::string name = recording_name(p, day, number);
+  const std::string path = day_dir(root, day) + "/" + name;
+  auto bad = check_recording(p, path);
+  if (!bad.empty()) {
+    return bad;
+  }
+  const auto all = index_campaign(root);
+  bad = check_power_cycle(p, all, day, name);
+  const std::string wrong =
+    check_policy(phm_bench::load_policy(root + "/policy_mlp.npz"), path);
+  const std::string copy = find_copy(all, day, name);
+  if (!wrong.empty()) {
+    bad.push_back(wrong);
+  }
+  if (!copy.empty()) {
+    bad.push_back("repeats data of " + copy);
+  }
+  return bad;
+}
+
+Meta read_day_file(const std::string & path)
 {
   std::ifstream f(path);
   std::string line;
@@ -444,6 +766,7 @@ std::vector<std::string> check_day(
 {
   std::vector<std::string> bad;
   std::set<std::string> expected;
+  const auto all = index_campaign(root);
   const auto policy = phm_bench::load_policy(root + "/policy_mlp.npz");
   for (std::size_t i = 1; i <= p.recordings(); ++i) {
     const std::string name = recording_name(p, day, i);
@@ -464,7 +787,10 @@ std::vector<std::string> check_day(
     if (!wrong.empty()) {
       bad.push_back(name + ": " + wrong);
     }
-    const std::string copy = find_copy(root, path);
+    for (const auto & b : check_power_cycle(p, all, day, name)) {
+      bad.push_back(name + ": " + b);
+    }
+    const std::string copy = find_copy(all, day, name);
     if (!copy.empty()) {
       bad.push_back(name + ": repeats data of " + copy);
     }
@@ -498,10 +824,8 @@ std::vector<std::string> check_day(
       const long number = day_number(d.at("date"));
       if (!reference.empty()) {
         const auto r = read_day_file(day_dir(root, reference) + "/day.csv");
-        for (const std::string k : {"policy", "controller", "firmware"}) {
-          if (d.count(k) > 0 && (r.count(k) == 0 || r.at(k) != d.at(k))) {
-            bad.push_back("day.csv: " + k + " differs from " + reference);
-          }
+        if (d.count("firmware") > 0 && (r.count("firmware") == 0 || r.at("firmware") != d.at("firmware"))) {
+          bad.push_back("day.csv: firmware differs from " + reference);
         }
         if (r.count("date") == 0 || number - day_number(r.at("date")) < 2) {
           bad.push_back("day.csv: must be at least two calendar days after " + reference);
@@ -657,7 +981,7 @@ phm_bench::EvalOutput run_transfer(
       for (std::size_t i = 1; i <= p.recordings(); ++i) {
         const std::string cycle = cycle_of(p, i);
         f << day << '/' << recording_name(p, day, i) << ',' << day << '_' << cycle << ',' <<
-          (day == to ? "eval" : cycle == "c3" ? "threshold" : "fit") << '\n';
+          (day == to ? "eval" : sets_threshold(cycle) ? "threshold" : "fit") << '\n';
       }
     }
     if (!f) {
@@ -666,7 +990,7 @@ phm_bench::EvalOutput run_transfer(
   }
   phm_bench::EvalConfig cfg;
   cfg.horizon = 100;
-  cfg.alpha = 1.0 / (static_cast<double>(p.cycles[2]) + 1.0);
+  cfg.alpha = p.alpha();
   cfg.ood_threshold = p.latent_limit;
   cfg.threads = threads;
   cfg.bootstrap = 200;  // intervals are not part of the rule
@@ -674,11 +998,187 @@ phm_bench::EvalOutput run_transfer(
 }
 
 // ---------------------------------------------------------------------------
-void write_rehearsal(const Plan & p, const std::string & root)
+RestartVariability restart_variability(
+  const std::vector<std::vector<std::vector<double>>> & scores)
 {
+  double between = 0.0;
+  double within = 0.0;
+  RestartVariability r;
+  const std::size_t m = scores.at(0).at(0).size();
+  for (const auto & day : scores) {
+    double grand = 0.0;
+    std::vector<double> means;
+    for (const auto & cycle : day) {
+      if (cycle.size() != m || m < 2 || day.size() < 2) {
+        throw std::invalid_argument("restart variability: needs equal cycles of 2 or more");
+      }
+      double mean = 0.0;
+      for (double v : cycle) {
+        mean += v / static_cast<double>(m);
+      }
+      for (double v : cycle) {
+        within += (v - mean) * (v - mean);
+      }
+      means.push_back(mean);
+      grand += mean / static_cast<double>(day.size());
+    }
+    for (double v : means) {
+      between += static_cast<double>(m) * (v - grand) * (v - grand);
+    }
+    r.df_restarts += day.size() - 1;
+    r.df_recordings += day.size() * (m - 1);
+  }
+  const double size = static_cast<double>(m);
+  const double ms_between = between / static_cast<double>(r.df_restarts);
+  const double ms_within = within / static_cast<double>(r.df_recordings);
+  r.between_recordings = std::sqrt(ms_within);
+  r.between_restarts = std::sqrt(std::max(0.0, (ms_between - ms_within) / size));
+  phm_core::numpy_random::Generator g(20261221);
+  const auto chi_square = [&g](std::size_t df) {
+      double s = 0.0;
+      for (std::size_t i = 0; i < df; ++i) {
+        const double z = g.standard_normal();
+        s += z * z;
+      }
+      return s;
+    };
+  std::vector<double> draws;
+  for (int i = 0; i < 100000; ++i) {
+    const double b = between / chi_square(r.df_restarts);
+    const double w = within / chi_square(r.df_recordings);
+    draws.push_back(std::sqrt(std::max(0.0, (b - w) / size)));
+  }
+  r.lo = phm_core::quantile(draws, 0.025);
+  r.hi = phm_core::quantile(draws, 0.975);
+  return r;
+}
+
+std::string restart_summary(
+  const Plan & p, const std::string & root, const std::vector<std::string> & days)
+{
+  const auto policy = phm_bench::load_policy(root + "/policy_mlp.npz");
+  const auto & names = phm_bench::DetectorBank::names();
+  const std::array<std::string, 2> detector = {"fusion_all", "fusion_baselines"};
+  std::array<std::vector<std::vector<std::vector<double>>>, 2> scores;
+  std::array<int, 2> alarmed{};
+  std::array<int, 2> events{};
+  int tested = 0;
+  for (const auto & day : days) {
+    // Every recording as "eval" here only means: not used by the loader.
+    const std::string manifest = day + "_restarts.csv";
+    {
+      std::ofstream f(root + "/" + manifest);
+      f << "file,session,split\n";
+      for (std::size_t i = 1; i <= p.recordings(); ++i) {
+        const std::string cycle = cycle_of(p, i);
+        f << day << '/' << recording_name(p, day, i) << ',' << day << '_' << cycle << ',' <<
+          (sets_threshold(cycle) ? "threshold" : "fit") << '\n';
+      }
+    }
+    const auto data = phm_bench::load_dataset(root, manifest);
+    fs::remove(root + "/" + manifest);
+    std::vector<phm_core::StreamRecording> fit;
+    std::vector<phm_core::StreamRecording> threshold;
+    for (const auto & r : data.recordings) {
+      (r.split == phm_bench::Split::kFit ? fit : threshold).push_back(phm_bench::to_stream(r, policy));
+    }
+    phm_bench::EvalConfig cfg;
+    cfg.alpha = p.alpha();
+    cfg.ood_threshold = p.latent_limit;
+    phm_bench::DetectorBank bank(fit, threshold, cfg);
+    std::array<std::vector<std::vector<double>>, 2> trace;
+    for (auto s : threshold) {
+      // The detectors were not fitted on it; only the threshold was, and it is not used here.
+      s.group += " (score only)";
+      const auto run = bank.run(s);
+      for (std::size_t d = 0; d < 2; ++d) {
+        trace[d].push_back(
+          run[static_cast<std::size_t>(
+              std::find(names.begin(), names.end(), detector[d]) - names.begin())].score);
+      }
+    }
+    tested += static_cast<int>(threshold.size());
+    for (std::size_t d = 0; d < 2; ++d) {
+      std::vector<double> top;
+      for (const auto & t : trace[d]) {
+        top.push_back(*std::max_element(t.begin() + static_cast<std::ptrdiff_t>(cfg.warmup), t.end()));
+      }
+      scores[d].emplace_back();
+      for (std::size_t c = 0; c < kThresholdCycles; ++c) {
+        std::vector<double> logs;
+        double limit = 0.0;
+        for (std::size_t i = 0; i < top.size(); ++i) {
+          if (i / p.per_cycle == c) {
+            logs.push_back(std::log2(std::max(top[i], 1e-6)));
+          } else {
+            limit = std::max(limit, top[i]);
+          }
+        }
+        scores[d].back().push_back(logs);
+        for (std::size_t i = c * p.per_cycle; i < (c + 1) * p.per_cycle; ++i) {
+          std::vector<uint8_t> alarm;
+          for (double v : trace[d][i]) {
+            alarm.push_back(v > limit ? 1 : 0);
+          }
+          const auto n = static_cast<int>(phm_bench::alarm_events(alarm, cfg.warmup).size());
+          events[d] += n;
+          alarmed[d] += n > 0 ? 1 : 0;
+        }
+      }
+    }
+  }
+  using phm_core::fmt::fixed;
+  std::string s = "detector,sd_between_recordings_log2,sd_between_restarts_log2,lo,hi,df_restarts,"
+    "df_recordings,leave_one_cycle_out_recordings,alarmed,events,expected_alarmed_without_restart_effect\n";
+  for (std::size_t d = 0; d < 2; ++d) {
+    const auto r = restart_variability(scores[d]);
+    s += detector[d] + "," + fixed(r.between_recordings, 3) + "," + fixed(r.between_restarts, 3) + "," +
+      fixed(r.lo, 3) + "," + fixed(r.hi, 3) + "," + std::to_string(r.df_restarts) + "," +
+      std::to_string(r.df_recordings) + "," + std::to_string(tested) + "," +
+      std::to_string(alarmed[d]) + "," + std::to_string(events[d]) + "," +
+      fixed(tested / (2.0 * static_cast<double>(p.per_cycle) + 1.0), 1) + "\n";
+  }
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+namespace
+{
+
+npy::Array meta_array(const Meta & m)
+{
+  std::string s;
+  for (const auto & [key, value] : m) {
+    s += key + "=" + value + "\n";
+  }
+  npy::Array a;
+  a.descr = "|u1";
+  a.shape = {s.size()};
+  a.bytes.assign(s.begin(), s.end());
+  return a;
+}
+
+// Rewrites a rehearsal recording after `change` edited its arrays.
+void rewrite(
+  const std::string & path,
+  const std::function<void(std::map<std::string, npy::Array> &, Meta &)> & change)
+{
+  auto z = npy::load_npz(path);
+  Meta m = meta_of(z);
+  change(z, m);
+  z["meta"] = meta_array(m);
+  npy::save_npz(path, std::vector<std::pair<std::string, npy::Array>>(z.begin(), z.end()));
+}
+
+}  // namespace
+
+void write_rehearsal(Plan p, const std::string & root)
+{
+  p.sequence = std::string(64, 'a');
   fs::create_directories(root);
   phm_bench::save_policy(root + "/policy_mlp.npz", phm_bench::synthetic_policy());
   write_plan(root, p);
+  p = read_plan(root);
   const auto ticks = static_cast<std::size_t>(std::llround(p.seconds / kTick));
   uint64_t seed = 910000;
   for (const std::string day : {"p1A", "p1B"}) {
@@ -703,6 +1203,22 @@ void write_rehearsal(const Plan & p, const std::string & root)
             }
             return npy::Array::from_floats(v, {m.rows, m.cols});
           };
+        // Power on about 10 minutes before the first recording of a cycle, one
+        // recording every 5 minutes; the robot's counter starts 20 s earlier.
+        const double up = 600.0 + 300.0 * static_cast<double>((i - 1) % p.per_cycle);
+        const double length = static_cast<double>(ticks - 1) * kTick;
+        const std::string boot = "rehearsal-boot-" + day + "-" + cycle_of(p, i);
+        const auto whole_number = [](double v) {return std::to_string(std::llround(v));};
+        const Meta meta = {
+          {"format", kFormat}, {"recording", fs::path(path).stem().string()}, {"boot_id", boot},
+          {"uptime_start_s", text("%.2f", up)},
+          {"uptime_end_s", text("%.2f", up + length)},
+          {"robot_tick_start_ms", whole_number(1000.0 * (up + 20.0))},
+          {"robot_tick_end_ms", whole_number(1000.0 * (up + 20.0 + length))},
+          {"utc_start", "2000-01-03T00:00:00Z"}, {"policy_onnx_sha256", p.onnx},
+          {"policy_data_sha256", p.onnx_data}, {"controller", "rehearsal"},
+          {"config_sha256", std::string(64, 'c')}, {"sequence_sha256", p.sequence},
+          {"ticks_planned", std::to_string(ticks)}, {"end_reason", "completed"}};
         std::vector<double> t(ticks);
         for (std::size_t k = 0; k < ticks; ++k) {
           t[k] = 1000.0 * static_cast<double>(i) + static_cast<double>(k) * kTick;
@@ -712,7 +1228,7 @@ void write_rehearsal(const Plan & p, const std::string & root)
             {"gyro", part(0, 3)}, {"q", part(phm_bench::kQ, kJoints)},
             {"dq", part(phm_bench::kDq, kJoints)}, {"gravity", whole(r.gravity, 1.0)},
             {"cmd", whole(r.cmd, 10.0)}, {"action", whole(r.action, 100.0)},
-            {"t", npy::Array::from_doubles(t, {ticks})}});
+            {"t", npy::Array::from_doubles(t, {ticks})}, {"meta", meta_array(meta)}});
         if (check_recording(p, path).empty()) {
           break;
         }
@@ -723,8 +1239,69 @@ void write_rehearsal(const Plan & p, const std::string & root)
     }
     std::ofstream f(day_dir(root, day) + "/day.csv");
     f << "date," << (day == "p1A" ? "2000-01-03" : "2000-01-05") <<
-      "\npolicy,synthetic\ncontroller,synthetic\nfirmware,synthetic\nstopped_trials,0\n"
+      "\nfirmware,synthetic\nstopped_trials,0\n"
       "events_noted,none\n";
+  }
+}
+
+void break_rehearsal(const Plan & p, const std::string & root, const std::string & kind)
+{
+  if (p.policy != policy_hash(phm_bench::synthetic_policy())) {
+    throw std::runtime_error("only a rehearsal can be broken on purpose");
+  }
+  const auto file = [&](const std::string & day, std::size_t i) {
+      return day_dir(root, day) + "/" + recording_name(p, day, i);
+    };
+  const std::size_t first_of_c4 = 3 * p.per_cycle + 1;
+  if (kind == "missing") {
+    fs::remove(file("p1B", 2));
+  } else if (kind == "policy") {
+    rewrite(
+      file("p1B", 1), [](auto &, Meta & m) {m["policy_onnx_sha256"] = std::string(64, 'f');});
+  } else if (kind == "restart") {  // never switched off: the boot of the cycle before
+    const Meta before = read_meta(file("p1B", first_of_c4 - 1));
+    rewrite(
+      file("p1B", first_of_c4), [&](auto &, Meta & m) {
+        m["boot_id"] = before.at("boot_id");
+      });
+  } else if (kind == "warm-reboot") {  // the computer was rebooted, the robot was not
+    rewrite(
+      file("p1B", first_of_c4), [](auto &, Meta & m) {
+        for (const char * key : {"robot_tick_start_ms", "robot_tick_end_ms"}) {
+          m[key] = std::to_string(std::stoll(m[key]) + 1800000);
+        }
+      });
+  } else if (kind == "truncated") {
+    rewrite(
+      file("p1B", 3), [](auto & z, Meta &) {
+        for (auto & [name, a] : z) {
+          if (name != "meta") {
+            const std::size_t rows = a.shape[0];
+            a.bytes.resize(a.bytes.size() / rows * (rows * 7 / 10));
+            a.shape[0] = rows * 7 / 10;
+          }
+        }
+      });
+  } else if (kind == "duplicate") {  // day A's samples under day B's metadata
+    auto z = npy::load_npz(file("p1A", 5));
+    rewrite(
+      file("p1B", 5), [&](auto & own, Meta &) {
+        for (const auto & [name, a] : z) {
+          if (name != "meta" && name != "t") {
+            own[name] = a;
+          }
+        }
+      });
+  } else if (kind == "format") {
+    rewrite(file("p1B", 1), [](auto &, Meta & m) {m["format"] = "phm-recording/2";});
+  } else if (kind == "schedule") {  // a threshold recording made in a fitting cycle
+    const Meta other = read_meta(file("p1B", 1));
+    rewrite(
+      file("p1B", p.recordings()), [&](auto &, Meta & m) {
+        m["boot_id"] = other.at("boot_id");
+      });
+  } else {
+    throw std::runtime_error("unknown way to break a rehearsal: " + kind);
   }
 }
 
