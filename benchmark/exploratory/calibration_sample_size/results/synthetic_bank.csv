@@ -2,5 +2,5 @@ quantity,value
 worlds,24
 sd_of_log2_recording_maximum_median,0.253
 sd_of_log2_recording_maximum_largest_world,0.491
-events_per_alarmed_recording_limit_from_12,1.77
+events_per_alarmed_recording_limit_from_12,1.83
 existing_detectors_events_per_hour,2.42

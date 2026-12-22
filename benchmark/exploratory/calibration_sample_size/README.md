@@ -1,163 +1,113 @@
-# Exploratory: how many walks must set the limit, and what stage 1 can show
+# Exploratory: threshold recordings, false-alarm events, and designs beyond stage 1
 
-**Exploratory. The frozen candidate, the published results and the January plan are unchanged.** Rules first:
-[PROTOCOL.md](PROTOCOL.md) (commit 5b515ea, one amendment before scoring), code before scoring (1e59f56). The
-2026-10-20 recordings were not read. Recorded, synthetic and calculated numbers are kept apart. All faults
-are injected in software.
+**Exploratory. No registered criterion changes.** The adopted schedule is in the
+[January plan](../../../docs/JANUARY_VALIDATION.md#amendments); nothing here overrides it. Rules and definitions were committed before
+scoring: [PROTOCOL.md](PROTOCOL.md) (5b515ea, sections 5 to 7 in 8648171). The 2026-10-20 recordings were not read. All faults are injected in
+software. A "walk" is a recording that contains walking.
 
-## Stage 1 verdict
+## Short answer
 
-**As frozen, stage 1 cannot tell a day effect from a power-cycle effect.** All 12 walks that set a day's
-limit come from one power cycle, so whatever is particular to that cycle looks like the day.
+- **No design tried is adequately powered under the registered rule**, by the definition fixed beforehand: with 14.8 to
+  48.5 robot hours it rejects a detector with 4 false alarms per hour and a detection gain of 0.10 in 21 to 33 percent of
+  campaigns (at most 20 was asked), and one with exactly 6 per hour and a gain of 0.05 in 57 to 82.
+- **The adopted three power cycles are not a mistake.** If restarts matter (assumed sd 0.25 in log2 score) they halve the
+  simulated false-alarm rate, 31.7 to 15.8 per hour, and stage 1 stops, 0.36 to 0.20. If restarts do not matter they change nothing. They cost about
+  1.7 h over ten days, assumed.
+- **Nothing here supports committing to more than stage 1 now.** The spread between restarts decides between the designs, it is
+  unknown, and stage 1 is the first data on it.
 
-Probability that stage 1 stops on false alarms (`stage1_stop.csv`, synthetic, 10000 stages per case). Effects
-are sd in log2 of the score; 0.25 is about the spread between single recordings (0.25 synthetic, 0.20 [0.11, 0.76]
-for the four recorded walks):
+## Analysis: what follows from the rule alone
 
-| Power-cycle sd | No day effect | Day effect, scale 0.5 | Day effect, location 0.5 |
-|---|---|---|---|
-| 0 | 0.09 | 0.54 | 0.89 |
-| 0.25 | 0.40 | 0.65 | 0.91 |
-| 0.5 | 0.68 | 0.76 | 0.94 |
-| 1 | 0.84 | 0.86 | 0.96 |
+The threshold is the largest score of n recordings. **If** old and new recordings are exchangeable, a new one exceeds it with
+probability 1/(n+1), whatever the detector, the robot or the score distribution. This is arithmetic, not a result. Also
+without data: the confidence that a recording alarms with probability at most p is 1 - (1 - p)^n, and correlation within a power
+cycle lowers it (`calculated_*.csv`).
 
-- **Too few walks alone rarely stops stage 1**: 0.09 here, 0.03 with the existing detectors silent
-  ([calibration_transfer](../calibration_transfer/README.md#what-january-can-test)). What too few walks spoil
-  is "keep": without any effect the false-alarm limits are met in 0.19 of campaigns.
-- **One calibration cycle can stop it without any day effect**: 0.40 at a cycle sd of 0.25. The recorded stands
-  allow anything from 0 to 0.57, so this is neither shown nor excluded.
-- Telling them apart from the alarmed recordings, at level 0.05 for every cycle sd up to 1: power at a day
-  effect of 0.5 is at most 0.42 and at worst 0.00. The protocol asked for 0.8.
-- So a stop means "the limit from this one power cycle did not hold on the other day". It is not evidence
-  that days differ. A "continue" is weak evidence that neither effect is large.
+This guarantee is **per recording**. The January criterion is events per hour, merged within 1 s, and one recording can hold
+several events. The rate is guaranteed only for an assumed mean number of events per alarmed recording (`calculated_event_rate_walks.csv`,
+independent recordings, one count for all):
 
-## Learning curve
+- 1.00 events: 29 recordings for 6 per hour with 95 percent confidence, 14 for 12 per hour;
+- 1.29 (published recorded splits): 38 and 19; 1.50: 45 and 22; 1.77: 53 and 26; 2.50: 75 and 37.
+- Pooling ten transfers asks less of each: both false-alarm limits of "keep" are met with probability 0.80 from 13, 18, 22,
+  27 and 41 recordings, in the same order.
 
-**Recorded** (`recorded_learning_curve.csv`): four walks exist, one tested, all choices enumerated.
+**Withdrawn:** "31 walks for 6 per hour, 16 for 12" as statements on the event rate. They hold for an alarm probability of 0.094 and 0.179 per
+recording, nothing more. **Also withdrawn:** 53 as a sufficient number, see below.
 
-| Walks fitted | Walks setting the limit | Allowed by the frozen rule | Choices | Overlap of limit sets | Alarm share | 1/(n+1) | Detection (range over the 4 walks) |
-|---|---|---|---|---|---|---|---|
-| 2 | 1 | yes | 12 | 0 | 0.50 | 0.50 | 0.46 (0.27 to 0.57) |
-| 1 | 1 | no | 24 | 0 | 0.50 | 0.50 | 0.20 (0.14 to 0.27) |
-| 1 | 2 | no | 12 | 0.27 | 0.33 | 0.33 | 0.18 (0.12 to 0.23) |
-| 0 | 1 | no | 12 | 0 | 0.50 | 0.50 | 0.13 (0.10 to 0.15) |
-| 0 | 2 | no | 12 | 0.27 | 0.33 | 0.33 | 0.14 (0.09 to 0.18) |
-| 0 | 3 | no | 4 | 0.50 | 0.25 | 0.25 | 0.14 (0.09 to 0.16) |
+## What is empirical
 
-The alarm share equals 1/(n+1) exactly because enumeration makes it so. **The recorded data hold no
-information on the false-alarm curve.** They do show that walks are also needed for fitting: one walk less there
-costs more detection than one walk more in the limit.
+**Recorded data say nothing about this curve.** Four walks allow n = 1 to 3; enumerating all choices gives the
+alarm shares 1/2, 1/3 and 1/4 exactly, by arithmetic (`recorded_learning_curve.csv`). What they do add:
 
-**Synthetic** (`synthetic_learning_curve.csv`): 24 worlds, 60 s recordings, each its own session; 95 percent
-intervals over worlds.
+- fitting needs walks too: with one fitted walk instead of two, detection falls from 0.46 to 0.20;
+- 1.17 events per alarmed recording leaving one session out, 1.29 in the published splits;
+- the spread of the standing score is 0.31 [0.19, 0.89] between recordings of a session and 0.00 [0.00, 0.57] between sessions. **These
+  sessions are not restarts**: all recordings of 10-17 come from one boot of the onboard computer. The restart
+  spread of the robot is unknown. A day variance is not identifiable: two days, one of them a single session without a walk.
 
-| Walks setting the limit | Alarm probability per recording | 10 to 90% of calibrations | Events per hour, with existing detectors | Detection | Comparator |
-|---|---|---|---|---|---|
-| 1 | 0.495 [0.473, 0.512] | 0.08 to 0.91 | 84 [75, 94] | 0.535 | 0.283 |
-| 2 | 0.331 [0.319, 0.342] | 0.03 to 0.70 | 45 [39, 51] | 0.528 | 0.281 |
-| 3 | 0.245 [0.233, 0.256] | 0.03 to 0.53 | 31 [26, 37] | 0.518 | 0.278 |
-| 5 | 0.162 [0.154, 0.169] | 0.02 to 0.37 | 20 [16, 25] | 0.502 | 0.270 |
-| 8 | 0.108 [0.102, 0.114] | 0.01 to 0.25 | 13 [10, 17] | 0.487 | 0.261 |
-| **12 (January)** | 0.073 [0.067, 0.079] | 0.01 to 0.18 | 9.6 [6.7, 13.3] | 0.472 | 0.252 |
-| 20 | 0.046 [0.041, 0.052] | 0.00 to 0.11 | 6.7 [4.0, 10.2] | 0.453 | 0.240 |
-| 31 | 0.031 [0.026, 0.037] | 0.00 to 0.08 | 5.2 [2.6, 8.5] | 0.436 | 0.229 |
-| 50 | 0.022 [0.015, 0.030] | 0.00 to 0.06 | 4.3 [1.8, 7.5] | 0.418 | 0.218 |
+## What is simulated, and what it adds to the formula
 
-The existing detectors alone give 2.4 per hour here (simulator policy). Going from 12 to 31 walks costs 0.036
-detection and leaves the gain over the comparator at about 0.21.
+24 worlds, 60 s recordings that mix standing and walking, frozen rule and event merging as they run, existing detectors silent as on the
+recorded data (`synthetic_event_rate.csv`). The alarm share per recording follows 1/(n+1), as it must. Beyond the formula:
 
-## Walks needed
+- **Events**: with n = 12, 8.4 per hour [6.7, 10.2]; 0.53 [0.42, 0.64] of calibrations are at or under 6. With 31 it is 0.79, with 53
+  0.89, with 80 0.96. The conditional numbers above are optimistic, because a low threshold brings more alarms *and* more events in each.
+- **Detection falls slowly**: 0.47 at 12, 0.44 at 32 (`options_keep.csv`), with the gain over the comparator near 0.26.
+- **Standing sets the threshold** in 0.66 of the cases, although it is scaled separately. "Walks set the limit" is wrong for these
+  60 s recordings.
 
-Reliable: the alarm probability of a 60 s recording is at most 0.094 (6 per hour) or 0.179 (12 per hour), with 95
-percent confidence over calibrations.
+## Designs under the registered rule
 
-| | 6 per hour | 12 per hour |
-|---|---|---|
-| **Independent walks, any score distribution** | **31** | **16** |
-| On average only, no confidence | 10 | 5 |
-| What 12 independent walks guarantee | confidence 0.69 | 0.91 |
-| 12 walks from one power cycle, correlation 0.2 / 0.5 / 0.8 | 0.57 / 0.42 / 0.26 | 0.78 / 0.61 / 0.42 |
-| Cycles of 4 needed at correlation 0 / 0.2 / 0.5 / 0.8 | 8 / 9 / 11 / 15 | 4 / 5 / 6 / 8 |
+Truth has two separate axes. *lambda* is the long-run rate of false-alarm events on days that did not calibrate; *delta* the long-run detection gain. A
+calibration can transfer perfectly and the detector be useless, or the reverse. Adequate: lambda at most 6, delta at least 0.05. Inadequate: lambda over
+12, or delta 0 or less. Between them neither verdict counts as an error.
 
-(`calculated_*.csv`.) Assumptions: new and old recordings exchangeable, one event per alarmed recording.
+Existing detectors silent. Each cell: no restart effect / restart sd 0.25 (assumed). Monte Carlo standard error at most 0.011. All
+states, scenarios and the setting with the simulator's existing detectors: `designs_states.csv`, `designs_summary.csv`.
 
-- **Uncertainty**: the correlation within a session is 0.00 on the recorded stands, interval 0.00 to 0.83, and unknown
-  for walks. In cycles of 4 that is 32 to 60 walks for 6 per hour, 16 to 32 for 12. One walk per power
-  cycle needs 31 and 16 whatever the correlation.
-- **Clustered events** raise it. In simulation an alarmed recording holds 1.77 events at n = 12 (existing
-  detectors included), so 6 per hour needs an alarm probability near 0.055, which is 53 independent walks
-  (ln 0.05 / ln(1 - 0.0555)).
-- **Length**: for independent data only the total time counts: about 31 minutes for 6 per hour and 16 for 12, as 31
-  walks of 60 s or 200 of 10 s. The synthetic alarm probability at fixed n does not depend on length
-  (0.072 to 0.077 at n = 12), so ten second recordings alarm six times as often per hour. With
-  correlation within a power cycle, longer or more recordings in the same cycle add little.
-- **Tail shape** does not matter for "largest of n". It decides what the limit costs: with 31 walks it sits 0.7 sd
-  above the quantile it needs for normal log maxima and 2.0 sd for a heavy tail (GEV 0.2).
-- **A model-based limit does not save walks.** Mean plus k sd keeps its 95 percent only if the log maxima are
-  normal (0.77 to 0.84 at n = 12 for the other shapes, 6 per hour). By the protocol's height criterion it needs 31 for 6 per
-  hour and 31 for 12 (20 misses it at 0.53 sd against 0.50).
+| Threshold recordings per day | Hours, days | Rejects lambda 4, delta 0.10 | Accepts lambda 18 | Accepts delta 0 | Own lambda | Own detection | "Keep" as it is | Stage 1 stops as it is |
+|---|---|---|---|---|---|---|---|---|
+| 12 in 1 cycle (first plan) | 23.0, 11 | 0.23 / 0.21 | 0.01 / 0.12 | 0.03 / 0.03 | 8.5 / 31.7 | 0.47 / 0.46 | 0.26 / 0.02 | 0.07 / 0.36 |
+| **12 in 3 cycles (adopted)** | 24.7, 11 | 0.22 / 0.23 | 0.01 / 0.05 | 0.03 / 0.02 | 8.6 / 15.8 | 0.47 / 0.46 | 0.24 / 0.08 | 0.06 / 0.20 |
+| 12 of 120 s in 3 cycles | 26.7, 11 | 0.33 / 0.30 | 0.04 / 0.10 | 0.03 / 0.04 | 3.1 / 6.2 | 0.42 / 0.41 | 0.89 / 0.61 | 0.01 / 0.06 |
+| 24 in 6 cycles | 38.6, 11 | 0.21 / 0.23 | 0.01 / 0.05 | 0.02 / 0.02 | 4.6 / 6.5 | 0.44 / 0.43 | 0.72 / 0.53 | 0.01 / 0.05 |
+| 32 in 8 cycles | 48.5, 11 | 0.25 / 0.22 | 0.02 / 0.06 | 0.02 / 0.02 | 3.7 / 4.7 | 0.44 / 0.42 | 0.83 / 0.73 | 0.01 / 0.02 |
+| Adopted, 3 pairs (rule carried over) | 14.8, 7 | 0.27 / 0.26 | 0.04 / 0.11 | 0.09 / 0.09 | 8.6 / 16.0 | 0.47 / 0.46 | 0.29 / 0.15 | 0.07 / 0.20 |
+| Adopted, 8 pairs (rule carried over) | 39.5, 16 | 0.21 / 0.21 | 0.00 / 0.02 | 0.00 / 0.00 | 8.6 / 16.0 | 0.47 / 0.46 | 0.17 / 0.03 | 0.06 / 0.20 |
 
-## Recording, session, day
+- **More threshold recordings do not make the test better. They make the detector quieter**: its own rate falls from 8.6 to 3.7. With
+  12 recordings the simulated candidate sits between adequate and inadequate, so a failed "keep" there is not a wrong verdict.
+- A limit of 6 per hour cannot reliably accept a detector whose rate is 6. That is the rule, not the design.
+- With stopping, the adopted design expects 20.4 h (16.2 h with a restart effect) of its 24.7. A day effect of 0.25 raises its own rate to
+  31, and no schedule of restarts helps against that.
+- Costs contain assumptions: 5 minutes per extra power cycle, 10 per battery change, one per 12 recordings. 120 s recordings are
+  untested in room and battery, and their advantage is the simulator's.
 
-| Recorded, log2 of the standing score (`recorded_variance.csv`) | Estimate | 95 percent |
-|---|---|---|
-| Between recordings of one session (5 stands of S0) | 0.31 | 0.19 to 0.89 |
-| Between sessions of one day (7 stands of 10-17, minus the above) | 0.00 | 0.00 to 0.57 |
-| 10-06 minus 10-17: day and session together | +0.17 | -0.54 to 0.87 |
-| Walks, recording and session together (4 walks) | 0.20 | 0.11 to 0.76 |
+**A narrower question an affordable design can answer**: is detection higher than the comparator's in every one of five pairs? The adopted design finds a gain
+of 0.10 with probability 0.97 and errs in 0.03 without a gain, but finds 0.05 in only 0.6. It says nothing on
+false alarms. It needs all ten days, so it is no reason to go beyond stage 1 by itself. The other candidate, a t bound showing a
+rate under 12 per hour, failed: it claims so in 0.23 of campaigns where the rate is 12.
 
-**Not identifiable**: a day variance (two days, one of them a single session); day against session; anything about
-days for walking (10-06 has no walk); recording against session for walks (one walk per session); robot, policy or
-battery effects.
+**Pooled calibration** (secondary in the January plan): thresholds from the other nine days at level 1/13 meet the false-alarm limits in 0.53 [0.32,
+0.68] of simulated campaigns; the variant with the largest of 108 in 1.00 [0.99, 1.00], at detection 0.38 instead of 0.47. It answers
+another question, needs the whole campaign, and cannot rescue stage 1.
 
-**Design that identifies a day effect** (`calculated_day_design.csv`, F test of day against power cycle, 80 percent power,
-variances relative to a single recording, power-cycle variance 0.5):
+## Validation of the simulator
 
-| Day variance | 3 cycles of 4 walks per day | 5 cycles of 4 walks | 5 cycles of 1 walk |
-|---|---|---|---|
-| 0.5 | 17 days | 9 days | 17 days |
-| 1 | 9 days | 5 days | 9 days |
-| 2 | 5 days | 4 days | 5 days |
-
-Without a power-cycle variance it takes 3 to 6 days with 3 cycles of 4. **Two days cannot do it for any effect of this
-size.** The ten days planned for all five pairs could, for a day variance of 1 or more, if each day had 3 cycles of 4
-that can be compared.
-
-## Proposal for the owner, before any data
-
-Not applied anywhere. The criteria, the 20 test recordings and the rule of 16 events stay. Per pair, against the frozen
-plan; false alarms include the simulator's existing detectors.
-
-| | Extra robot time per pair (five pairs) | Stops without a day effect, cycle sd 0 / 0.25 | False-alarm part of "keep" met, cycle sd 0 / 0.25 | Power for location 0.5, cycle sd 0 / 0.25 / worst |
-|---|---|---|---|---|
-| Frozen: 12 walks, 1 cycle | 0 | 0.09 / 0.40 | 0.19 / 0.01 | 0.42 / 0.33 / 0.21 |
-| **B: the same 12 walks in 3 power cycles** | 0.3 h (1.7 h) | 0.08 / 0.24 | 0.16 / 0.04 | 0.91 / 0.78 / 0.23 |
-| C: B plus 12 walks for the limit only | 2.8 h (14 h) | 0.03 / 0.07 | 0.53 / 0.36 | 0.79 / 0.65 / 0.23 |
-| D: B plus 20 walks for the limit only | 4.4 h (22 h) | 0.02 / 0.04 | 0.63 / 0.53 | 0.73 / 0.61 / 0.24 |
-
-- **B is the smallest change**: no extra recording, two more power cycles per day (5 minutes each, assumed). It buys a
-  within-day control: set the limit from two cycles, test on the third, and compare with the other day. It
-  does not make "keep" more reachable.
-- **C or D** if "keep" should be a fair test: they supply the missing walks.
-- **None meets the protocol's 0.8** for every cycle sd, and for a scale effect of 0.5 none exceeds 0.46: one pair of days
-  has one contrast. No version of stage 1 by itself identifies a day effect.
-- If nothing changes, a stage 1 stop should be reported as "calibration from one power cycle did not transfer",
-  cause open.
-- `phm_stage1` supports the frozen layout only. B, C and D would need the plan file and the protocol changed first.
-
-## Limits
-
-- The synthetic robot is ours, and effects are multipliers on the score, not changes of the robot. They act on
-  the test recordings and the limit, not on the fit.
-- The power-cycle sd of the real robot is unknown. The whole stage 1 verdict turns on it; only recordings from
-  several power cycles of one day can measure it, which is what B adds.
-- No adaptive recalibration was studied or is proposed.
+- On identical files its path gives the same events, detection and stage 1 decision as `phm_stage1`, which runs the published harness
+  (`test_sample_size.cpp`). In the Monte Carlo, limits are rounded to 0.005 in log2, which changes the count in 2 percent of recordings.
+- The recorded data fall inside the range of 40 development-shaped worlds: walks alarmed 0.25 in [0.22, 0.50], stands 0.16 in [0.00, 0.28], events per
+  alarmed recording 1.17 in [1.07, 1.84].
+- **Weak**: these ranges are wide, the recorded side is 16 recordings, and nothing recorded lasts 60 s, turns, or follows a restart. Restart and day effects are
+  multipliers on the score, not changes of the robot. The simulator and the detectors have the same author. Two banks of the same
+  worlds put "keep" limits at 12 recordings at 0.26 and 0.40, so differences below about 0.15 between tables mean nothing.
 
 ## Reproduce
 
 ```bash
 exe=build/standalone/benchmark/phm_sample_size
 $exe calculate --out OUT
-$exe synthetic --out OUT                                   # about 25 CPU minutes
+$exe synthetic --out OUT                                   # about 40 CPU minutes
 $exe recorded --data DIR --manifest DEV.csv --out OUT      # private recordings
 ```
