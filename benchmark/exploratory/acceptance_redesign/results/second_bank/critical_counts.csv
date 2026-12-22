@@ -1,0 +1,8 @@
+design,hours_tested,critical_count,look_3_pairs,look_5_pairs,look_8_pairs
+R registered,3.28,,,,
+A rate test,3.28,4,,,
+B quantile of 24,3.28,6,,,
+C pooled days,2.62,3,,,
+D by mode,3.28,5,,,
+E sequential,5.24,,-1,3,11
+F paired,3.28,,,,

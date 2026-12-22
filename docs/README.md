@@ -22,3 +22,4 @@ The January hardware test has not been run. These documents fix its rules in adv
 - [RECORDING_FORMAT.md](RECORDING_FORMAT.md): recording format; [EXPORTER_REHEARSAL.md](EXPORTER_REHEARSAL.md): rehearsal of the exporter.
 - [calibration_transfer](../benchmark/exploratory/calibration_transfer/README.md): why the calibration changes with the sessions (exploratory).
 - [calibration_sample_size](../benchmark/exploratory/calibration_sample_size/README.md): how many recordings must set the limit (exploratory).
+- [acceptance_redesign](../benchmark/exploratory/acceptance_redesign/README.md): proposal, not adopted: what the January test can and cannot decide (exploratory).
