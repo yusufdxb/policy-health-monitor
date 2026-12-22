@@ -181,6 +181,230 @@ TEST_F(Stage1, EveryBrokenDayIsRefused)
   phm_stage1::seal_day(plan, root, "p1B", "p1A");  // the unbroken day passes
 }
 
+class Trials : public Stage1
+{
+protected:
+  // A campaign that has been recorded up to r01 of day A.
+  void SetUp() override
+  {
+    Stage1::SetUp();
+    live = root + "_live";  // beside the source, not inside it
+    fs::create_directories(live + "/p1A");
+    for (const char * f : {"plan.csv", "policy_mlp.npz", "p1A/day.csv"}) {
+      fs::copy_file(root + "/" + f, live + "/" + f);
+    }
+    record(1);
+  }
+  void TearDown() override
+  {
+    fs::remove_all(live);
+    Stage1::TearDown();
+  }
+  std::vector<std::string> start(std::size_t i)
+  {
+    const auto meta = phm_stage1::read_meta(file("p1A", i));
+    return phm_stage1::start_trial(plan, live, "p1A", i, meta, meta.at("utc_start"));
+  }
+  std::vector<std::string> accept(std::size_t i)
+  {
+    fs::copy_file(
+      file("p1A", i), live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", i),
+      fs::copy_options::overwrite_existing);
+    return phm_stage1::accept_trial(plan, live, "p1A", i);
+  }
+  void record(std::size_t i)
+  {
+    EXPECT_TRUE(start(i).empty());
+    EXPECT_TRUE(accept(i).empty());
+  }
+  std::string partial(const std::string & text)
+  {
+    const std::string f = root + "/run.jsonl";
+    std::ofstream(f) << text;
+    return f;
+  }
+  void stop(std::size_t i)
+  {
+    phm_stage1::stop_trial(
+      plan, live, "p1A", i, "battery_warning", "at 31 percent", {partial("{\"outcome\": \"stopped\"}")});
+  }
+  std::string live;
+};
+
+TEST_F(Trials, StoppedTrialIsRepeatedOnlyAfterTheCauseAndAPreflight)
+{
+  ASSERT_TRUE(start(2).empty());
+  stop(2);
+  EXPECT_FALSE(accept(2).empty());               // not without going through it again
+  EXPECT_FALSE(start(2).empty());                // cause not resolved
+  phm_stage1::resolve_stop(plan, live, "p1A", 2, "battery changed");
+  EXPECT_FALSE(accept(2).empty());               // no new preflight
+  EXPECT_TRUE(start(2).empty());
+  EXPECT_TRUE(accept(2).empty());
+  EXPECT_TRUE(fs::exists(live + "/p1A/stopped/p1A_c2_r02_1/run.jsonl"));
+  std::vector<std::string> events;
+  for (const auto & e : phm_stage1::read_ledger(live, "p1A")) {
+    events.push_back(e.event);
+    EXPECT_EQ(e.utc.size(), 20u);
+  }
+  EXPECT_EQ(
+    events, (std::vector<std::string>{"preflight", "recorded", "preflight", "stopped", "resolved",
+      "preflight", "recorded"}));
+}
+
+TEST_F(Trials, ACompletedTrialIsNeverRepeated)
+{
+  EXPECT_FALSE(start(1).empty());                // accepted
+  EXPECT_THROW(stop(1), std::runtime_error);
+  fs::copy_file(
+    file("p1A", 2), live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", 1),
+    fs::copy_options::overwrite_existing);
+  EXPECT_FALSE(phm_stage1::accept_trial(plan, live, "p1A", 1).empty());  // nor replaced
+  EXPECT_TRUE(accept(1).empty());                // the accepted file is back
+
+  ASSERT_TRUE(start(2).empty());
+  const auto stop_with = [&](const std::string & reason, const std::vector<std::string> & files) {
+      phm_stage1::stop_trial(plan, live, "p1A", 2, reason, "note", files);
+    };
+  EXPECT_THROW(stop_with("bad_score", {partial("x")}), std::runtime_error);
+  EXPECT_THROW(stop_with("stumble", {partial("x")}), std::runtime_error);  // a natural event
+  EXPECT_THROW(stop_with("battery_warning", {}), std::runtime_error);      // original not given
+  EXPECT_THROW(
+    stop_with("battery_warning", {partial("{\"outcome\": \"complete\"}")}), std::runtime_error);
+  EXPECT_THROW(stop_with("battery_warning", {file("p1A", 2)}), std::runtime_error);
+  fs::create_directories(live + "/stage1_results");
+  EXPECT_THROW(stop(2), std::runtime_error);     // nothing changes once scored
+}
+
+TEST_F(Trials, SecondStopNaturalEventAndIncompleteDayRepeatTheWholeDay)
+{
+  EXPECT_THROW(phm_stage1::repeat_day(plan, root, "p1A", "x"), std::runtime_error);  // complete
+  ASSERT_TRUE(start(2).empty());
+  stop(2);
+  phm_stage1::resolve_stop(plan, live, "p1A", 2, "battery changed");
+  ASSERT_TRUE(start(2).empty());
+  stop(2);
+  EXPECT_THROW(phm_stage1::resolve_stop(plan, live, "p1A", 2, "again"), std::runtime_error);
+  EXPECT_FALSE(start(2).empty());
+  EXPECT_NE(
+    phm_stage1::repeat_day(plan, live, "p1A", "battery").find("two_stopped_trials"),
+    std::string::npos);
+  EXPECT_TRUE(fs::exists(live + "/repeated/p1A_1/p1A_c1_r01.npz"));
+  EXPECT_TRUE(fs::exists(live + "/repeated/p1A_1/stopped/p1A_c2_r02_2/run.jsonl"));
+  EXPECT_FALSE(start(1).empty());                // same boot as the day that was set aside
+
+  fs::copy_file(root + "/p1A/day.csv", live + "/p1A/day.csv");
+  auto fresh = phm_stage1::read_meta(file("p1A", 1));
+  fresh["boot_id"] = "after a restart";
+  ASSERT_TRUE(phm_stage1::start_trial(plan, live, "p1A", 1, fresh, fresh["utc_start"]).empty());
+  phm_stage1::natural_event(plan, live, "p1A", 1, "stumble", "left rear at 23 s");
+  EXPECT_FALSE(phm_stage1::start_trial(plan, live, "p1A", 1, fresh, fresh["utc_start"]).empty());
+  EXPECT_NE(
+    phm_stage1::repeat_day(plan, live, "p1A", "stumble").find("natural_event"), std::string::npos);
+  EXPECT_TRUE(fs::exists(live + "/repeated/p1A_2/trials.csv"));
+}
+
+TEST_F(Trials, NothingThatCostsADayWaitsForTheSeal)
+{
+  // Day B of a finished day A, before its first recording.
+  phm_stage1::seal_day(plan, root, "p1A", "");
+  for (std::size_t i = 1; i <= plan.recordings(); ++i) {
+    fs::remove(file("p1B", i));
+  }
+  fs::remove(root + "/p1B/trials.csv");
+  phm_stage1::Meta m = phm_stage1::read_meta(file("p1A", 1));
+  m["boot_id"] = "day B";
+  const auto start = [&](const std::string & utc) {
+      auto x = m;
+      x["utc_start"] = utc;
+      std::string all;
+      for (const auto & b : phm_stage1::start_trial(plan, root, "p1B", 1, x, utc)) {
+        all += b + ";";
+      }
+      return all;
+    };
+  const auto day = [&](const std::string & date, const std::string & firmware) {
+      std::ofstream(root + "/p1B/day.csv") << "date," << date << "\nfirmware," << firmware << "\n";
+    };
+  day("2000-01-05", "other");
+  EXPECT_NE(start("2000-01-05T14:00:00Z").find("firmware"), std::string::npos);
+  day("2000-01-04", "synthetic");
+  EXPECT_NE(start("2000-01-04T14:00:00Z").find("two calendar days"), std::string::npos);
+  day("2000-01-05", "synthetic");
+  EXPECT_NE(start("2000-01-08T14:00:00Z").find("not the day"), std::string::npos);
+  for (const char * key : {"controller", "config_sha256"}) {
+    const std::string was = m[key];
+    m[key] = "changed";
+    EXPECT_NE(start("2000-01-05T14:00:00Z").find(key), std::string::npos);
+    m[key] = was;
+  }
+  fs::remove(root + "/p1B/day.csv");
+  EXPECT_NE(start("2000-01-05T14:00:00Z").find("day.csv"), std::string::npos);
+  day("2000-01-05", "synthetic");
+  EXPECT_EQ(start("2000-01-05T14:00:00Z"), "");
+}
+
+TEST_F(Trials, AShortDayIsNotToppedUpButMayCrossMidnight)
+{
+  const auto start_at = [&](const std::string & now, const std::string & robot) {
+      auto m = phm_stage1::read_meta(file("p1A", 2));
+      m["utc_start"] = robot;
+      std::string all;
+      for (const auto & b : phm_stage1::start_trial(plan, live, "p1A", 2, m, now)) {
+        all += b + ";";
+      }
+      return all;
+    };
+  // r01 was made on 2000-01-03 at 14:00.
+  EXPECT_NE(
+    start_at("2000-01-04T09:00:00Z", "2000-01-04T09:00:00Z").find("not topped up"), std::string::npos);
+  EXPECT_NE(
+    start_at("2000-01-03T15:00:00Z", "1970-01-01T00:02:00Z").find("robot's clock"), std::string::npos);
+  EXPECT_NE(
+    start_at("2000-01-03T13:00:00Z", "2000-01-03T13:00:00Z").find("went back"), std::string::npos);
+  EXPECT_EQ(start_at("2000-01-04T00:30:00Z", "2000-01-04T00:29:00Z"), "");  // over midnight
+}
+
+TEST_F(Stage1, ACampaignHasTheRegisteredScheduleOnly)
+{
+  const auto write = [&](double seconds, std::size_t per_cycle) {
+      fs::remove(root + "/plan.csv");
+      phm_stage1::Plan p;
+      p.seconds = seconds;
+      p.per_cycle = per_cycle;
+      p.sequence = std::string(64, 'a');
+      phm_stage1::write_plan(root, p);
+    };
+  EXPECT_THROW(write(60.0, 2), std::runtime_error);
+  EXPECT_THROW(write(40.0, 6), std::runtime_error);
+  write(60.0, 4);
+  EXPECT_FALSE(phm_stage1::read_plan(root).rehearsal);
+  EXPECT_THROW(
+    phm_stage1::break_rehearsal(phm_stage1::read_plan(root), root, "missing"), std::runtime_error);
+}
+
+TEST_F(Trials, LedgerNoticesEditsAndExclusionsPrecedeScoring)
+{
+  const std::string ledger = live + "/p1A/trials.csv";
+  std::string text;
+  {
+    std::ifstream f(ledger);
+    text.assign(std::istreambuf_iterator<char>(f), {});
+  }
+  auto edited = text;
+  edited.replace(edited.find("preflight"), 9, "Preflight");
+  std::ofstream(ledger) << edited;
+  EXPECT_THROW(phm_stage1::read_ledger(live, "p1A"), std::runtime_error);
+
+  phm_stage1::seal_day(plan, root, "p1A", "");
+  const std::string order = phm_stage1::exclusion_order(root, {"p1A"}, phm_stage1::utc_now());
+  EXPECT_NE(order.find("scoring_started"), std::string::npos);
+  EXPECT_THROW(
+    phm_stage1::exclusion_order(root, {"p1A"}, "2000-01-01T00:00:00Z"), std::runtime_error);
+  EXPECT_THROW(
+    phm_stage1::natural_event(plan, root, "p1A", 1, "slip", "late"), std::runtime_error);  // sealed
+}
+
 TEST(RestartVariability, IsTheOneWayAnalysisOfVariance)
 {
   // Two days, three cycles of two. Cycle means 0, 1, 2 and 5, 5, 5; within +-0.1.
@@ -298,17 +522,15 @@ TEST_F(Stage1, DayFileIsComparedWithTheFirstDay)
 {
   const std::string f = root + "/p1B/day.csv";
   EXPECT_TRUE(phm_stage1::check_day(plan, root, "p1B", "p1A").empty());
-  const auto with = [&](const std::string & date, const std::string & firmware,
-      const std::string & stopped) {
+  const auto with = [&](const std::string & date, const std::string & firmware) {
       std::ofstream(f) << "date," << date << "\nfirmware," <<
-        firmware << "\nstopped_trials," << stopped << "\nevents_noted,none\n";
+        firmware << "\n";
       return phm_stage1::check_day(plan, root, "p1B", "p1A").size();
     };
-  EXPECT_EQ(with("2000-01-05", "synthetic", "1"), 0u);
-  EXPECT_EQ(with("2000-01-04", "synthetic", "0"), 1u);  // one day apart
-  EXPECT_EQ(with("2000-01-05", "other", "0"), 1u);
-  EXPECT_EQ(with("2000-01-05", "synthetic", "2"), 1u);
-  EXPECT_EQ(with("tomorrow", "synthetic", "0"), 1u);
+  EXPECT_EQ(with("2000-01-05", "synthetic"), 0u);
+  EXPECT_EQ(with("2000-01-04", "synthetic"), 2u);  // one day apart, and not the day of the ledger
+  EXPECT_EQ(with("2000-01-05", "other"), 1u);
+  EXPECT_GE(with("tomorrow", "synthetic"), 1u);
 }
 
 TEST(StopRule, IsTheTableOfTheProtocol)

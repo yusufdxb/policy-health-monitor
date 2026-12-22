@@ -118,6 +118,54 @@ void PolicyMlp::run(const double * obs, double * latent, double * action) const
   }
 }
 
+LatentRunner::LatentRunner(const PolicyMlp & p)
+: by_input_(p), last_(0)
+{
+  for (std::size_t l : p.latent_layers) {
+    last_ = std::max(last_, l);
+  }
+  for (auto & w : by_input_.w) {
+    Matrix t(w.cols, w.rows);
+    for (std::size_t i = 0; i < w.rows; ++i) {
+      for (std::size_t j = 0; j < w.cols; ++j) {
+        t(j, i) = w(i, j);
+      }
+    }
+    w = std::move(t);
+  }
+}
+
+void LatentRunner::run(const double * obs, double * latent)
+{
+  const PolicyMlp & p = by_input_;
+  h_.assign(obs, obs + p.scale.size());
+  for (std::size_t i = 0; i < h_.size(); ++i) {
+    h_[i] *= p.scale[i];
+  }
+  std::size_t at = 0;
+  for (std::size_t l = 0; l <= last_ && l < p.w.size(); ++l) {
+    out_ = p.b[l];
+    const std::size_t units = out_.size();
+    double * out = out_.data();
+    for (std::size_t j = 0; j < h_.size(); ++j) {
+      const double * w = p.w[l].row(j);
+      const double x = h_[j];
+      for (std::size_t i = 0; i < units; ++i) {
+        out[i] += w[i] * x;
+      }
+    }
+    const bool head = p.action_head && l + 1 == p.w.size();
+    for (std::size_t i = 0; i < units; ++i) {
+      out[i] = head || out[i] > 0.0 ? out[i] : std::expm1(out[i]);
+    }
+    if (std::find(p.latent_layers.begin(), p.latent_layers.end(), l) != p.latent_layers.end()) {
+      std::copy(out_.begin(), out_.end(), latent + at);
+      at += units;
+    }
+    h_.swap(out_);
+  }
+}
+
 PolicyMlp load_policy(const std::string & path)
 {
   const auto z = npy::load_npz(path);
@@ -278,6 +326,7 @@ phm_core::StreamRecording to_stream(const RobotRecording & r, const PolicyMlp & 
   s.a = r.action;
   s.z = Matrix(r.x.rows, p.latent_dim());
   std::vector<double> obs(9 + 3 * kJoints);
+  LatentRunner latent(p);
   std::size_t since_moving = kSettle;
   for (std::size_t t = 0; t < r.x.rows; ++t) {
     const double * c = r.cmd.row(t);
@@ -292,7 +341,7 @@ phm_core::StreamRecording to_stream(const RobotRecording & r, const PolicyMlp & 
       obs[21 + m] = x[kDq + m];
       obs[33 + m] = t > 0 ? r.action(t - 1, m) : 0.0;
     }
-    p.run(obs.data(), s.z.row(t), nullptr);
+    latent.run(obs.data(), s.z.row(t));
   }
   return s;
 }

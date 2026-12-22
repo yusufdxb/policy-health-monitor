@@ -49,6 +49,24 @@ void OodCore::clear_window()
   hysteresis_.reset();
 }
 
+void OodCore::copy_state_from(const OodCore & o)
+{
+  config_ = o.config_;
+  hysteresis_ = o.hysteresis_;
+  ring_ = o.ring_;
+  dim_ = o.dim_;
+  dim_pinned_ = o.dim_pinned_;
+  filled_ = o.filled_;
+  next_slot_ = o.next_slot_;
+  frame_count_ = o.frame_count_;
+  has_spread_ = o.has_spread_;
+  last_spread_ = o.last_spread_;
+  has_last_ = o.has_last_;
+  last_ = o.last_;
+  scratch_ = o.scratch_;
+  last_status_ = o.last_status_;
+}
+
 void OodCore::reset()
 {
   clear_window();

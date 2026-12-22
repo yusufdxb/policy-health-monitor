@@ -82,8 +82,13 @@ public:
   double resolution() const;
   // reset(), then one score per tick.
   std::vector<double> score(const StreamRecording & r);
+  // Independent copy, fit and per-stream state included: updating it from here
+  // gives what updating the original would give.
+  virtual std::unique_ptr<StreamDetector> clone() const = 0;
 
 protected:
+  StreamDetector() = default;
+  StreamDetector(const StreamDetector &) = default;
   virtual double do_resolution() const {return 0.0;}
   virtual void do_fit(const RecordingRefs & recordings) = 0;
   virtual double do_update(const double * x, const double * a, const double * z) = 0;
@@ -159,6 +164,9 @@ class MaxFusion : public StreamDetector
 public:
   using Factory = std::function<DetectorPtr()>;
   explicit MaxFusion(std::vector<Factory> factories, std::size_t folds = 4);
+  MaxFusion(const MaxFusion & other);
+  MaxFusion & operator=(const MaxFusion &) = delete;
+  std::unique_ptr<StreamDetector> clone() const override;
   void reset() override;
   const std::vector<double> & scales() const {return scale_;}
   // Member that set the last score.

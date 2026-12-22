@@ -58,7 +58,8 @@ robot stands still and stopped while a check runs.
 Before the first recording:
 
 - [ ] floor clear and marked, nobody inside, the operator has tested the robot's own stop today
-- [ ] firmware version read from the robot and written to `day.csv`; on day B it equals day A
+- [ ] firmware version read from the robot and written to `day.csv`
+- [ ] this computer and the robot's have the right time; preflight refuses a robot clock more than an hour off
 - [ ] no PHM process is needed; if one runs, `phm_recovery` is not among them and its output is not shown
 - [ ] battery above the level worked out above, disk space for the day's logs
 
@@ -67,9 +68,10 @@ Before the first recording:
 ```
 date,2027-01-12
 firmware,<version>
-stopped_trials,0
-events_noted,none
 ```
+
+`date` is the local date of the first recording. `day.csv` is there before the first preflight, which compares it: on day B the
+firmware equals day A and the date is at least two calendar days later.
 
 For recording N = 1 to 20:
 
@@ -77,18 +79,43 @@ For recording N = 1 to 20:
    difference. Same warm-up every time. Never restart inside a cycle: if it happens, the cycle is broken and the day is
    repeated.
 2. The robot side writes its identity file, one per power cycle. Second person, **before the robot moves**:
-   `phm_stage1 preflight --root CAMPAIGN --day p1A --number N --identity FILE`. It refuses a wrong policy, sequence, format or latent
-   limit, a missing restart and a restart in the wrong place. No `OK to record`, no motion.
+   `phm_stage1 preflight --root CAMPAIGN --day p1A --number N --identity FILE`. It refuses a wrong policy, sequence, format, latent
+   limit, controller, configuration, firmware or date, a missing restart, a restart in the wrong place and an unsealed day A.
+   No `OK to record`, no motion.
 3. Robot on the start mark. Start the 60 s sequence with the controller's own command. The operator watches the robot, not a screen.
 4. Export the log to the name `preflight` printed, for example `p1A_c1_r01.npz`.
 5. Second person: `phm_stage1 check --root CAMPAIGN --day p1A --number N`. It checks metadata, clocks, restart, missing ticks (at
    most 1 percent), length, commands, tilt, repeated data against both days and the logged actions against the policy file.
    It computes no detector score.
-6. `OK`: go on. `PROBLEM` on missing ticks or arrays: the protocol stops the day.
+6. `OK`: the recording is final, go on. `PROBLEM` on missing ticks or arrays: the protocol stops the day.
 
-Stop the trial for any fall, stumble, tilt over 25 degrees, controller fault, motor or battery warning, lost link, or person in the
-area. Count it in `stopped_trials`; the number is recorded again at once, in the same power cycle. The second one ends the day. If something
-natural happens (slip, sensor dropout), write time and recording into `events_noted` before anything is scored.
+### When something goes wrong
+
+Confirmed by the owner before any data. `trials.csv` of the day logs every step with its time; only the tool writes it.
+
+- **Stop the trial** for any fall, stumble, tilt over 25 degrees, controller fault, motor or battery warning, lost link, or person in
+  the area.
+- **Repeat a stopped trial**, same number, same power cycle, once the cause is resolved and the whole preflight passes again:
+
+  ```bash
+  phm_stage1 stopped --root CAMPAIGN --day p1A --number N --reason battery_warning --note "..." --files RUN.parquet,RUN.jsonl
+  phm_stage1 resolved --root CAMPAIGN --day p1A --number N --note "..."
+  ```
+
+  Reasons are fixed: `battery_warning`, `motor_warning`, `lost_operator_link`, `person_in_area`. The original files are kept under
+  `stopped/`. The tool refuses this for a trial that ran to its end or was accepted. A detector result cannot be a
+  reason: none exists before both days are sealed, and afterwards no trial can be changed.
+- **Natural fault** (`slip`, `stumble`, `fall`, `tilt`, `sensor_dropout`, `controller_fault`): the whole day is repeated.
+  `phm_stage1 natural ... --reason stumble --note "left rear at 23 s"`, then `phm_stage1 repeat-day ... --note "..."`.
+- **Second stopped trial, or an incomplete day**: also `repeat-day`. It moves the whole day to `repeated/`, where nothing is deleted
+  and nothing is scored. It refuses a complete day. A short day cannot be topped up: preflight refuses a recording more than 12 h after
+  the first of its day.
+
+The 12 h are counted on the clock of the computer that runs the tool, so a day may cross midnight. If the robot's clock is wrong,
+preflight says so before the robot moves. If this computer's clock goes back during a day, preflight refuses too.
+
+`stop-rule` writes `exclusions.csv`: every stopped trial, natural event and repeated day with its time, next to the times
+of sealing and scoring. It refuses to score unless all of them come first.
 
 At the end of the day:
 
@@ -136,20 +163,13 @@ reboot of the computer alone, a truncated log, a copy from day A, an unknown for
 refused at sealing, and the stop rule refused to run. The numbers (`benchmark/stage1/rehearsal/`) say that the path works
 and nothing about the robot.
 
-**Rehearsed with the controller's exporter** (go2-phoenix, 324a1ef): 40 runs of its 60 s sequence through its own policy node, bridges and
-export, with a kinematic robot model and the October policy weights. All 40 passed preflight and check, the policy file reproduced
-the logged actions, and both days sealed under the deployed latent limit. A missing recording, a wrong policy, a missing restart, a reboot of the
-computer alone, a truncated file and a copy from day A were refused.
+**Not yet rehearsed with the controller's exporter** on its final commit.
 
 ## If 60 s does not fit
 
-The protocol asks for the longest duration that fits, the same healthy time per day, and new times and nominal level before the
-first recording. Example with 40 s: 30 recordings, `phm_stage1 plan ... --seconds 40 --per-cycle 6`, level 1/19. The schedule
-of 2 and 3 power cycles stays. Write the change into JANUARY_VALIDATION.md first.
+Then stage 1 does not start. The tool accepts only the registered schedule for a campaign, because the limit of 16 alarms is a
+count for 40 recordings of 60 s. Another length needs an amendment of JANUARY_VALIDATION.md and of the tool first.
 
-## Two readings of the protocol to confirm
+## Not in the tool
 
-- One stopped trial does not end the day, but a short day may not be topped up. Read here as: repeat the stopped number at once, in
-  the same power cycle.
-- A natural event takes its recording out of the healthy set, which leaves the day short. Read here as: the day is repeated in full
-  and the event is still reported as a case. `seal` enforces this.
+The pooled leave-one-day-out calibration of the amendment is defined but not coded. Stage 1 does not need it.

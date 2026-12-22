@@ -76,7 +76,7 @@ constexpr double kMaxActionError = 0.02;  // median over ticks of the largest jo
 const std::vector<std::string> & day_keys()
 {
   static const std::vector<std::string> k = {
-    "date", "firmware", "stopped_trials", "events_noted"};
+    "date", "firmware"};
   return k;
 }
 
@@ -145,6 +145,25 @@ long day_number(const std::string & date)
   return static_cast<long>(timegm(&t) / 86400);
 }
 
+// Seconds since 1970 of YYYY-MM-DDTHH:MM:SSZ.
+long utc_seconds(const std::string & utc)
+{
+  std::tm t{};
+  char z = 0;
+  if (std::sscanf(
+      utc.c_str(), "%4d-%2d-%2dT%2d:%2d:%2d%c", &t.tm_year, &t.tm_mon, &t.tm_mday, &t.tm_hour,
+      &t.tm_min, &t.tm_sec, &z) != 7 || z != 'Z' || utc.size() != 20)
+  {
+    throw std::runtime_error("time '" + utc + "' is not YYYY-MM-DDTHH:MM:SSZ");
+  }
+  t.tm_year -= 1900;
+  t.tm_mon -= 1;
+  return static_cast<long>(timegm(&t));
+}
+
+constexpr long kHour = 3600;
+constexpr long kDaySpan = 12 * kHour;  // a day of recording takes about 2.5 h
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -198,11 +217,16 @@ void write_plan(const std::string & root, Plan p)
   if (fs::exists(path)) {
     throw std::runtime_error("plan.csv exists; the plan is fixed before the first recording");
   }
+  if (!p.rehearsal && (p.seconds != 60.0 || p.per_cycle != 4)) {
+    throw std::runtime_error(
+            "a campaign has 4 recordings of 60 s per power cycle: the limits of the stop rule are "
+            "counts for that schedule. Another one needs an amendment of the January plan first");
+  }
   if (p.sequence.size() != 64) {
     throw std::runtime_error("the plan needs the sha256 of the command sequence file");
   }
   std::ofstream f(path);
-  f << "key,value\nformat," << p.format << "\nseconds," << phm_core::fmt::repr(p.seconds) <<
+  f << "key,value\npurpose," << (p.rehearsal ? "rehearsal" : "campaign") << "\nformat," << p.format << "\nseconds," << phm_core::fmt::repr(p.seconds) <<
     "\nrecordings_per_power_cycle," << p.per_cycle << "\nfitting_power_cycles," << kFitCycles <<
     "\nthreshold_power_cycles," << kThresholdCycles << "\nsequence_sha256," << p.sequence <<
     "\npolicy," << p.policy << "\nlatent_limit," << phm_core::fmt::repr(p.latent_limit) <<
@@ -235,6 +259,10 @@ Plan read_plan(const std::string & root)
   p.sequence = text_of("sequence_sha256");
   p.seconds = std::stod(text_of("seconds"));
   p.per_cycle = std::stoul(text_of("recordings_per_power_cycle"));
+  p.rehearsal = text_of("purpose") == "rehearsal";
+  if (!p.rehearsal && (text_of("purpose") != "campaign" || p.seconds != 60.0 || p.per_cycle != 4)) {
+    throw std::runtime_error("plan.csv: not the registered schedule");
+  }
   if (!(p.seconds > 0.0) || p.per_cycle < 1 || p.sequence.size() != 64) {
     throw std::runtime_error(root + "/plan.csv: not a plan");
   }
@@ -583,21 +611,16 @@ std::string check_policy(const phm_bench::PolicyMlp & policy, const std::string 
 std::vector<Indexed> index_campaign(const std::string & root)
 {
   std::vector<Indexed> all;
-  for (const auto & day : fs::directory_iterator(root)) {
-    if (!day.is_directory() || !fs::exists(day.path())) {
+  for (const auto & e : fs::recursive_directory_iterator(root)) {
+    if (!e.is_regular_file() || e.path().extension() != ".npz" || e.path().parent_path() == root) {
       continue;
     }
-    for (const auto & e : fs::directory_iterator(day.path())) {
-      if (e.path().extension() != ".npz") {
-        continue;
-      }
-      try {
-        all.push_back(
-          {day.path().filename().string(), e.path().filename().string(),
-            read_meta(e.path().string()), sample_hashes(e.path().string())});
-      } catch (const std::exception &) {
-        continue;  // unreadable: its own check says so
-      }
+    try {
+      all.push_back(
+        {fs::relative(e.path().parent_path(), root).string(), e.path().filename().string(),
+          read_meta(e.path().string()), sample_hashes(e.path().string())});
+    } catch (const std::exception &) {
+      continue;  // unreadable: its own check says so
     }
   }
   std::sort(
@@ -607,6 +630,12 @@ std::vector<Indexed> index_campaign(const std::string & root)
 
 namespace
 {
+
+// Days that were repeated and logs of stopped trials: kept, never scored.
+bool set_aside(const std::string & day)
+{
+  return day.find('/') != std::string::npos;
+}
 
 const Indexed * find(
   const std::vector<Indexed> & all, const std::string & day, const std::string & name)
@@ -663,11 +692,11 @@ std::vector<std::string> check_power_cycle(
   const std::size_t mine = number_of.at(name);
   try {
     for (const auto & x : all) {
-      if (&x == own) {
-        continue;
+      if (&x == own || x.day.find("stopped") != std::string::npos) {
+        continue;  // a stopped trial shares the boot of its cycle
       }
       for (const char * key : {"controller", "config_sha256"}) {
-        if (x.meta.at(key) != own->meta.at(key)) {
+        if (!set_aside(x.day) && x.meta.at(key) != own->meta.at(key)) {
           bad.push_back(std::string(key) + " differs from " + x.name);
         }
       }
@@ -695,6 +724,13 @@ std::vector<std::string> check_power_cycle(
   return bad;
 }
 
+std::vector<std::string> ledger_problems(
+  const Plan & p, const std::string & root, const std::string & day);
+std::vector<std::string> day_file_problems(
+  const std::string & root, const std::string & day, const std::string & reference);
+std::vector<std::string> time_problems(
+  const std::string & root, const std::string & day, const std::string & next);
+
 std::vector<std::string> preflight(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const Meta & identity)
@@ -704,6 +740,7 @@ std::vector<std::string> preflight(
     return bad;
   }
   const std::string cycle = cycle_of(p, number);
+  bad = day_file_problems(root, day, day == "p1A" ? "" : "p1A");
   if (day != "p1A") {
     try {
       require_sealed(p, root, "p1A");
@@ -712,6 +749,15 @@ std::vector<std::string> preflight(
     }
   }
   for (const auto & x : index_campaign(root)) {
+    if (x.day.find("stopped") != std::string::npos) {
+      continue;
+    }
+    for (const char * key : {"controller", "config_sha256"}) {
+      if (!set_aside(x.day) && x.meta.count(key) > 0 && x.meta.at(key) != identity.at(key)) {
+        bad.push_back(std::string(key) + " differs from " + x.name);
+        return bad;
+      }
+    }
     const bool same_cycle = x.day == day && x.name.find("_" + cycle + "_") != std::string::npos;
     const bool same_boot = x.meta.count("boot_id") > 0 && x.meta.at("boot_id") == identity.at("boot_id");
     if (same_cycle != same_boot) {
@@ -806,6 +852,21 @@ std::vector<std::string> check_day(
       }
     }
   }
+  const auto file = day_file_problems(root, day, reference);
+  bad.insert(bad.end(), file.begin(), file.end());
+  try {
+    const auto more = ledger_problems(p, root, day);
+    bad.insert(bad.end(), more.begin(), more.end());
+  } catch (const std::exception & e) {
+    bad.push_back(e.what());
+  }
+  return bad;
+}
+
+std::vector<std::string> day_file_problems(
+  const std::string & root, const std::string & day, const std::string & reference)
+{
+  std::vector<std::string> bad;
   try {
     const auto d = read_day_file(day_dir(root, day) + "/day.csv");
     for (const auto & k : day_keys()) {
@@ -813,32 +874,465 @@ std::vector<std::string> check_day(
         bad.push_back("day.csv: '" + k + "' is empty");
       }
     }
-    if (d.count("stopped_trials") > 0 && d.at("stopped_trials") != "0" &&
-      d.at("stopped_trials") != "1")
-    {
-      bad.push_back("day.csv: two stopped trials end the day; repeat it in full");
+    if (!bad.empty()) {
+      return bad;
     }
-    if (d.count("events_noted") > 0 && d.at("events_noted") != "none") {
-      bad.push_back(
-        "day.csv: a noted event takes a recording out of the healthy set; the protocol then wants "
-        "the day repeated in full");
-    }
-    if (d.count("date") > 0) {
-      const long number = day_number(d.at("date"));
-      if (!reference.empty()) {
-        const auto r = read_day_file(day_dir(root, reference) + "/day.csv");
-        if (d.count("firmware") > 0 && (r.count("firmware") == 0 || r.at("firmware") != d.at("firmware"))) {
-          bad.push_back("day.csv: firmware differs from " + reference);
-        }
-        if (r.count("date") == 0 || number - day_number(r.at("date")) < 2) {
-          bad.push_back("day.csv: must be at least two calendar days after " + reference);
-        }
+    const long number = day_number(d.at("date"));
+    if (!reference.empty()) {
+      const auto r = read_day_file(day_dir(root, reference) + "/day.csv");
+      if (r.count("firmware") == 0 || r.at("firmware") != d.at("firmware")) {
+        bad.push_back("day.csv: firmware differs from " + reference);
+      }
+      if (r.count("date") == 0 || number - day_number(r.at("date")) < 2) {
+        bad.push_back("day.csv: must be at least two calendar days after " + reference);
       }
     }
   } catch (const std::exception & e) {
     bad.push_back(std::string("day.csv: ") + e.what());
   }
   return bad;
+}
+
+// The times of the accepted recordings of a day: one stretch of recording, on
+// the date of day.csv. Judged by the clock of the computer that runs this
+// tool. A stretch over midnight is one day. The date is local and the times
+// are UTC, so the first recording may lie up to a time zone off.
+std::vector<std::string> time_problems(
+  const std::string & root, const std::string & day, const std::string & next)
+{
+  std::vector<long> at;
+  std::map<std::size_t, long> started;
+  for (const auto & e : read_ledger(root, day)) {
+    if (e.event == "preflight") {
+      started[e.number] = utc_seconds(e.utc);
+    } else if (e.event == "recorded" && started.count(e.number) > 0) {
+      at.push_back(started[e.number]);
+    }
+  }
+  if (!next.empty()) {
+    at.push_back(utc_seconds(next));
+  }
+  if (at.empty()) {
+    return {};
+  }
+  std::vector<std::string> bad;
+  if (*std::max_element(at.begin(), at.end()) - at.front() > kDaySpan) {
+    bad.push_back(
+      "more than 12 h since the first recording of the day: a short day is repeated in full, not "
+      "topped up");
+  }
+  if (!std::is_sorted(at.begin(), at.end())) {
+    bad.push_back("this computer's clock went back during the day");
+  }
+  const long date = 86400 * day_number(
+    read_day_file(day_dir(root, day) + "/day.csv").at("date"));
+  if (at.front() < date - 14 * kHour || at.front() > date + 36 * kHour) {
+    bad.push_back("day.csv: the date is not the day of the first recording");
+  }
+  return bad;
+}
+
+// ---------------------------------------------------------------------------
+std::string utc_now()
+{
+  const std::time_t now = std::time(nullptr);
+  char out[32];
+  std::strftime(out, sizeof(out), "%Y-%m-%dT%H:%M:%SZ", std::gmtime(&now));
+  return out;
+}
+
+const std::vector<std::string> & stop_reasons()
+{
+  static const std::vector<std::string> r = {
+    "battery_warning", "motor_warning", "lost_operator_link", "person_in_area"};
+  return r;
+}
+
+const std::vector<std::string> & natural_kinds()
+{
+  static const std::vector<std::string> k = {
+    "slip", "stumble", "fall", "tilt", "sensor_dropout", "controller_fault"};
+  return k;
+}
+
+namespace
+{
+
+constexpr const char * kLedgerHeader = "utc,event,recording,reason,note,kept,previous";
+
+uint64_t text_hash(const std::string & s)
+{
+  uint64_t h = 1469598103934665603ull;
+  for (unsigned char x : s) {
+    h = (h ^ x) * 1099511628211ull;
+  }
+  return h;
+}
+
+std::vector<Entry> read_entries(const std::string & path)
+{
+  std::vector<Entry> out;
+  std::ifstream f(path);
+  std::string line;
+  if (!f) {
+    return out;
+  }
+  if (!std::getline(f, line) || line != kLedgerHeader) {
+    throw std::runtime_error(path + ": not a ledger");
+  }
+  uint64_t before = text_hash(line);
+  while (std::getline(f, line)) {
+    std::vector<std::string> x;
+    std::istringstream s(line);
+    for (std::string v; std::getline(s, v, ','); ) {
+      x.push_back(v);
+    }
+    if (x.size() != 7 || x[6] != std::to_string(before)) {
+      throw std::runtime_error(path + ": a line was changed or removed");
+    }
+    before = text_hash(line);
+    out.push_back({x[0], x[1], std::stoul(x[2]), x[3], x[4], x[5]});
+  }
+  return out;
+}
+
+void append_entry(const std::string & path, const Entry & e)
+{
+  read_entries(path);  // refuses to extend a damaged ledger
+  std::string last = kLedgerHeader;
+  if (fs::exists(path)) {
+    std::ifstream f(path);
+    for (std::string line; std::getline(f, line); ) {
+      last = line;
+    }
+  } else {
+    std::ofstream(path) << kLedgerHeader << '\n';
+  }
+  const auto clean = [](std::string s) {
+      for (char & x : s) {
+        x = x == ',' || x == '\n' || x == '\r' ? ';' : x;
+      }
+      return s;
+    };
+  std::ofstream f(path, std::ios::app);
+  f << e.utc << ',' << e.event << ',' << e.number << ',' << clean(e.reason) << ',' << clean(e.note) <<
+    ',' << clean(e.kept) << ',' << text_hash(last) << '\n';
+  if (!f) {
+    throw std::runtime_error("cannot write " + path);
+  }
+}
+
+void append(const std::string & root, const std::string & day, const Entry & e)
+{
+  append_entry(day_dir(root, day) + "/trials.csv", e);
+}
+
+// State of a day as its ledger tells it.
+struct DayState
+{
+  std::map<std::size_t, Entry> last;  // latest entry per recording number
+  std::size_t stopped = 0;
+  bool natural = false;
+};
+
+DayState day_state(const std::string & root, const std::string & day)
+{
+  DayState s;
+  for (const auto & e : read_ledger(root, day)) {
+    s.stopped += e.event == "stopped" ? 1 : 0;
+    s.natural = s.natural || e.event == "natural";
+    if (e.event != "natural") {
+      s.last[e.number] = e;
+    }
+  }
+  return s;
+}
+
+void refuse_if_closed(const std::string & root, const std::string & day)
+{
+  if (fs::exists(root + "/stage1_results") || fs::exists(root + "/stage1_results.partial")) {
+    throw std::runtime_error("the stage was scored: no trial can be changed any more");
+  }
+  if (fs::exists(day_dir(root, day) + "/seal.csv")) {
+    throw std::runtime_error(day + " is sealed: no trial can be changed any more");
+  }
+}
+
+// Why the day cannot go on, or empty.
+std::string day_over(const DayState & s)
+{
+  return s.natural ? "a natural event was recorded: the whole day is repeated" :
+         s.stopped >= 2 ? "two stopped trials: the day is stopped" : "";
+}
+
+}  // namespace
+
+std::vector<std::string> ledger_problems(
+  const Plan & p, const std::string & root, const std::string & day)
+{
+  std::vector<std::string> bad;
+  const DayState s = day_state(root, day);
+  if (!day_over(s).empty()) {
+    bad.push_back(day_over(s));
+  }
+  const auto times = time_problems(root, day, "");
+  bad.insert(bad.end(), times.begin(), times.end());
+  for (std::size_t i = 1; i <= p.recordings(); ++i) {
+    const std::string name = recording_name(p, day, i);
+    const std::string path = day_dir(root, day) + "/" + name;
+    const auto it = s.last.find(i);
+    if (it == s.last.end() || it->second.event != "recorded") {
+      bad.push_back(name + ": not accepted by check");
+    } else if (fs::exists(path) && it->second.kept != std::to_string(content_hash(path))) {
+      bad.push_back(name + ": not the file that check accepted");
+    }
+  }
+  return bad;
+}
+
+std::vector<Entry> read_ledger(const std::string & root, const std::string & day)
+{
+  return read_entries(day_dir(root, day) + "/trials.csv");
+}
+
+std::vector<std::string> start_trial(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const Meta & identity, const std::string & now)
+{
+  refuse_if_closed(root, day);
+  const DayState s = day_state(root, day);
+  if (!day_over(s).empty()) {
+    return {day_over(s)};
+  }
+  for (std::size_t i = 1; i < number; ++i) {
+    const auto it = s.last.find(i);
+    if (it == s.last.end() || it->second.event != "recorded") {
+      return {recording_name(p, day, i) + " comes first"};
+    }
+  }
+  const auto own = s.last.find(number);
+  if (own != s.last.end() && own->second.event == "recorded") {
+    return {"already accepted: a completed trial is not repeated"};
+  }
+  if (own != s.last.end() && own->second.event == "stopped") {
+    return {"stopped for " + own->second.reason + ": say first how the cause was resolved"};
+  }
+  auto bad = preflight(p, root, day, number, identity);
+  if (!bad.empty()) {
+    return bad;
+  }
+  bad = time_problems(root, day, now);
+  const long off = utc_seconds(identity.at("utc_start")) - utc_seconds(now);
+  if (std::abs(off) > kHour) {
+    bad.push_back(
+      text("the robot's clock is %.1f h from this computer's: set the wrong one", static_cast<double>(off) / 3600.0));
+  }
+  if (day != "p1A") {
+    const auto first = read_ledger(root, "p1A");
+    if (!first.empty() && utc_seconds(now) - utc_seconds(first.back().utc) < 24 * kHour) {
+      bad.push_back("less than 24 h since day p1A");
+    }
+  }
+  if (bad.empty()) {
+    append(root, day, {now, "preflight", number, "", "", ""});
+  }
+  return bad;
+}
+
+std::vector<std::string> accept_trial(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & now)
+{
+  refuse_if_closed(root, day);
+  const DayState s = day_state(root, day);
+  const std::string path = day_dir(root, day) + "/" + recording_name(p, day, number);
+  const auto own = s.last.find(number);
+  if (own != s.last.end() && own->second.event == "recorded") {
+    if (fs::exists(path) && own->second.kept == std::to_string(content_hash(path))) {
+      return {};
+    }
+    return {"already accepted: a completed trial is not replaced"};
+  }
+  if (own == s.last.end() || own->second.event != "preflight") {
+    return {"no preflight before this recording"};
+  }
+  auto bad = check_new(p, root, day, number);
+  if (bad.empty()) {
+    const long off =
+      utc_seconds(read_meta(path).at("utc_start")) - utc_seconds(own->second.utc);
+    if (std::abs(off) > kHour) {
+      bad.push_back(text("recorded %.1f h from its preflight", static_cast<double>(off) / 3600.0));
+    }
+  }
+  if (bad.empty()) {
+    append(
+      root, day, {now, "recorded", number, "", "", std::to_string(content_hash(path))});
+  }
+  return bad;
+}
+
+void stop_trial(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & reason, const std::string & note, const std::vector<std::string> & files,
+  const std::string & now)
+{
+  refuse_if_closed(root, day);
+  const std::string name = recording_name(p, day, number);
+  const auto & known = stop_reasons();
+  if (std::find(known.begin(), known.end(), reason) == known.end()) {
+    std::string list;
+    for (const auto & k : known) {
+      list += " " + k;
+    }
+    throw std::runtime_error("'" + reason + "' is not a reason to repeat a trial; reasons:" + list);
+  }
+  const DayState s = day_state(root, day);
+  const auto own = s.last.find(number);
+  if (own != s.last.end() && own->second.event == "recorded") {
+    throw std::runtime_error(name + " was accepted: a completed trial is not repeated");
+  }
+  if (own == s.last.end() || own->second.event != "preflight") {
+    throw std::runtime_error(name + " was not started");
+  }
+  if (note.empty() || files.empty()) {
+    throw std::runtime_error("a stopped trial needs a note and its original files");
+  }
+  for (const auto & f : files) {
+    std::ifstream in(f, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), {});
+    if (!in.good() && text.empty()) {
+      throw std::runtime_error("cannot read " + f);
+    }
+    bool completed = text.find("\"outcome\": \"complete\"") != std::string::npos;
+    if (fs::path(f).extension() == ".npz") {
+      try {
+        const Meta m = read_meta(f);
+        completed = completed || (m.count("end_reason") > 0 && m.at("end_reason") == "completed");
+      } catch (const std::exception &) {
+        completed = false;  // damaged: kept as it is
+      }
+    }
+    if (completed) {
+      throw std::runtime_error(f + " says that the trial ran to its end: it is not repeated");
+    }
+  }
+  const std::string kept = "stopped/" + fs::path(name).stem().string() + "_" + std::to_string(s.stopped + 1);
+  const std::string target = day_dir(root, day) + "/" + kept;
+  fs::create_directories(target);
+  for (const auto & f : files) {
+    fs::copy_file(f, target + "/" + fs::path(f).filename().string());
+  }
+  const std::string slot = day_dir(root, day) + "/" + name;
+  if (fs::exists(slot)) {  // exported in place: keep it, free the name
+    fs::rename(slot, target + "/exported_" + name);
+  }
+  append(root, day, {now, "stopped", number, reason, note, kept});
+}
+
+void resolve_stop(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & note, const std::string & now)
+{
+  refuse_if_closed(root, day);
+  const DayState s = day_state(root, day);
+  const auto own = s.last.find(number);
+  if (!day_over(s).empty()) {
+    throw std::runtime_error(day_over(s));
+  }
+  if (own == s.last.end() || own->second.event != "stopped" || note.empty()) {
+    throw std::runtime_error(
+            recording_name(p, day, number) + ": only a stopped trial is resolved, with a note");
+  }
+  append(root, day, {now, "resolved", number, own->second.reason, note, ""});
+}
+
+void natural_event(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & kind, const std::string & note, const std::string & now)
+{
+  refuse_if_closed(root, day);
+  recording_name(p, day, number);  // in the plan
+  const auto & known = natural_kinds();
+  if (std::find(known.begin(), known.end(), kind) == known.end() || note.empty()) {
+    std::string list;
+    for (const auto & k : known) {
+      list += " " + k;
+    }
+    throw std::runtime_error("a natural event needs a note and a kind of:" + list);
+  }
+  append(root, day, {now, "natural", number, kind, note, ""});
+}
+
+std::string repeat_day(
+  const Plan & p, const std::string & root, const std::string & day, const std::string & note,
+  const std::string & now)
+{
+  refuse_if_closed(root, day);
+  const DayState s = day_state(root, day);
+  std::size_t accepted = 0;
+  for (const auto & [number, e] : s.last) {
+    accepted += e.event == "recorded" ? 1 : 0;
+  }
+  const std::string reason = s.natural ? "natural_event" : s.stopped >= 2 ? "two_stopped_trials" :
+    accepted < p.recordings() ? "incomplete_day" : "";
+  if (reason.empty()) {
+    throw std::runtime_error(day + " is complete: it is not repeated");
+  }
+  if (note.empty()) {
+    throw std::runtime_error("repeating a day needs a note");
+  }
+  std::size_t n = 1;
+  while (fs::exists(root + "/repeated/" + day + "_" + std::to_string(n))) {
+    ++n;
+  }
+  const std::string kept = "repeated/" + day + "_" + std::to_string(n);
+  fs::create_directories(root + "/repeated");
+  append_entry(root + "/repeated/days.csv", {now, "day_repeated", accepted, reason, note, kept});
+  fs::rename(day_dir(root, day), root + "/" + kept);
+  fs::create_directories(day_dir(root, day));
+  return reason + ", kept in " + kept;
+}
+
+std::string exclusion_order(
+  const std::string & root, const std::vector<std::string> & days, const std::string & scored_utc)
+{
+  std::string first_seal;
+  std::string s = "utc,where,event,recording,reason,note,kept\n";
+  const auto line = [&s](const std::string & where, const Entry & e) {
+      s += e.utc + "," + where + "," + e.event + "," + std::to_string(e.number) + "," + e.reason + "," +
+        e.note + "," + e.kept + "\n";
+    };
+  std::map<std::string, std::string> sealed;
+  for (const auto & day : days) {
+    const Meta m = read_day_file(day_dir(root, day) + "/seal.csv");
+    sealed[day] = m.at("sealed_utc");
+    for (const auto & e : read_ledger(root, day)) {
+      if (e.utc > sealed[day]) {
+        throw std::runtime_error(day + ": a trial was changed after the day was sealed");
+      }
+      if (e.event != "preflight" && e.event != "recorded") {
+        line(day, e);
+      }
+    }
+    if (sealed[day] > scored_utc) {
+      throw std::runtime_error(day + " was sealed after scoring began");
+    }
+  }
+  for (const auto & e : read_entries(root + "/repeated/days.csv")) {
+    if (e.utc > scored_utc) {
+      throw std::runtime_error("a day was set aside after scoring began");
+    }
+    line("campaign", e);
+    for (const auto & x : read_entries(root + "/" + e.kept + "/trials.csv")) {
+      if (x.event != "preflight" && x.event != "recorded") {
+        line(e.kept, x);
+      }
+    }
+  }
+  for (const auto & [day, utc] : sealed) {
+    s += utc + "," + day + ",sealed,,,,\n";
+  }
+  return s + scored_utc + ",campaign,scoring_started,,,,\n";
 }
 
 void seal_day(
@@ -858,7 +1352,10 @@ void seal_day(
     const std::string name = recording_name(p, day, i);
     f << name << ',' << content_hash(day_dir(root, day) + "/" + name) << '\n';
   }
-  f << "day.csv," << content_hash(day_dir(root, day) + "/day.csv") << '\n';
+  for (const char * own : {"day.csv", "trials.csv"}) {
+    f << own << ',' << content_hash(day_dir(root, day) + "/" + own) << '\n';
+  }
+  f << "sealed_utc," << utc_now() << '\n';
   for (const char * shared : {"plan.csv", "policy_mlp.npz"}) {
     f << shared << "," << content_hash(root + "/" + shared) << "\n";
   }
@@ -878,6 +1375,9 @@ void require_sealed(const Plan & p, const std::string & root, const std::string 
   while (std::getline(f, line)) {
     const auto comma = line.find(',');
     const std::string name = line.substr(0, comma);
+    if (name == "sealed_utc") {
+      continue;
+    }
     const bool shared = name == "plan.csv" || name == "policy_mlp.npz";
     const std::string path = (shared ? root : day_dir(root, day)) + "/" + name;
     if (std::to_string(content_hash(path)) != line.substr(comma + 1)) {
@@ -1161,6 +1661,17 @@ npy::Array meta_array(const Meta & m)
   return a;
 }
 
+// 14:00 on the day, five minutes per recording and ten per power cycle.
+std::string rehearsal_time(const Plan & p, const std::string & day, std::size_t i)
+{
+  const std::size_t minutes = 5 * (i - 1) + 10 * ((i - 1) / p.per_cycle);
+  char out[80];
+  std::snprintf(
+    out, sizeof(out), "2000-01-%sT%02zu:%02zu:00Z", day == "p1A" ? "03" : "05", 14 + minutes / 60,
+    minutes % 60);
+  return out;
+}
+
 // Rewrites a rehearsal recording after `change` edited its arrays.
 void rewrite(
   const std::string & path,
@@ -1178,6 +1689,7 @@ void rewrite(
 void write_rehearsal(Plan p, const std::string & root)
 {
   p.sequence = std::string(64, 'a');
+  p.rehearsal = true;
   fs::create_directories(root);
   phm_bench::save_policy(root + "/policy_mlp.npz", phm_bench::synthetic_policy());
   write_plan(root, p);
@@ -1218,7 +1730,7 @@ void write_rehearsal(Plan p, const std::string & root)
           {"uptime_end_s", text("%.2f", up + length)},
           {"robot_tick_start_ms", whole_number(1000.0 * (up + 20.0))},
           {"robot_tick_end_ms", whole_number(1000.0 * (up + 20.0 + length))},
-          {"utc_start", "2000-01-03T00:00:00Z"}, {"policy_onnx_sha256", p.onnx},
+          {"utc_start", rehearsal_time(p, day, i)}, {"policy_onnx_sha256", p.onnx},
           {"policy_data_sha256", p.onnx_data}, {"controller", "rehearsal"},
           {"config_sha256", std::string(64, 'c')}, {"sequence_sha256", p.sequence},
           {"ticks_planned", std::to_string(ticks)}, {"end_reason", "completed"}};
@@ -1242,14 +1754,20 @@ void write_rehearsal(Plan p, const std::string & root)
     }
     std::ofstream f(day_dir(root, day) + "/day.csv");
     f << "date," << (day == "p1A" ? "2000-01-03" : "2000-01-05") <<
-      "\nfirmware,synthetic\nstopped_trials,0\n"
-      "events_noted,none\n";
+      "\nfirmware,synthetic\n";
+    f.close();
+    for (std::size_t i = 1; i <= p.recordings(); ++i) {
+      append(root, day, {rehearsal_time(p, day, i), "preflight", i, "", "rehearsal", ""});
+      append(
+        root, day, {rehearsal_time(p, day, i), "recorded", i, "", "",
+          std::to_string(content_hash(day_dir(root, day) + "/" + recording_name(p, day, i)))});
+    }
   }
 }
 
 void break_rehearsal(const Plan & p, const std::string & root, const std::string & kind)
 {
-  if (p.policy != policy_hash(phm_bench::synthetic_policy())) {
+  if (!p.rehearsal) {
     throw std::runtime_error("only a rehearsal can be broken on purpose");
   }
   const auto file = [&](const std::string & day, std::size_t i) {

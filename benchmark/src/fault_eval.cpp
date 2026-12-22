@@ -43,6 +43,11 @@ constexpr int kOodConsecutive = 3;
 constexpr int kGyroRepeats = 5;
 constexpr int kJointRepeats = 12;
 constexpr std::size_t kExisting = 3;  // names() before the stream detectors
+constexpr std::size_t kSingles = 11;  // stream detectors before the fusions
+// Members of the three fusions, as indices of the single detectors. The latent
+// distance (7) is in none.
+const std::vector<std::vector<std::size_t>> kFusionMembers = {
+  {0, 1, 2}, {3, 4, 5, 6, 8, 9, 10}, {0, 1, 2, 3, 4, 5, 6, 8, 9, 10}};
 
 std::vector<MaxFusion::Factory> baseline_factories()
 {
@@ -192,8 +197,12 @@ DetectorBank::DetectorBank(
   const double nan = std::numeric_limits<double>::quiet_NaN();
   thresholds_ = {ood_threshold_, 1.0, nan};
   alphas_ = {nan, nan, nan};
-  for (auto & d : stream_) {
+  for (std::size_t i = 0; i < stream_.size(); ++i) {
+    auto & d = stream_[i];
     d->fit(refs);
+    if (i >= kSingles) {
+      fusion_scales_.push_back(static_cast<const MaxFusion &>(*d).scales());
+    }
     std::vector<double> maxima;
     for (const auto & r : threshold) {
       if (r.x.rows > warmup_) {
@@ -296,11 +305,164 @@ Trace run_stream(
 
 }  // namespace
 
-std::vector<Trace> DetectorBank::run(const StreamRecording & r)
+void DetectorBank::check_unseen(const StreamRecording & r) const
 {
   if (calibration_.count(r.group) > 0) {
     throw std::logic_error("leakage: session " + r.group + " was used for calibration");
   }
+}
+
+DetectorBank::State::State(const State & o)
+: tick(o.tick), latent(std::make_unique<phm_core::OodCore>(ood_core(o.latent->threshold()))),
+  stale(std::make_unique<phm_core::StaleSignalAdapter>(*o.stale))
+{
+  latent->copy_state_from(*o.latent);
+  for (const auto & d : o.stream) {
+    stream.push_back(d->clone());
+  }
+}
+
+DetectorBank::State DetectorBank::start() const
+{
+  State s;
+  s.latent = std::make_unique<phm_core::OodCore>(ood_core(ood_threshold_));
+  s.stale = std::make_unique<phm_core::StaleSignalAdapter>(stale_adapter());
+  for (std::size_t i = 0; i < kSingles; ++i) {
+    s.stream.push_back(stream_[i]->clone());
+    s.stream.back()->reset();
+  }
+  return s;
+}
+
+void DetectorBank::score_singles(
+  const StreamRecording & r, State * state, std::size_t end, std::vector<Trace> * traces) const
+{
+  end = std::min(end, r.x.rows);
+  std::vector<float> z(r.z.cols);
+  phm_core::StaleSignalSample sample{"sensors", std::vector<double>(kSensors)};
+  for (std::size_t t = state->tick; t < end; ++t) {
+    std::copy(r.z.row(t), r.z.row(t) + r.z.cols, z.begin());
+    auto & core = *state->latent;
+    const bool collapsed = core.update(z, "").violating;
+    std::copy(r.x.row(t), r.x.row(t) + kSensors, sample.values.begin());
+    auto & stale = *state->stale;
+    const auto verdict = stale.update(sample);
+    if (traces != nullptr) {
+      double run = 0.0;
+      for (std::size_t g = 0; g < stale.groups().size(); ++g) {
+        run = std::max(run, static_cast<double>(stale.run(g)) / stale.groups()[g].max_repeats);
+      }
+      (*traces)[0].alarm[t] = collapsed ? 1 : 0;
+      (*traces)[0].score[t] = core.has_spread() ? 1.0 - core.last_spread() / ood_threshold_ : -1e9;
+      (*traces)[1].alarm[t] = verdict && verdict->violating ? 1 : 0;
+      (*traces)[1].score[t] = run;
+    }
+    for (std::size_t i = 0; t >= warmup_ && i < kSingles; ++i) {
+      const double s = state->stream[i]->update(
+        r.x.row(t), r.a.row(t), r.z.cols > 0 ? r.z.row(t) : nullptr,
+        r.mode.empty() ? 0 : r.mode[t]);
+      if (traces != nullptr) {
+        (*traces)[kExisting + i].score[t] = s;
+      }
+    }
+  }
+  state->tick = std::max(state->tick, end);
+}
+
+void DetectorBank::combine(std::size_t begin, std::vector<Trace> * traces) const
+{
+  auto & out = *traces;
+  const std::size_t rows = out[0].score.size();
+  const std::size_t n = kExisting + stream_.size();
+  for (std::size_t t = begin; t < rows; ++t) {
+    out[2].score[t] = std::max(out[1].score[t], out[0].score[t] / phm_core::DEGRADED_THRESHOLD);
+    out[2].alarm[t] = out[1].alarm[t] || out[0].alarm[t] ? 1 : 0;
+    for (std::size_t f = 0; f < kFusionMembers.size(); ++f) {
+      double worst = 0.0;
+      for (std::size_t m = 0; t >= warmup_ && m < kFusionMembers[f].size(); ++m) {
+        const double s =
+          out[kExisting + kFusionMembers[f][m]].score[t] / fusion_scales_[f][m];
+        if (s > worst) {
+          worst = s;
+        }
+      }
+      out[kExisting + kSingles + f].score[t] = worst;
+    }
+    for (std::size_t d = kExisting; d < n; ++d) {
+      out[d].alarm[t] = out[d].score[t] > thresholds_[d] ? 1 : 0;
+    }
+    for (const auto & [stream, both] : {std::make_pair(n - 3, n), std::make_pair(n - 1, n + 1)}) {
+      out[both].score[t] = std::max(out[2].score[t], out[stream].score[t] / thresholds_[stream]);
+      out[both].alarm[t] = out[2].alarm[t] || out[stream].alarm[t] ? 1 : 0;
+    }
+  }
+}
+
+namespace
+{
+
+// A fusion stops updating all its members when an action is not finite, a
+// single detector only if it reads the action. Such input takes the long way.
+bool actions_finite(const StreamRecording & r)
+{
+  return std::all_of(r.a.data.begin(), r.a.data.end(), [](double v) {return std::isfinite(v);});
+}
+
+}  // namespace
+
+void DetectorBank::advance(const StreamRecording & r, State * state, std::size_t tick) const
+{
+  score_singles(r, state, tick, nullptr);
+}
+
+std::vector<Trace> DetectorBank::run(const StreamRecording & r)
+{
+  check_unseen(r);
+  if (!actions_finite(r)) {
+    const std::lock_guard<std::mutex> lock(*reference_mutex_);  // uses the shared detectors
+    return run_reference(r);
+  }
+  std::vector<Trace> out(names().size());
+  for (auto & t : out) {
+    t.score.assign(r.x.rows, 0.0);
+    t.alarm.assign(r.x.rows, 0);
+  }
+  State state = start();
+  score_singles(r, &state, r.x.rows, &out);
+  combine(0, &out);
+  return out;
+}
+
+std::vector<Trace> DetectorBank::resume(
+  const StreamRecording & r, const State & state, const std::vector<Trace> & earlier)
+{
+  check_unseen(r);
+  if (!actions_finite(r)) {
+    return run(r);
+  }
+  if (state.tick > r.x.rows || earlier.size() != names().size() ||
+    earlier.front().score.size() < state.tick)
+  {
+    throw std::invalid_argument("resume: the state does not belong to this recording");
+  }
+  std::vector<Trace> out(earlier.size());
+  const auto kept = static_cast<std::ptrdiff_t>(state.tick);
+  for (std::size_t d = 0; d < out.size(); ++d) {
+    out[d].score.assign(earlier[d].score.begin(), earlier[d].score.begin() + kept);
+    out[d].alarm.assign(earlier[d].alarm.begin(), earlier[d].alarm.begin() + kept);
+    out[d].score.resize(r.x.rows, 0.0);
+    out[d].alarm.resize(r.x.rows, 0);
+  }
+  State own(state);
+  const std::size_t begin = own.tick;
+  score_singles(r, &own, r.x.rows, &out);
+  combine(begin, &out);
+  return out;
+}
+
+std::vector<Trace> DetectorBank::run_reference(const StreamRecording & r)
+{
+  check_unseen(r);
   std::vector<Trace> out;
   out.push_back(run_latent_spread(r, ood_threshold_));
   out.push_back(run_stale(r));
@@ -558,31 +720,57 @@ Interval bootstrap(
 
 using EpisodeRefs = std::vector<const Episode *>;
 
-double detection_rate(const EpisodeRefs & eps, std::size_t d, const std::vector<int> & count)
+// Episodes of one cell summed per recording. The bootstrap weighs whole
+// recordings, and every sum below is over integers or halves, which a double
+// holds exactly: the result does not depend on the order of the additions.
+struct Cell
+{
+  Cell(const EpisodeRefs & eps, std::size_t recordings, std::size_t detectors)
+  : first(eps.front()), recordings(recordings), n(recordings, 0.0),
+    hit(detectors, std::vector<double>(recordings, 0.0)),
+    wins(detectors, std::vector<double>(recordings * recordings, 0.0))
+  {
+    for (const auto * p : eps) {
+      n[p->recording] += 1.0;
+      for (std::size_t d = 0; d < detectors; ++d) {
+        hit[d][p->recording] += p->score[d].detected ? 1.0 : 0.0;
+        for (const auto * q : eps) {
+          const double a = p->score[d].peak;
+          const double b = q->score[d].clean_peak;
+          wins[d][p->recording * recordings + q->recording] += a > b ? 1.0 : a == b ? 0.5 : 0.0;
+        }
+      }
+    }
+  }
+  const Episode * first;
+  std::size_t recordings;
+  std::vector<double> n;                  // episodes per recording
+  std::vector<std::vector<double>> hit;   // [detector][recording]
+  std::vector<std::vector<double>> wins;  // [detector][faulted recording, clean recording]
+};
+
+double detection_rate(const Cell & c, std::size_t d, const std::vector<int> & count)
 {
   double hit = 0.0;
   double n = 0.0;
-  for (const auto * e : eps) {
-    const double w = count[e->recording];
-    n += w;
-    hit += e->score[d].detected ? w : 0.0;
+  for (std::size_t i = 0; i < c.recordings; ++i) {
+    n += count[i] * c.n[i];
+    hit += count[i] * c.hit[d][i];
   }
   return n > 0.0 ? hit / n : std::numeric_limits<double>::quiet_NaN();
 }
 
 // Episode-level AUROC: window peaks of the faulted copies against the peaks of
 // their fault-free twins over the same window.
-double episode_auroc(const EpisodeRefs & eps, std::size_t d, const std::vector<int> & count)
+double episode_auroc(const Cell & c, std::size_t d, const std::vector<int> & count)
 {
   double wins = 0.0;
   double pairs = 0.0;
-  for (const auto * p : eps) {
-    for (const auto * n : eps) {
-      const double w = static_cast<double>(count[p->recording]) * count[n->recording];
-      const double a = p->score[d].peak;
-      const double b = n->score[d].clean_peak;
-      pairs += w;
-      wins += w * (a > b ? 1.0 : a == b ? 0.5 : 0.0);
+  for (std::size_t p = 0; p < c.recordings; ++p) {
+    for (std::size_t q = 0; count[p] > 0 && q < c.recordings; ++q) {
+      const double w = static_cast<double>(count[p]) * count[q];
+      pairs += w * c.n[p] * c.n[q];
+      wins += w * c.wins[d][p * c.recordings + q];
     }
   }
   return pairs > 0.0 ? wins / pairs : std::numeric_limits<double>::quiet_NaN();
@@ -640,7 +828,7 @@ EvalOutput report(
   std::ostringstream g;
   g << "fault,severity,active,median_min_latent_spread_over_threshold,"
     "episodes_spread_below_threshold,median_longest_repeat_over_limit\n";
-  std::vector<EpisodeRefs> cells;  // non-exact cells, for the summary
+  std::vector<Cell> cells;  // non-exact cells, for the summary
   for (std::size_t i = 0; i < specs.size(); ++i) {
     for (std::size_t s = 0; s < specs[i].severities.size(); ++s) {
       int total = 0;
@@ -667,8 +855,12 @@ EvalOutput report(
       }
       g << cell << ',' << eps.size() << ',' << (eps.empty() ? "" : fixed(median(spread), 3)) <<
         ',' << below << ',' << (eps.empty() ? "" : fixed(median(run), 3)) << '\n';
-      if (!eps.empty() && !specs[i].exact_hold) {
-        cells.push_back(eps);
+      std::vector<Cell> table;  // empty without active episodes
+      if (!eps.empty()) {
+        table.emplace_back(eps, fault_recordings, names.size());
+        if (!specs[i].exact_hold) {
+          cells.push_back(table.front());
+        }
       }
       std::vector<uint8_t> used(fault_recordings, 0);
       for (const auto * e : eps) {
@@ -694,7 +886,7 @@ EvalOutput report(
         }
         Interval rate = bootstrap(
           fault_recordings, cfg.bootstrap,
-          [&](const std::vector<int> & c) {return detection_rate(eps, d, c);});
+          [&](const std::vector<int> & c) {return detection_rate(table.front(), d, c);});
         if (hit == 0 || hit == static_cast<int>(eps.size())) {
           // Resampling cannot show uncertainty when every episode agrees; use
           // the exact binomial interval with one trial per recording.
@@ -704,7 +896,7 @@ EvalOutput report(
         }
         const Interval au = bootstrap(
           fault_recordings, cfg.bootstrap / 10,
-          [&](const std::vector<int> & c) {return episode_auroc(eps, d, c);});
+          [&](const std::vector<int> & c) {return episode_auroc(table.front(), d, c);});
         f << fixed(rate.value, 3) << ',' << fixed(rate.lo, 3) << ',' << fixed(rate.hi, 3) << ',' <<
           clean << ',' << (latency.empty() ? "" : fixed(median(latency), 2)) << ',' <<
           (latency.empty() ? "" : fixed(phm_core::quantile(latency, 0.9), 2)) << ',' <<
@@ -716,7 +908,7 @@ EvalOutput report(
   out.diagnosis_csv = g.str();
 
   // --- Means over all non-exact fault cells ---
-  using CellStat = double (*)(const EpisodeRefs &, std::size_t, const std::vector<int> &);
+  using CellStat = double (*)(const Cell &, std::size_t, const std::vector<int> &);
   const auto mean = [&](CellStat stat, std::size_t d, const std::vector<int> & c) {
       double s = 0.0;
       double n = 0.0;
@@ -767,7 +959,7 @@ EvalOutput report(
       double sum[2] = {0.0, 0.0};
       int n = 0;
       for (const auto & cell : cells) {
-        if (keep(*cell.front())) {
+        if (keep(*cell.first)) {
           sum[0] += detection_rate(cell, index("fusion_baselines"), once);
           sum[1] += detection_rate(cell, index("fusion_all"), once);
           ++n;
@@ -788,7 +980,7 @@ EvalOutput report(
   }
   for (std::size_t i = 0; i < specs.size(); ++i) {
     const bool scored = std::any_of(
-      cells.begin(), cells.end(), [i](const EpisodeRefs & c) {return c.front()->fault == i;});
+      cells.begin(), cells.end(), [i](const Cell & c) {return c.first->fault == i;});
     if (scored) {
       row("without_fault", specs[i].name, [i](const Episode & e) {return e.fault != i;});
     }
@@ -805,18 +997,30 @@ EvalOutput report(
   return out;
 }
 
-std::vector<std::unique_ptr<DetectorBank>> make_banks(
-  const std::vector<StreamRecording> & fit, const std::vector<StreamRecording> & threshold,
-  const EvalConfig & cfg)
+// The latent up to tick `from` is that of the clean recording: only later
+// samples were changed.
+StreamRecording to_stream_after(
+  const RobotRecording & bad, const PolicyMlp & policy, const StreamRecording & clean,
+  std::size_t from)
 {
-  // One bank per worker: detectors carry per-stream state. Fits are identical.
-  std::vector<std::unique_ptr<DetectorBank>> banks(static_cast<std::size_t>(
-      std::max(1, cfg.threads)));
-  parallel_for(
-    banks.size(), cfg.threads, [&](std::size_t i, int) {
-      banks[i] = std::make_unique<DetectorBank>(fit, threshold, cfg);
-    });
-  return banks;
+  RobotRecording tail;  // starts one tick early, for the last action
+  const std::size_t begin = from > 0 ? from - 1 : 0;
+  tail.session = bad.session;
+  tail.x = bad.x.slice_rows(begin, bad.x.rows);
+  tail.gravity = bad.gravity.slice_rows(begin, bad.x.rows);
+  tail.cmd = bad.cmd.slice_rows(begin, bad.x.rows);
+  tail.action = bad.action.slice_rows(begin, bad.x.rows);
+  const StreamRecording late = to_stream(tail, policy);
+  StreamRecording s;
+  s.group = bad.session;
+  s.x = bad.x;
+  s.a = bad.action;
+  s.z = Matrix(bad.x.rows, clean.z.cols);
+  std::copy(clean.z.row(0), clean.z.row(0) + from * clean.z.cols, s.z.row(0));
+  std::copy(
+    late.z.row(from - begin), late.z.row(0) + late.z.data.size(), s.z.row(0) + from * s.z.cols);
+  s.mode.assign(clean.mode.begin(), clean.mode.begin() + static_cast<std::ptrdiff_t>(bad.x.rows));
+  return s;
 }
 
 uint64_t fault_seed(std::size_t recording, std::size_t fault)
@@ -902,7 +1106,7 @@ EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
   if (eval.empty()) {
     throw std::runtime_error("no eval recordings");
   }
-  const auto banks = make_banks(fit, threshold, cfg);
+  DetectorBank bank(fit, threshold, cfg);
 
   const std::vector<Job> jobs = plan_jobs(eval, cfg);
 
@@ -910,31 +1114,43 @@ EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
   std::vector<std::vector<Trace>> clean(eval.size());
   std::vector<HealthyRun> healthy(eval.size());
   parallel_for(
-    eval.size(), cfg.threads, [&](std::size_t i, int w) {
+    eval.size(), cfg.threads, [&](std::size_t i, int) {
       streams[i] = to_stream(*eval[i], data.policy);
-      clean[i] = banks[static_cast<std::size_t>(w)]->run(streams[i]);
+      clean[i] = bank.run(streams[i]);
       healthy[i] = healthy_run(clean[i], eval[i]->cmd, cfg.warmup);
     });
   std::vector<Episode> episodes(jobs.size());
+  // All faults of one onset continue from one saved detector state.
+  std::vector<std::size_t> starts;
+  for (std::size_t k = 0; k < jobs.size(); ++k) {
+    if (k == 0 || jobs[k].recording != jobs[k - 1].recording || jobs[k].onset != jobs[k - 1].onset) {
+      starts.push_back(k);
+    }
+  }
+  starts.push_back(jobs.size());
   parallel_for(
-    jobs.size(), cfg.threads, [&](std::size_t k, int w) {
-      const Job & j = jobs[k];
-      bool active = false;
-      const StreamRecording s =
-        to_stream(corrupted(*eval[j.recording], j, cfg, &active), data.policy);
-      Episode e = make_episode(
-        banks[static_cast<std::size_t>(w)]->run(s), clean[j.recording], j.onset, cfg.horizon);
-      e.fault = j.fault;
-      e.severity = j.severity;
-      e.recording = j.recording;
-      e.active = active;
-      episodes[k] = std::move(e);
+    starts.size() - 1, cfg.threads, [&](std::size_t g, int) {
+      const std::size_t i = jobs[starts[g]].recording;
+      DetectorBank::State state = bank.start();
+      bank.advance(streams[i], &state, jobs[starts[g]].onset);
+      for (std::size_t k = starts[g]; k < starts[g + 1]; ++k) {
+        const Job & j = jobs[k];
+        bool active = false;
+        const StreamRecording s = to_stream_after(
+          corrupted(*eval[i], j, cfg, &active), data.policy, streams[i], j.onset);
+        Episode e = make_episode(bank.resume(s, state, clean[i]), clean[i], j.onset, cfg.horizon);
+        e.fault = j.fault;
+        e.severity = j.severity;
+        e.recording = j.recording;
+        e.active = active;
+        episodes[k] = std::move(e);
+      }
     });
   const auto longest = std::max_element(
     streams.begin(), streams.end(), [](const StreamRecording & a, const StreamRecording & b) {
       return a.x.rows < b.x.rows;
     });
-  return report(*banks[0], cfg, healthy, episodes, eval.size(), banks[0]->time_ticks(*longest));
+  return report(bank, cfg, healthy, episodes, eval.size(), bank.time_ticks(*longest));
 }
 
 std::string evaluate_calibration_splits(
@@ -1230,14 +1446,14 @@ EvalOutput evaluate_synthetic(const SyntheticConfig & sc, const EvalConfig & cfg
         });
       return out;
     };
-  const auto banks = make_banks(batch(0, sc.fit), batch(100000, sc.threshold), cfg);
+  DetectorBank bank(batch(0, sc.fit), batch(100000, sc.threshold), cfg);
 
   std::vector<HealthyRun> healthy(static_cast<std::size_t>(sc.healthy));
   parallel_for(
-    healthy.size(), cfg.threads, [&](std::size_t i, int w) {
+    healthy.size(), cfg.threads, [&](std::size_t i, int) {
       const RobotRecording r = simulate_session(base + 200000 + i, sc.ticks).recording;
       healthy[i] = healthy_run(
-        banks[static_cast<std::size_t>(w)]->run(to_stream(r, policy)), r.cmd, cfg.warmup);
+        bank.run(to_stream(r, policy)), r.cmd, cfg.warmup);
     });
 
   // Onset at a random time in the middle half of each fault session.
@@ -1245,14 +1461,17 @@ EvalOutput evaluate_synthetic(const SyntheticConfig & sc, const EvalConfig & cfg
   std::vector<std::size_t> onset(sessions);
   std::vector<std::vector<Trace>> clean(sessions);
   std::vector<StreamRecording> twin(sessions);
+  std::vector<DetectorBank::State> state(sessions);
   parallel_for(
-    sessions, cfg.threads, [&](std::size_t i, int w) {
+    sessions, cfg.threads, [&](std::size_t i, int) {
       Generator g(base + 400000 + i);
       onset[i] = sc.ticks / 4 +
       static_cast<std::size_t>(g.random() * static_cast<double>(sc.ticks / 2));
       twin[i] = to_stream(
         simulate_session(base + 300000 + i, onset[i] + cfg.horizon).recording, policy);
-      clean[i] = banks[static_cast<std::size_t>(w)]->run(twin[i]);
+      clean[i] = bank.run(twin[i]);
+      state[i] = bank.start();
+      bank.advance(twin[i], &state[i], onset[i]);
     });
   struct Job
   {
@@ -1270,7 +1489,7 @@ EvalOutput evaluate_synthetic(const SyntheticConfig & sc, const EvalConfig & cfg
   }
   std::vector<Episode> episodes(jobs.size());
   parallel_for(
-    jobs.size(), cfg.threads, [&](std::size_t k, int w) {
+    jobs.size(), cfg.threads, [&](std::size_t k, int) {
       const Job & j = jobs[k];
       const auto & spec = fault_specs()[j.fault];
       FaultInjector fault(
@@ -1279,7 +1498,9 @@ EvalOutput evaluate_synthetic(const SyntheticConfig & sc, const EvalConfig & cfg
       const auto bad = simulate_session(
         base + 300000 + j.recording, onset[j.recording] + cfg.horizon, &fault);
       Episode e = make_episode(
-        banks[static_cast<std::size_t>(w)]->run(to_stream(bad.recording, policy)),
+        bank.resume(
+          to_stream_after(bad.recording, policy, twin[j.recording], onset[j.recording]),
+          state[j.recording], clean[j.recording]),
         clean[j.recording], onset[j.recording], cfg.horizon);
       e.fault = j.fault;
       e.severity = j.severity;
@@ -1287,7 +1508,7 @@ EvalOutput evaluate_synthetic(const SyntheticConfig & sc, const EvalConfig & cfg
       e.active = bad.fault_active;
       episodes[k] = std::move(e);
     });
-  return report(*banks[0], cfg, healthy, episodes, sessions, banks[0]->time_ticks(twin[0]));
+  return report(bank, cfg, healthy, episodes, sessions, bank.time_ticks(twin[0]));
 }
 
 }  // namespace phm_bench
