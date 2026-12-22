@@ -110,8 +110,27 @@ int stop_rule(const std::string & root, int threads)
   // Which trials and days were left out, and when: all of it before this line.
   const std::string excluded =
     phm_stage1::exclusion_order(root, {"p1A", "p1B"}, phm_stage1::utc_now());
-  const auto ab = phm_stage1::run_transfer(p, root, "p1A", "p1B", threads);
-  const auto ba = phm_stage1::run_transfer(p, root, "p1B", "p1A", threads);
+  // Written as it is produced. An interrupted run is simply started again: the
+  // recordings are sealed, so it gives the same files.
+  const std::string partial = out + ".partial";
+  std::filesystem::remove_all(partial);
+  std::filesystem::create_directories(partial);
+  write(partial + "/exclusions.csv", excluded);
+  const auto transfer = [&](const std::string & from, const std::string & to) {
+      std::printf("scoring %s to %s\n", from.c_str(), to.c_str());
+      std::fflush(stdout);
+      const auto o = phm_stage1::run_transfer(p, root, from, to, threads);
+      const std::string dir = partial + "/" + from + "_to_" + to;
+      std::filesystem::create_directories(dir);
+      write(dir + "/healthy.csv", o.healthy_csv);
+      write(dir + "/faults.csv", o.faults_csv);
+      write(dir + "/summary.csv", o.summary_csv);
+      write(dir + "/breakdown.csv", o.breakdown_csv);
+      write(dir + "/diagnosis.csv", o.diagnosis_csv);
+      return o;
+    };
+  const auto ab = transfer("p1A", "p1B");
+  const auto ba = transfer("p1B", "p1A");
   const auto t1 = phm_stage1::read_transfer(ab);
   const auto t2 = phm_stage1::read_transfer(ba);
   const auto v = phm_stage1::stage1_rule(t1, t2);
@@ -140,18 +159,9 @@ int stop_rule(const std::string & root, int threads)
   s += std::string("verdict,,,") + (v.stop ? "stop" : "continue") + "\n";
   // Definition fixed in the amendment of 2026-12-21; no decision reads it.
   const std::string restarts = phm_stage1::restart_summary(p, root, {"p1A", "p1B"});
-  std::filesystem::create_directories(out + "/p1A_to_p1B");
-  std::filesystem::create_directories(out + "/p1B_to_p1A");
-  for (const auto & [name, o] : {std::make_pair("/p1A_to_p1B/", &ab), std::make_pair("/p1B_to_p1A/", &ba)}) {
-    write(out + name + "healthy.csv", o->healthy_csv);
-    write(out + name + "faults.csv", o->faults_csv);
-    write(out + name + "summary.csv", o->summary_csv);
-    write(out + name + "breakdown.csv", o->breakdown_csv);
-    write(out + name + "diagnosis.csv", o->diagnosis_csv);
-  }
-  write(out + "/stop_rule.csv", s);
-  write(out + "/restart_variability.csv", restarts);
-  write(out + "/exclusions.csv", excluded);
+  write(partial + "/stop_rule.csv", s);
+  write(partial + "/restart_variability.csv", restarts);
+  std::filesystem::rename(partial, out);
   std::printf("%s\n", s.c_str());
   std::printf(
     v.stop ?

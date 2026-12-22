@@ -1050,7 +1050,7 @@ DayState day_state(const std::string & root, const std::string & day)
 
 void refuse_if_closed(const std::string & root, const std::string & day)
 {
-  if (fs::exists(root + "/stage1_results")) {
+  if (fs::exists(root + "/stage1_results") || fs::exists(root + "/stage1_results.partial")) {
     throw std::runtime_error("the stage was scored: no trial can be changed any more");
   }
   if (fs::exists(day_dir(root, day) + "/seal.csv")) {
