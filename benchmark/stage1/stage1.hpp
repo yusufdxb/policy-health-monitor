@@ -21,12 +21,20 @@ struct Plan
 {
   double seconds = 60.0;
   std::array<std::size_t, 3> cycles{4, 4, 12};  // recordings per power cycle; the last sets the limits
-  // Limit of the existing latent detector as deployed, valid for the policy it was set on. 0, in the
-  // rehearsal only: the 1st percentile of the fitting data.
-  double latent_limit = 0.008572065182597335;
+  // Set from policy_mlp.npz when the plan is written, checked whenever it is read. A latent limit
+  // is only valid for the policy it was derived on.
+  uint64_t policy = 0;
+  double latent_limit = 0.0;
   std::size_t recordings() const {return cycles[0] + cycles[1] + cycles[2];}
 };
-void write_plan(const std::string & root, const Plan & p);  // refuses to overwrite
+// Hash of the weights, not of the file bytes.
+uint64_t policy_hash(const phm_bench::PolicyMlp & p);
+// The latent limit derived for a policy: the deployed one for the policy in control in October
+// 2026, 0 (the 1st percentile of the fitting data) for the simulator's. Throws for any other.
+double latent_limit_for(uint64_t policy);
+// Needs policy_mlp.npz in `root`; refuses an unknown policy and an existing plan.
+void write_plan(const std::string & root, const Plan & p);
+// Throws if policy_mlp.npz is not the planned one or the limit is not the one derived for it.
 Plan read_plan(const std::string & root);
 
 // "p1A_c1_r01.npz" for recording 1 of 20: pair, day, power cycle, running number.
@@ -56,6 +64,11 @@ Footprint profile_footprint(const phm_core::Matrix & commands);
 // Problems of one recording; empty means it counts. Uses timestamps, shapes,
 // commands, tilt and nothing any detector computes.
 std::vector<std::string> check_recording(const Plan & p, const std::string & path);
+// Empty if the policy file reproduces the logged actions, or has no action head to do it with.
+std::string check_policy(const phm_bench::PolicyMlp & policy, const std::string & path);
+// Name of another recording of the campaign, on any day, that shares sensor samples with `path`;
+// empty if none does. Compares decoded samples, so a recompressed or trimmed copy is found.
+std::string find_copy(const std::string & root, const std::string & path);
 // Problems of a day: every recording, the names, repeated content, and day.csv
 // (against `reference`, the first day's, when given).
 std::vector<std::string> check_day(
@@ -99,7 +112,7 @@ phm_bench::EvalOutput run_transfer(
   int threads);
 
 // Two synthetic days in the campaign format, for the rehearsal.
-void write_rehearsal(Plan p, const std::string & root);
+void write_rehearsal(const Plan & p, const std::string & root);
 
 }  // namespace phm_stage1
 

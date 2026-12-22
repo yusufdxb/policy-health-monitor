@@ -177,6 +177,33 @@ TEST(Splits, CountsMatchThePublishedSensitivity)
   EXPECT_TRUE(phm_explore::valid_splits({true, true}).empty());
 }
 
+TEST(January, DecisionFollowsTheFixedRules)
+{
+  phm_explore::JanuaryPair good;
+  good.candidate = {2, 1};
+  good.comparator = {2, 2};
+  good.gain = 0.1;
+  const std::vector<phm_explore::JanuaryPair> five(5, good);  // 15 events
+  EXPECT_TRUE(phm_explore::january_decision(five).keep);
+  auto p = five;
+  p[4].candidate = {4, 4};  // 20 events
+  EXPECT_FALSE(phm_explore::january_decision(p).pooled_alarms_ok);
+  EXPECT_FALSE(phm_explore::january_decision(p).keep);
+  p = five;
+  p[0].candidate = {8, 8};
+  EXPECT_TRUE(phm_explore::january_decision(p).stop1_alarms);
+  p = five;
+  for (int i = 0; i < 3; ++i) {
+    p[i].candidate = {4, 0};  // 3 of 6 transfers over 12 per hour
+  }
+  EXPECT_TRUE(phm_explore::january_decision(p).stop2);
+  p = five;
+  p[4].gain = 0.0;
+  EXPECT_FALSE(phm_explore::january_decision(p).keep);
+  p[0].gain = 0.0;
+  EXPECT_TRUE(phm_explore::january_decision(p).stop1);
+}
+
 TEST(MatchedFactor, IsTheSmallestThatReachesTheRate)
 {
   std::vector<std::pair<double, double>> v;

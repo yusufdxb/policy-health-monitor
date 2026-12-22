@@ -561,9 +561,6 @@ Tables compare_methods(const std::vector<RobotRecording> & recordings, int threa
 }
 
 // ---------------------------------------------------------------------------
-namespace
-{
-
 // A synthetic session shaped like the recorded ones: at least 3.2 s standing,
 // and for a walk then 2 to 4 s forward and at least 2 s standing again.
 RobotRecording shaped_session(uint64_t * seed, bool walk)
@@ -602,8 +599,6 @@ RobotRecording shaped_session(uint64_t * seed, bool walk)
     return r;
   }
 }
-
-}  // namespace
 
 Tables synthetic_worlds(std::size_t worlds, std::size_t splits, int threads)
 {

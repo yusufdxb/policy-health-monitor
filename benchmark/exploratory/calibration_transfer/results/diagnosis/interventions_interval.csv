@@ -1,0 +1,4 @@
+change,change_from_frozen,lo,hi
+oracle_location,-0.012,-0.025,0.001
+oracle_scale,0.043,0.020,0.080
+oracle_location_and_scale,0.030,-0.001,0.063

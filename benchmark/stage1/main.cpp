@@ -49,7 +49,19 @@ int check(const std::string & root, const std::string & day, std::size_t number)
 {
   const auto p = phm_stage1::read_plan(root);
   const std::string name = phm_stage1::recording_name(p, day, number);
-  const auto bad = phm_stage1::check_recording(p, root + "/" + day + "/" + name);
+  const std::string path = root + "/" + day + "/" + name;
+  auto bad = phm_stage1::check_recording(p, path);
+  if (bad.empty()) {
+    const auto wrong =
+      phm_stage1::check_policy(phm_bench::load_policy(root + "/policy_mlp.npz"), path);
+    const auto copy = phm_stage1::find_copy(root, path);
+    if (!wrong.empty()) {
+      bad.push_back(wrong);
+    }
+    if (!copy.empty()) {
+      bad.push_back("repeats data of " + copy);
+    }
+  }
   for (const auto & b : bad) {
     std::printf("PROBLEM %s: %s\n", name.c_str(), b.c_str());
   }
@@ -83,6 +95,9 @@ int stop_rule(const std::string & root, int threads)
   const auto v = phm_stage1::stage1_rule(t1, t2);
   const auto fixed = [](double x, int digits) {return phm_core::fmt::fixed(x, digits);};
   std::string s = "quantity,A_calibrates_B,B_calibrates_A,pair\n";
+  // 0: derived from the fitting data, simulator policy only.
+  s += "existing_latent_limit,,," + phm_core::fmt::repr(p.latent_limit) + "\n";
+  s += "policy,,," + std::to_string(p.policy) + "\n";
   s += "candidate_false_alarms," + std::to_string(t1.candidate_events) + "," +
     std::to_string(t2.candidate_events) + "," + std::to_string(v.events) + "\n";
   s += "comparator_false_alarms," + std::to_string(t1.comparator_events) + "," +

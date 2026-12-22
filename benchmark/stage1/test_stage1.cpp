@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <string>
 #include <utility>
@@ -77,10 +78,63 @@ TEST_F(Stage1, NamesAndCyclesFollowThePlan)
   EXPECT_EQ(phm_stage1::recording_name(full, "p1B", 20), "p1B_c3_r20.npz");
   EXPECT_THROW(phm_stage1::recording_name(full, "p1B", 21), std::invalid_argument);
   EXPECT_THROW(phm_stage1::write_plan(root, full), std::runtime_error);  // fixed once
-  EXPECT_EQ(phm_stage1::read_plan(root).latent_limit, 0.0);  // the rehearsal derives its own
-  std::filesystem::create_directories(root + "/real");
-  phm_stage1::write_plan(root + "/real", full);
-  EXPECT_DOUBLE_EQ(phm_stage1::read_plan(root + "/real").latent_limit, 0.008572065182597335);
+}
+
+TEST_F(Stage1, PlanIsBoundToThePolicyAndItsLimit)
+{
+  EXPECT_EQ(phm_stage1::read_plan(root).latent_limit, 0.0);  // simulator policy
+  std::string text;
+  {
+    std::ifstream f(root + "/plan.csv");
+    text.assign(std::istreambuf_iterator<char>(f), {});
+  }
+  auto edited = text;
+  edited.replace(edited.find(",0.0,"), 5, ",0.008572065182597335,");
+  std::ofstream(root + "/plan.csv") << edited;
+  EXPECT_THROW(phm_stage1::read_plan(root), std::runtime_error);  // the limit of another policy
+  std::ofstream(root + "/plan.csv") << text;
+  EXPECT_NO_THROW(phm_stage1::read_plan(root));
+
+  auto other = phm_bench::synthetic_policy();
+  other.b[0][0] += 0.5;
+  phm_bench::save_policy(root + "/policy_mlp.npz", other);
+  EXPECT_THROW(phm_stage1::read_plan(root), std::runtime_error);  // file swapped
+  fs::remove(root + "/plan.csv");
+  EXPECT_THROW(phm_stage1::write_plan(root, plan), std::runtime_error);  // no limit derived for it
+}
+
+TEST_F(Stage1, LoggedActionsMustComeFromThePolicyFile)
+{
+  // A one-layer policy with an action head, and a log it did or did not write.
+  auto p = phm_bench::synthetic_policy();
+  EXPECT_EQ(phm_stage1::check_policy(p, file("p1A", 1)), "");  // no action head: cannot tell
+  p.w.push_back(phm_core::Matrix(phm_bench::kJoints, p.w.back().rows));
+  p.b.push_back(std::vector<double>(phm_bench::kJoints, 0.3));
+  p.action_head = true;
+  EXPECT_NE(phm_stage1::check_policy(p, file("p1A", 1)), "");
+  edit(
+    file("p1A", 1), [](auto & v, std::size_t &) {
+      std::fill(v["action"].begin(), v["action"].end(), 0.3);
+    });
+  EXPECT_EQ(phm_stage1::check_policy(p, file("p1A", 1)), "");
+}
+
+TEST_F(Stage1, CopiesAreFoundByContentAcrossDays)
+{
+  EXPECT_EQ(phm_stage1::find_copy(root, file("p1B", 1)), "");
+  fs::copy_file(file("p1A", 2), file("p1B", 1), fs::copy_options::overwrite_existing);
+  // Same samples in different bytes: other precision, other times, first second cut.
+  edit(
+    file("p1B", 1), [](auto & v, std::size_t & rows) {
+      for (auto & [name, x] : v) {
+        x.erase(x.begin(), x.begin() + 50 * (x.size() / rows));
+      }
+      rows -= 50;
+      for (double & t : v["t"]) {
+        t += 5000.0;
+      }
+    });
+  EXPECT_EQ(phm_stage1::find_copy(root, file("p1B", 1)), "p1A_c2_r02.npz");
 }
 
 TEST_F(Stage1, IntegrityCheckFindsWhatItShould)
@@ -196,7 +250,7 @@ TEST(Profile, KeepsToThePlanAndClosesItsPath)
 
 TEST_F(Stage1, TransferCountsMatchThePublishedSummary)
 {
-  const auto o = phm_stage1::run_transfer(phm_stage1::read_plan(root), root, "p1A", "p1B", 2);
+  const auto o = phm_stage1::run_transfer(plan, root, "p1A", "p1B", 2);
   const auto t = phm_stage1::read_transfer(o);
   EXPECT_NEAR(t.hours, 4 * 23.0 / 3600.0, 1e-4);
   // summary.csv holds the same mean, rounded to three decimals.

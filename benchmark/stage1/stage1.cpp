@@ -10,6 +10,7 @@
 #include <iterator>
 #include <set>
 #include <sstream>
+#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -33,6 +34,9 @@ namespace
 
 constexpr double kMaxTiltDeg = 25.0;
 constexpr double kMaxMissing = 0.01;
+// The walking policy of the October 2026 runs, for which the latent limit 0.008572 was set.
+constexpr uint64_t kOctoberPolicy = 12438601065625744303ull;
+constexpr double kMaxActionError = 0.02;  // median over ticks of the largest joint difference
 
 const std::vector<std::string> & day_keys()
 {
@@ -61,6 +65,34 @@ uint64_t content_hash(const std::string & path)
   return h;
 }
 
+// One hash per sensor sample of a recording.
+std::vector<uint64_t> sample_hashes(const std::string & path)
+{
+  const auto z = npy::load_npz(path);
+  std::vector<uint64_t> h;
+  for (const char * name : {"gyro", "q", "dq"}) {
+    const auto it = z.find(name);
+    if (it == z.end() || it->second.shape.size() != 2) {
+      return {};
+    }
+    const auto v = it->second.as_doubles();
+    const std::size_t cols = it->second.shape[1];
+    h.resize(it->second.shape[0], 1469598103934665603ull);
+    if (h.size() * cols != v.size()) {
+      return {};
+    }
+    for (std::size_t i = 0; i < v.size(); ++i) {
+      const float x = static_cast<float>(v[i]);
+      uint32_t bits;
+      std::memcpy(&bits, &x, sizeof(bits));
+      uint64_t & r = h[i / cols];
+      r = (r ^ bits) * 1099511628211ull;
+      r ^= r >> 29;
+    }
+  }
+  return h;
+}
+
 std::string day_dir(const std::string & root, const std::string & day) {return root + "/" + day;}
 
 // Days since 1970 for YYYY-MM-DD; throws on anything else.
@@ -81,15 +113,55 @@ long day_number(const std::string & date)
 }  // namespace
 
 // ---------------------------------------------------------------------------
+uint64_t policy_hash(const phm_bench::PolicyMlp & p)
+{
+  uint64_t h = 1469598103934665603ull;
+  const auto add = [&h](double v) {
+      const float f = static_cast<float>(v);
+      uint32_t bits;
+      std::memcpy(&bits, &f, sizeof(bits));
+      h = (h ^ bits) * 1099511628211ull;
+      h ^= h >> 29;
+    };
+  const auto all = [&add](const std::vector<double> & v) {
+      add(static_cast<double>(v.size()));
+      std::for_each(v.begin(), v.end(), add);
+    };
+  all(p.q0);
+  all(p.scale);
+  for (std::size_t i = 0; i < p.w.size(); ++i) {
+    all(p.w[i].data);
+    all(p.b[i]);
+  }
+  all(std::vector<double>(p.latent_layers.begin(), p.latent_layers.end()));
+  add(p.action_head ? 1.0 : 0.0);
+  return h;
+}
+
+double latent_limit_for(uint64_t policy)
+{
+  if (policy == kOctoberPolicy) {
+    return 0.008572065182597335;
+  }
+  if (policy == policy_hash(phm_bench::synthetic_policy())) {
+    return 0.0;
+  }
+  throw std::runtime_error(
+          "policy_mlp.npz holds a policy without a derived latent limit (" +
+          std::to_string(policy) + "); the existing detectors cannot judge it");
+}
+
 void write_plan(const std::string & root, const Plan & p)
 {
+  const uint64_t policy = policy_hash(phm_bench::load_policy(root + "/policy_mlp.npz"));
+  const double limit = latent_limit_for(policy);
   const std::string path = root + "/plan.csv";
   if (fs::exists(path)) {
     throw std::runtime_error("plan.csv exists; the plan is fixed before the first recording");
   }
   std::ofstream f(path);
-  f << "seconds,fit_cycle_1,fit_cycle_2,limit_cycle,latent_limit\n" << p.seconds << ',' << p.cycles[0] << ',' <<
-    p.cycles[1] << ',' << p.cycles[2] << ',' << phm_core::fmt::repr(p.latent_limit) << '\n';
+  f << "seconds,fit_cycle_1,fit_cycle_2,limit_cycle,latent_limit,policy\n" << p.seconds << ',' << p.cycles[0] << ',' <<
+    p.cycles[1] << ',' << p.cycles[2] << ',' << phm_core::fmt::repr(limit) << ',' << policy << '\n';
   if (!f) {
     throw std::runtime_error("cannot write " + path);
   }
@@ -103,11 +175,16 @@ Plan read_plan(const std::string & root)
   char c = 0;
   if (!std::getline(f, header) ||
     !(f >> p.seconds >> c >> p.cycles[0] >> c >> p.cycles[1] >> c >> p.cycles[2] >> c >>
-    p.latent_limit) ||
-    !(p.seconds > 0.0) || p.cycles[0] < 1 || p.cycles[1] < 1 || p.cycles[2] < 1 ||
-    !(p.latent_limit >= 0.0))
+    p.latent_limit >> c >> p.policy) ||
+    !(p.seconds > 0.0) || p.cycles[0] < 1 || p.cycles[1] < 1 || p.cycles[2] < 1)
   {
     throw std::runtime_error(root + "/plan.csv: missing or not a plan");
+  }
+  if (policy_hash(phm_bench::load_policy(root + "/policy_mlp.npz")) != p.policy) {
+    throw std::runtime_error("policy_mlp.npz is not the policy the plan was written for");
+  }
+  if (p.latent_limit != latent_limit_for(p.policy)) {
+    throw std::runtime_error("plan.csv: the latent limit is not the one derived for its policy");
   }
   return p;
 }
@@ -278,6 +355,73 @@ std::vector<std::string> check_recording(const Plan & p, const std::string & pat
   return bad;
 }
 
+std::string check_policy(const phm_bench::PolicyMlp & policy, const std::string & path)
+{
+  if (!policy.action_head) {
+    return "";
+  }
+  auto z = npy::load_npz(path);
+  std::map<std::string, std::vector<double>> v;
+  for (const char * name : {"gyro", "gravity", "cmd", "q", "dq", "action"}) {
+    v[name] = z.at(name).as_doubles();
+  }
+  const std::size_t ticks = v["action"].size() / kJoints;
+  std::vector<double> latent(policy.latent_dim());
+  std::vector<double> obs(9 + 3 * kJoints);
+  std::vector<double> action(kJoints);
+  std::vector<double> error;
+  for (std::size_t t = 1; t < ticks; ++t) {
+    for (std::size_t i = 0; i < 3; ++i) {
+      obs[i] = v["gyro"][3 * t + i];
+      obs[3 + i] = v["gravity"][3 * t + i];
+      obs[6 + i] = v["cmd"][3 * t + i];
+    }
+    for (std::size_t m = 0; m < kJoints; ++m) {
+      obs[9 + m] = v["q"][kJoints * t + m] - policy.q0[m];
+      obs[21 + m] = v["dq"][kJoints * t + m];
+      obs[33 + m] = v["action"][kJoints * (t - 1) + m];
+    }
+    policy.run(obs.data(), latent.data(), action.data());
+    double worst = 0.0;
+    for (std::size_t m = 0; m < kJoints; ++m) {
+      worst = std::max(worst, std::abs(action[m] - v["action"][kJoints * t + m]));
+    }
+    error.push_back(worst);
+  }
+  std::nth_element(error.begin(), error.begin() + static_cast<long>(error.size() / 2), error.end());
+  const double median = error[error.size() / 2];
+  return median <= kMaxActionError ? "" :
+         text("the policy file does not reproduce the logged actions (median error %.3f)", median);
+}
+
+std::string find_copy(const std::string & root, const std::string & path)
+{
+  const auto own = sample_hashes(path);
+  const std::set<uint64_t> mine(own.begin(), own.end());
+  for (const auto & day : fs::directory_iterator(root)) {
+    if (!day.is_directory()) {
+      continue;
+    }
+    for (const auto & e : fs::directory_iterator(day.path())) {
+      if (e.path().extension() != ".npz" || fs::equivalent(e.path(), path)) {
+        continue;
+      }
+      std::size_t shared = 0;
+      try {
+        for (uint64_t h : sample_hashes(e.path().string())) {
+          shared += mine.count(h);
+        }
+      } catch (const std::exception &) {
+        continue;  // unreadable: its own check says so
+      }
+      if (shared >= 5) {  // as in the evaluation's leakage check
+        return e.path().filename().string();
+      }
+    }
+  }
+  return "";
+}
+
 std::map<std::string, std::string> read_day_file(const std::string & path)
 {
   std::ifstream f(path);
@@ -300,7 +444,7 @@ std::vector<std::string> check_day(
 {
   std::vector<std::string> bad;
   std::set<std::string> expected;
-  std::map<uint64_t, std::string> seen;
+  const auto policy = phm_bench::load_policy(root + "/policy_mlp.npz");
   for (std::size_t i = 1; i <= p.recordings(); ++i) {
     const std::string name = recording_name(p, day, i);
     expected.insert(name);
@@ -309,12 +453,20 @@ std::vector<std::string> check_day(
       bad.push_back(name + ": missing");
       continue;
     }
-    for (const auto & b : check_recording(p, path)) {
+    const auto problems = check_recording(p, path);
+    for (const auto & b : problems) {
       bad.push_back(name + ": " + b);
     }
-    const auto [it, fresh] = seen.emplace(content_hash(path), name);
-    if (!fresh) {
-      bad.push_back(name + ": same content as " + it->second);
+    if (!problems.empty()) {
+      continue;
+    }
+    const std::string wrong = check_policy(policy, path);
+    if (!wrong.empty()) {
+      bad.push_back(name + ": " + wrong);
+    }
+    const std::string copy = find_copy(root, path);
+    if (!copy.empty()) {
+      bad.push_back(name + ": repeats data of " + copy);
     }
   }
   if (fs::is_directory(day_dir(root, day))) {
@@ -522,14 +674,11 @@ phm_bench::EvalOutput run_transfer(
 }
 
 // ---------------------------------------------------------------------------
-void write_rehearsal(Plan p, const std::string & root)
+void write_rehearsal(const Plan & p, const std::string & root)
 {
-  // The deployed limit belongs to the latent of the robot's policy. On another
-  // policy it alarms all the time, so the rehearsal derives its own.
-  p.latent_limit = 0.0;
   fs::create_directories(root);
-  write_plan(root, p);
   phm_bench::save_policy(root + "/policy_mlp.npz", phm_bench::synthetic_policy());
+  write_plan(root, p);
   const auto ticks = static_cast<std::size_t>(std::llround(p.seconds / kTick));
   uint64_t seed = 910000;
   for (const std::string day : {"p1A", "p1B"}) {
