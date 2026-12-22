@@ -9,6 +9,7 @@ runs repeated induced faults. Two tools turn the recorded trial into numbers and
 figures. Everything here is the colcon package `phm_go2` (C++).
 
 The results of the trials are in [docs/RESULTS.md](../../docs/RESULTS.md#on-a-real-robot). This page is how to reproduce it.
+The recorded sessions are private; the per-trial values of the 2026-10-06 session are in [docs/go2](../../docs/go2/README.md).
 
 ## Files
 
