@@ -48,6 +48,22 @@ struct Episode
   bool existing = false;
   bool existing_twin = false;
 };
+// Detected episodes of one recording per limit and fault cell, existing
+// detectors silent: enough for the registered mean over cells.
+struct CellCounts
+{
+  static constexpr std::size_t kCells = 60;
+  static constexpr int kSteps = 350;       // log2 limits from -3 to 4
+  static constexpr double kBottom = -3.0;
+  static constexpr double kWidth = 0.02;
+  std::array<int, kCells> n{};
+  std::array<std::vector<int16_t>, 2> hits{
+    std::vector<int16_t>((kSteps + 1) * kCells), std::vector<int16_t>((kSteps + 1) * kCells)};
+  void add(const std::vector<Episode> & episodes);
+  void accumulate();
+};
+constexpr std::size_t kMatched = 24;  // recordings with every registered onset
+
 struct World
 {
   std::vector<Scored> limit;
@@ -55,6 +71,7 @@ struct World
   std::vector<std::vector<Episode>> faults;  // of the first kFaulted test recordings
   std::vector<Scored> campaign;              // ten days of 20, for the pooled-day limits
   std::vector<Scored> longer;                // limit candidates of 120 s
+  std::vector<CellCounts> matched;           // of the first kMatched campaign recordings
   int grid_checked = 0;                      // grid against exact limits, recordings
   int grid_differs = 0;
 };
@@ -69,9 +86,16 @@ int exact_events(
 // All fault cells at one onset of one recording.
 std::vector<Episode> fault_episodes(
   phm_bench::DetectorBank & bank, const phm_bench::PolicyMlp & policy,
-  const phm_bench::RobotRecording & r, const std::vector<phm_bench::Trace> & clean, std::size_t onset,
+  const phm_bench::RobotRecording & r, const phm_core::StreamRecording & stream,
+  const std::vector<phm_bench::Trace> & clean, std::size_t onset,
   const std::function<uint64_t(std::size_t)> & seed_of_fault);
-World make_world(uint64_t seed);
+World make_world(uint64_t seed, bool matched = false);
+// The harness's onsets: the middle of every command phase long enough.
+std::vector<std::size_t> fault_onsets(const phm_core::Matrix & cmd);
+// Detection as registered, over 20 recordings drawn from the matched ones.
+double matched_detection(
+  const World & w, std::size_t d, double limit, const std::array<std::size_t, 20> & recordings,
+  const std::array<double, 20> & effect);
 // Candidate events of a recording at a limit; `silent` leaves the existing detectors out.
 int events_at(const Scored & s, double log2_limit, bool silent = false);
 // Mean over fault cells of detector d (0 candidate, 1 comparator); `effect`

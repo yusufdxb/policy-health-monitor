@@ -48,77 +48,6 @@ TEST(OrderStatistics, NormalQuantileInvertsTheDistribution)
   }
 }
 
-// One transfer of a campaign on disk through the simulator's own path.
-phm_sample_size::PairResult simulator_path(
-  const phm_stage1::Plan & plan, const std::string & root, const std::string & manifest,
-  std::size_t side, double * detection)
-{
-  namespace ss = phm_sample_size;
-  const auto data = phm_bench::load_dataset(root, manifest);
-  std::vector<phm_core::StreamRecording> fit;
-  std::vector<phm_core::StreamRecording> limit;
-  std::vector<const phm_bench::RobotRecording *> test;
-  for (const auto & r : data.recordings) {
-    if (r.split == phm_bench::Split::kEval) {
-      test.push_back(&r);
-    } else {
-      (r.split == phm_bench::Split::kFit ? fit : limit).push_back(
-        phm_bench::to_stream(r, data.policy));
-    }
-  }
-  phm_bench::EvalConfig cfg;
-  cfg.ood_threshold = plan.latent_limit;
-  phm_bench::DetectorBank bank(fit, {limit.front()}, cfg);  // its own threshold is not used
-  double top[2] = {-1e9, -1e9};
-  for (auto s : limit) {
-    s.group += " scored";
-    const auto x = ss::score_recording(bank.run(s), s.mode, false);
-    top[0] = std::max(top[0], x.top[3]);
-    top[1] = std::max(top[1], x.base);
-  }
-  ss::PairResult out;
-  double hit[2][60] = {};
-  double n[60] = {};
-  for (std::size_t i = 0; i < test.size(); ++i) {
-    const auto & r = *test[i];
-    const auto clean = bank.run(phm_bench::to_stream(r, data.policy));
-    out.candidate[side] += ss::exact_events(clean, 0, top[0], false);
-    out.comparator[side] += ss::exact_events(clean, 1, top[1], false);
-    std::size_t begin = ss::kWarm;  // the harness's onsets: the middle of each command phase
-    for (std::size_t t = begin + 1; t <= r.cmd.rows; ++t) {
-      if (t < r.cmd.rows && std::equal(r.cmd.row(t), r.cmd.row(t) + 3, r.cmd.row(t - 1))) {
-        continue;
-      }
-      const std::size_t onset = (begin + t) / 2;
-      if (t - begin >= 60 && r.cmd.rows - onset >= 40) {
-        for (const auto & e : ss::fault_episodes(
-            bank, data.policy, r, clean, onset,
-            [i](std::size_t f) {return 1000003ull * (i + 1) + 7919ull * (f + 1);}))
-        {
-          n[e.cell] += 1.0;
-          for (int d = 0; d < 2; ++d) {
-            hit[d][e.cell] += (e.peak[d] > top[d] || e.existing) &&
-              !(e.twin[d] > top[d] || e.existing_twin) ? 1.0 : 0.0;
-          }
-        }
-      }
-      begin = t;
-    }
-  }
-  double cells = 0.0;
-  detection[0] = detection[1] = 0.0;
-  for (int c = 0; c < 60; ++c) {
-    if (n[c] > 0.0) {
-      cells += 1.0;
-      detection[0] += hit[0][c] / n[c];
-      detection[1] += hit[1][c] / n[c];
-    }
-  }
-  detection[0] /= cells;
-  detection[1] /= cells;
-  return out;
-}
-
 TEST(Validation, SimulatorAndStage1AgreeOnIdenticalFiles)
 {
   std::string root = (std::filesystem::temp_directory_path() / "phm_ss_XXXXXX").string();
@@ -144,7 +73,7 @@ TEST(Validation, SimulatorAndStage1AgreeOnIdenticalFiles)
   const auto stage =
     phm_stage1::read_transfer(phm_stage1::run_transfer(plan, root, "p1A", "p1B", 2));
   double found[2];
-  auto pair = simulator_path(plan, root, "p1A_to_p1B.csv", 0, found);
+  auto pair = phm_sample_size::simulator_path(plan.latent_limit, root, "p1A_to_p1B.csv", 0, found);
   EXPECT_GT(stage.candidate_events, 0);  // not zero against zero
   EXPECT_GT(stage.comparator_events, 0);
   EXPECT_EQ(pair.candidate[0], stage.candidate_events);
@@ -155,6 +84,55 @@ TEST(Validation, SimulatorAndStage1AgreeOnIdenticalFiles)
   pair.gain = found[0] - found[1];
   EXPECT_EQ(phm_sample_size::decide({pair}).stop1, phm_stage1::stage1_rule(stage, stage).stop);
   std::filesystem::remove_all(root);
+}
+
+TEST(Validation, MatchedDetectionIsTheMeanOverCellsOfTheEpisodes)
+{
+  namespace ss = phm_sample_size;
+  ss::World w;
+  w.matched.resize(ss::kMatched);
+  phm_core::numpy_random::Generator g(4);
+  std::vector<std::vector<ss::Episode>> eps(ss::kMatched);
+  for (std::size_t r = 0; r < ss::kMatched; ++r) {
+    for (int k = 0; k < 300; ++k) {
+      ss::Episode e;
+      e.cell = static_cast<std::size_t>(g.random() * 60.0);
+      for (int d = 0; d < 2; ++d) {
+        e.peak[d] = 4.0 * g.random() - 2.0;
+        e.twin[d] = 4.0 * g.random() - 3.0;
+      }
+      eps[r].push_back(e);
+    }
+    w.matched[r].add(eps[r]);
+    w.matched[r].accumulate();
+  }
+  std::array<std::size_t, 20> recs;
+  std::array<double, 20> effect;
+  for (std::size_t i = 0; i < 20; ++i) {
+    recs[i] = (5 * i) % ss::kMatched;
+    effect[i] = 0.02 * static_cast<double>(i % 7);  // on the grid
+  }
+  const double limit = 0.42;
+  for (std::size_t d = 0; d < 2; ++d) {
+    double sum = 0.0;
+    double cells = 0.0;
+    for (std::size_t c = 0; c < 60; ++c) {
+      double hit = 0.0;
+      double n = 0.0;
+      for (std::size_t i = 0; i < 20; ++i) {
+        for (const auto & e : eps[recs[i]]) {
+          if (e.cell == c) {
+            const double l = limit - effect[i];
+            n += 1.0;
+            hit += e.peak[d] > l && !(e.twin[d] > l) ? 1.0 : 0.0;
+          }
+        }
+      }
+      sum += n > 0.0 ? hit / n : 0.0;
+      cells += n > 0.0 ? 1.0 : 0.0;
+    }
+    EXPECT_NEAR(ss::matched_detection(w, d, limit, recs, effect), sum / cells, 1e-12);
+  }
 }
 
 TEST(Validation, DecisionIsTheRegisteredOne)

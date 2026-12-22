@@ -174,6 +174,13 @@ would change, not the source.
 
 The bottleneck is the source whose removal lowers the rejection most, and the criterion that fails alone most often.
 
-**Precision.** 60 worlds, 20000 campaigns per cell: Monte Carlo standard error at most 0.004 at 0.20. Separately, a 95 percent interval from 200
-bootstrap samples of the worlds, because the bank is itself a sample. A design is called above or below 0.20 only if this interval excludes 0.20;
+**The metric is matched to the registered one first** (added after the review of PR #15, before any run of this section). So
+far each world had one fault onset on each of 10 recordings. The registered detection uses one onset in the middle of every
+command phase of at least 60 ticks, on all 20 test recordings. Each world now has 24 recordings with every such onset; a transfer draws
+20 of them with replacement and averages over the 60 fault cells as the harness does. Both versions are reported for the
+unswitched case. 8 pairs of days with 12x3 (rule carried over) are added to the designs.
+
+**Precision.** 48 worlds, 20000 campaigns per cell: Monte Carlo standard error at most 0.004 at 0.20. Separately, a 95 percent interval from 200
+bootstrap samples of the worlds, because the bank is itself a sample; this is
+the interval that counts. A design is called above or below 0.20 only if this interval excludes 0.20;
 otherwise it cannot be told apart.

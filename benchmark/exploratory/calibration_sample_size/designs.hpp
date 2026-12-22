@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstddef>
+#include <string>
 #include <vector>
 
 #include "bank.hpp"
@@ -43,6 +44,12 @@ struct Failed
   bool any() const {return pooled || transfers || detection || first_pair || small_gain;}
 };
 Failed failed_criteria(const std::vector<PairResult> & five_pairs);
+// One transfer of files on disk through the simulator's own path, with exact
+// limits, for comparison with phm_stage1. `detection` receives candidate and
+// comparator.
+PairResult simulator_path(
+  double latent_limit, const std::string & root, const std::string & manifest, std::size_t side,
+  double * detection);
 Tables compare_designs(const std::vector<World> & worlds, std::size_t campaigns, int threads);
 
 Tables decompose_rejection(const std::vector<World> & worlds, std::size_t campaigns, int threads);
