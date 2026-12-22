@@ -108,6 +108,71 @@ double chi_square(Generator & g, int df)
 
 }  // namespace
 
+std::array<double, 3> leave_one_session_out(
+  const std::vector<RobotRecording> & r, std::size_t splits)
+{
+  std::vector<std::string> order;
+  std::vector<StreamRecording> stream;
+  std::vector<bool> walk;
+  for (const auto & x : r) {
+    if (std::find(order.begin(), order.end(), x.session) == order.end()) {
+      order.push_back(x.session);
+    }
+    stream.push_back(judged_stream(x));
+    walk.push_back(
+      std::any_of(x.cmd.data.begin(), x.cmd.data.end(), [](double v) {return v != 0.0;}));
+  }
+  std::array<double, 2> alarmed{};
+  std::array<double, 2> total{};
+  double events = 0.0;
+  Generator g(17);
+  for (const auto & held : order) {
+    std::vector<std::string> others;
+    std::vector<bool> moving;
+    for (const auto & s : order) {
+      if (s == held) {
+        continue;
+      }
+      others.push_back(s);
+      bool m = false;
+      for (std::size_t i = 0; i < r.size(); ++i) {
+        m = m || (r[i].session == s && walk[i]);
+      }
+      moving.push_back(m);
+    }
+    const auto valid = phm_explore::valid_splits(moving);
+    for (std::size_t k = 0; k < splits; ++k) {
+      const uint64_t mask = valid[std::min(
+            valid.size() - 1, static_cast<std::size_t>(g.random() * static_cast<double>(valid.size())))];
+      Refs fit;
+      Refs limit;
+      for (std::size_t i = 0; i < r.size(); ++i) {
+        const auto at = std::find(others.begin(), others.end(), r[i].session);
+        if (at != others.end()) {
+          ((mask >> (at - others.begin()) & 1) != 0 ? fit : limit).push_back(&stream[i]);
+        }
+      }
+      Components parts(fit, 4);
+      const auto rule = phm_explore::make_rule(phm_explore::kFrozen, parts, fit, limit);
+      for (std::size_t i = 0; i < r.size(); ++i) {
+        if (r[i].session != held) {
+          continue;
+        }
+        std::vector<uint8_t> alarm;
+        for (double v : rule.ratio(parts.score(stream[i]), stream[i].mode)) {
+          alarm.push_back(v > 1.0 ? 1 : 0);
+        }
+        const double n = static_cast<double>(phm_bench::alarm_events(alarm, 0).size());
+        const std::size_t kind = walk[i] ? 0 : 1;
+        total[kind] += 1.0;
+        alarmed[kind] += n > 0.0 ? 1.0 : 0.0;
+        events += n;
+      }
+    }
+  }
+  return {alarmed[0] / total[0], alarmed[1] / total[1], events / std::max(1.0, alarmed[0] + alarmed[1])};
+}
+
 Tables recorded(const std::vector<RobotRecording> & recordings, int threads)
 {
   std::vector<std::string> order;
@@ -336,6 +401,9 @@ Tables recorded(const std::vector<RobotRecording> & recordings, int threads)
   line("standing: 10-06 minus 10-17, day and session together (log2)", s0.size() + later.size(), m0 - m1, 3);
   line("walking: total sd, recording and session together (log2)", moving.size(), std::sqrt(ssw / dw), 4);
   out["recorded_variance.csv"] = v.str();
+  const auto shape = leave_one_session_out(recordings, 8);
+  out["recorded_shape.csv"] = "data,walks_alarmed,stands_alarmed,events_per_alarmed_recording\nrecorded," +
+    fixed(shape[0], 3) + "," + fixed(shape[1], 3) + "," + fixed(shape[2], 2) + "\n";
   return out;
 }
 

@@ -130,11 +130,100 @@ std::size_t days_needed(double day, double cycle, std::size_t cycles, std::size_
   return 0;
 }
 
+// Probability that ten transfers of 20 recordings meet the January limits:
+// at most 19 events, and at most 3 in at least 8 transfers. The limit of each
+// transfer is the largest of cycles x m walks; a recording that alarms holds
+// 1 + geometric events with mean kappa. rho correlates recordings of one power
+// cycle, in the limit and in the test (cycles of 4, 4 and 12).
+double january_limits_met(
+  std::size_t cycles, std::size_t m, double rho, double kappa, int campaigns, uint64_t seed)
+{
+  Generator g(seed);
+  const double a = std::sqrt(rho);
+  const double b = std::sqrt(1.0 - rho);
+  const double n = static_cast<double>(cycles * m);
+  int met = 0;
+  for (int c = 0; c < campaigns; ++c) {
+    int total = 0;
+    int loud = 0;
+    for (int t = 0; t < 10; ++t) {
+      double limit = -1e9;
+      double p = 0.0;
+      if (rho > 0.0) {
+        for (std::size_t k = 0; k < cycles; ++k) {
+          const double shared = a * g.standard_normal();
+          for (std::size_t i = 0; i < m; ++i) {
+            limit = std::max(limit, shared + b * g.standard_normal());
+          }
+        }
+      } else {
+        p = 1.0 - std::pow(g.random(), 1.0 / n);  // exceedance of the largest of n
+      }
+      int events = 0;
+      double shared = 0.0;
+      for (int i = 0; i < 20; ++i) {
+        if (rho > 0.0 && (i == 0 || i == 4 || i == 8)) {
+          shared = a * g.standard_normal();
+        }
+        const bool alarm = rho > 0.0 ? shared + b * g.standard_normal() > limit : g.random() < p;
+        if (alarm) {
+          ++events;
+          while (g.random() < 1.0 - 1.0 / kappa) {
+            ++events;
+          }
+        }
+      }
+      total += events;
+      loud += events >= 4 ? 1 : 0;
+    }
+    met += total <= 19 && loud <= 2 ? 1 : 0;
+  }
+  return static_cast<double>(met) / campaigns;
+}
+
 }  // namespace
 
 Tables calculate()
 {
   Tables out;
+  const std::array<double, 5> kappas = {1.0, 1.29, 1.5, 1.77, 2.5};
+  const auto exceedance = [](double rate, double kappa) {return rate * 59.0 / 3600.0 / kappa;};
+  std::ostringstream e;
+  e << "data,events_per_alarmed_recording,rho,power_cycles,walks_per_cycle,walks,"
+    "confidence_rate_at_most_6_per_hour,confidence_rate_at_most_12_per_hour,"
+    "both_january_limits_met\n";
+  const std::array<std::array<std::size_t, 2>, 5> plans = {{
+    {{1, 12}}, {{3, 4}}, {{6, 4}}, {{8, 4}}, {{3, 12}}}};
+  for (double kappa : kappas) {
+    for (double rho : {0.0, 0.2, 0.5}) {
+      for (const auto & l : plans) {
+        e << "calculated," << fixed(kappa, 2) << ',' << fixed(rho, 1) << ',' << l[0] << ',' << l[1] <<
+          ',' << l[0] * l[1] << ',' <<
+          fixed(confidence_correlated(l[0], l[1], rho, exceedance(6.0, kappa)), 2) << ',' <<
+          fixed(confidence_correlated(l[0], l[1], rho, exceedance(12.0, kappa)), 2) << ',' <<
+          fixed(january_limits_met(l[0], l[1], rho, kappa, 10000, 51), 2) << '\n';
+      }
+    }
+  }
+  out["calculated_event_rate.csv"] = e.str();
+  std::ostringstream w;
+  w << "data,events_per_alarmed_recording,walks_95_percent_at_most_6_per_hour,"
+    "walks_95_percent_at_most_12_per_hour,walks_both_january_limits_80_percent,"
+    "walks_both_january_limits_95_percent\n";
+  for (double kappa : kappas) {
+    w << "calculated," << fixed(kappa, 2) << ',' <<
+      walks_for_confidence(exceedance(6.0, kappa), 0.95) << ',' <<
+      walks_for_confidence(exceedance(12.0, kappa), 0.95);
+    for (double target : {0.80, 0.95}) {
+      std::size_t n = 1;
+      while (january_limits_met(n, 1, 0.0, kappa, 10000, 52) < target) {
+        ++n;
+      }
+      w << ',' << n;
+    }
+    w << '\n';
+  }
+  out["calculated_event_rate_walks.csv"] = w.str();
   std::ostringstream n;
   n << "events_per_hour,recording_s,alarm_probability,walks_on_average,walks_90_percent,"
     "walks_95_percent,minutes_95_percent\n";

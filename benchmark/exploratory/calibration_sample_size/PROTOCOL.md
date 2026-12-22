@@ -71,3 +71,78 @@ sessions, injected faults) or **calculated** (no data). They are never pooled.
   across days minus within the day, with the same limits.
 - Robot time: 4.9 minutes per recording as in the January plan, and 5 minutes per extra power cycle, an
   assumption.
+
+## 5. Amendment after the review of PR #15, before the added runs
+
+The review's own numbers were known: without the simulator's existing detectors the false-alarm part of "keep" is
+met in 0.33, 0.30, 0.81 and 0.89 of campaigns for the frozen layout, B, C and D; 0.87 to 0.98 for pooled-day limits;
+0.97 for B with 120 s limit walks.
+
+- Section 4 is repeated with the existing detectors silent, as on the recorded data. Both versions are shown.
+- Options are compared on "both false-alarm limits of keep met after five pairs", 4000 campaigns each, 95 percent
+  bootstrap over the 24 worlds, existing detectors included and silent, cycle sd 0, 0.25, 0.5 without a day effect
+  and a day scale effect of 0.25 without a cycle effect. Detection is the mean without effects.
+- Added options: **B120**, B with the 12 limit walks 120 s long and everything else 60 s; **pooled**, every day
+  tested with a limit from the 108 limit walks of the other nine days, as the largest of them and at the
+  frozen level of 1/13 (the 101st of 108).
+- Pooled campaigns use one world and one detector for all ten days, fitted on 8 recordings, and 200 further
+  recordings of that world. The nine days would in fact also give more recordings to fit on.
+
+## 6. Amendment on the owner's request, before the added runs: the event rate itself
+
+"Reliable" above is about alarms per recording. The January criterion is events per hour, merged within 1 s,
+pooled over ten transfers, with at most 3 events in at least 8 of them. Added:
+
+- **Calculated, conditional on clustering.** kappa is the mean number of events in a recording that alarms, 1 plus a
+  geometric number. The event rate is kappa p / 59 s, so "at most 6 per hour" is p at most 0.0983 / kappa. For
+  kappa = 1, 1.29 (published recorded splits), 1.5, 1.77 and 2.5: confidence per calibration, and the probability that ten
+  independent transfers of 20 recordings meet both limits; for independent walks and for cycles of 4 or 12 with
+  correlation 0.2 and 0.5 in the limit and in the test recordings.
+- **Simulated full chain.** Frozen rule and event merging as they run, 60 s recordings that mix standing and walking, limit from
+  n recordings. A calibration's true rate is measured on 240 further recordings of its world (3.9 h). Reported: share of
+  calibrations at or under 6 and 12 per hour, both "keep" limits met over ten transfers, events per alarmed
+  recording, and how often the largest score falls in standing.
+- Any number of walks in the first version that does not survive as a statement on events per hour is withdrawn.
+
+## 7. Coarse comparison of designs, committed before running
+
+Non-blocking: the three-power-cycle schedule is adopted (amendment of 2026-12-21 to the January plan). This study only informs
+whether to go beyond stage 1. The registered criteria are applied as they are.
+
+**Truth.** The object under test is a detector with the calibration a design gives it. It has two separate properties, and
+neither implies the other:
+
+- *lambda*: long-run false-alarm events per hour (1 s merge) on days that did not calibrate, averaged over calibrations,
+  power cycles and days. This is what transfer means here.
+- *delta*: long-run mean detection minus the registered comparator's.
+
+Adequate: lambda at most 6 and delta at least 0.05 ("keep" allows 6 per hour; 0.05 is the smallest gain the decision names).
+Inadequate: lambda over 12 ("abandon"), or delta 0 or less ("not higher"). Everything between is an indifference zone. Grid: lambda 2, 4, 6, 9, 12,
+18, 24; delta 0, 0.05, 0.10. A state is reached by one constant added to the log2 candidate score of all test recordings, solved per
+design and scenario, and by moving the mean of the simulated gain; the spread between calibrations stays the design's
+own. Also run: the **native** state, nothing added.
+
+**Designs**, 8 fitting and 20 test recordings per day always; threshold recordings x power cycles: 12x1 (first registered), 12x3
+(adopted), 12x3 with 120 s threshold recordings, 24x6, 32x8, each with 5 pairs of days; 12x3 also with 3 and 8 pairs, where the rule is carried over
+(every pair won, 6 per hour pooled, at most 12 in 80 percent of the transfers) and is **not** the registered one.
+Threshold recordings beyond 12 a day only calibrate.
+
+**Scenarios**, sd of log2 score for power cycle / day: 0/0, 0.25/0, 0.5/0, 0/0.25. With a recording sd near 0.25 the first
+three are correlations of 0, 0.5 and 0.8 within a cycle. All assumed. Existing detectors silent and as simulated. Clustering is
+covered by section 6.
+
+**Outcomes.** Wrong rejection: not "keep" in an adequate state. Wrong acceptance: "keep" in an inadequate one. Stops after
+stages 1 and 2, expected hours. 2000 campaigns per cell, Monte Carlo standard error at most 0.011. **Adequately powered**: at lambda 4
+and delta 0.10 wrong rejection at most 0.20, and wrong acceptance at most 0.05 at lambda 18 and at delta 0, in scenarios 0/0 and
+0.25/0, existing detectors silent.
+
+**Cost.** 4.9 minutes per 60 s recording (5.9 for 120 s), 30 minutes setup per day, 5 minutes per power cycle beyond 3, 10 minutes per
+battery change, one per 12 recordings after the first 12. All but the first two are assumptions. Pairs interleaved, two days apart.
+
+**Narrower questions** in case the rule fails, from the same campaigns: (a) is detection higher than the comparator's in every pair;
+(b) is lambda under 12 per hour, by a one-sided 95 percent t bound over pairs.
+
+**Validation first.** (1) On identical files the simulator's path and `phm_stage1` must give the same events, detection and stage 1
+decision; the limit grid of the Monte Carlo is compared with exact limits. (2) Leave-one-session-out on 40 development-shaped synthetic
+worlds, 8 random splits per held-out session, against the same on the recorded data: alarm share of walks, of stands, and events per alarmed recording must lie
+inside the simulated range.

@@ -16,6 +16,8 @@
 #include "phm_core/format.hpp"
 #include "phm_core/numerics.hpp"
 #include "phm_core/numpy_random.hpp"
+#include "bank.hpp"
+#include "designs.hpp"
 #include "sample_size.hpp"
 
 namespace phm_sample_size
@@ -28,178 +30,6 @@ using phm_core::quantile;
 
 namespace
 {
-
-constexpr std::size_t kTicks = 3000;  // 60 s
-constexpr std::size_t kWarm = 50;
-constexpr std::size_t kHorizon = 100;
-constexpr std::size_t kLimit = 80;    // recordings per world
-constexpr std::size_t kTest = 40;
-constexpr std::size_t kFaulted = 10;  // of the test recordings
-const std::array<std::size_t, 4> kLengths = {500, 1000, 1500, 3000};
-constexpr int kGrid = 700;            // log2 limits from -6 to 8 in steps of 0.02
-constexpr double kStep = 0.02;
-constexpr double kLow = -6.0;
-
-struct Scored
-{
-  std::array<double, 4> top{};   // log2 of the largest fusion_all score in the first ticks
-  double base = 0.0;             // the same for fusion_baselines, whole recording
-  std::vector<uint8_t> events;   // candidate events (or existing) per log2 limit of the grid
-  int existing = 0;
-};
-struct Episode
-{
-  std::size_t cell = 0;
-  float peak[2];                 // log2, all and baselines
-  float twin[2];
-  bool existing = false;
-  bool existing_twin = false;
-};
-struct World
-{
-  std::vector<Scored> limit;
-  std::vector<Scored> test;
-  std::vector<std::vector<Episode>> faults;  // of the first kFaulted test recordings
-};
-
-double lg(double v) {return std::log2(std::max(v, 1e-6));}
-
-double largest(const std::vector<double> & v, std::size_t begin, std::size_t end)
-{
-  return lg(
-    *std::max_element(
-      v.begin() + static_cast<std::ptrdiff_t>(begin), v.begin() + static_cast<std::ptrdiff_t>(end)));
-}
-
-std::size_t index_of(const std::string & n)
-{
-  const auto & names = phm_bench::DetectorBank::names();
-  return static_cast<std::size_t>(std::find(names.begin(), names.end(), n) - names.begin());
-}
-
-World make_world(uint64_t seed)
-{
-  const auto policy = phm_bench::synthetic_policy();
-  const std::size_t all = index_of("fusion_all");
-  const std::size_t base = index_of("fusion_baselines");
-  const std::size_t existing = index_of("existing_combined");
-  std::vector<StreamRecording> fit;
-  for (std::size_t i = 0; i < 8; ++i) {
-    auto r = phm_bench::simulate_session(seed++, kTicks).recording;
-    r.session = i < 4 ? "fit1" : "fit2";
-    fit.push_back(phm_bench::to_stream(r, policy));
-  }
-  auto any = phm_bench::simulate_session(seed++, kTicks).recording;
-  phm_bench::DetectorBank bank(fit, {phm_bench::to_stream(any, policy)}, phm_bench::EvalConfig());
-  World w;
-  for (std::size_t i = 0; i < kLimit + kTest; ++i) {
-    const auto r = phm_bench::simulate_session(seed++, kTicks).recording;
-    const auto clean = bank.run(phm_bench::to_stream(r, policy));
-    Scored s;
-    for (std::size_t k = 0; k < kLengths.size(); ++k) {
-      s.top[k] = largest(clean[all].score, kWarm, kLengths[k]);
-    }
-    s.base = largest(clean[base].score, kWarm, kTicks);
-    s.existing = static_cast<int>(phm_bench::alarm_events(clean[existing].alarm, kWarm).size());
-    if (i < kLimit) {
-      w.limit.push_back(std::move(s));
-      continue;
-    }
-    std::vector<uint8_t> alarm(kTicks);
-    for (int g = 0; g < kGrid; ++g) {
-      const double l = std::exp2(kLow + g * kStep);
-      for (std::size_t t = 0; t < kTicks; ++t) {
-        alarm[t] = clean[all].score[t] > l || clean[existing].alarm[t] != 0 ? 1 : 0;
-      }
-      s.events.push_back(
-        static_cast<uint8_t>(std::min<std::size_t>(255, phm_bench::alarm_events(alarm, kWarm).size())));
-    }
-    w.test.push_back(std::move(s));
-    if (w.faults.size() >= kFaulted) {
-      continue;
-    }
-    Generator g(seed);
-    const std::size_t onset = 500 + static_cast<std::size_t>(g.random() * 2000.0);
-    const std::size_t end = onset + kHorizon;
-    std::vector<Episode> eps;
-    std::size_t cell = 0;
-    const auto & specs = phm_bench::fault_specs();
-    for (std::size_t f = 0; f < specs.size(); ++f) {
-      if (specs[f].exact_hold || specs[f].synthetic_only) {
-        continue;
-      }
-      for (double v : specs[f].severities) {
-        phm_bench::RobotRecording bad;
-        bad.session = r.session;
-        bad.x = r.x.slice_rows(0, end);
-        bad.gravity = r.gravity.slice_rows(0, end);
-        bad.cmd = r.cmd.slice_rows(0, end);
-        bad.action = r.action.slice_rows(0, end);
-        if (phm_explore::inject(bad.x, {specs[f].name, v, onset, end, 7919ull * (f + 1) + seed})) {
-          const auto h = bank.run(phm_bench::to_stream(bad, policy));
-          Episode e;
-          e.cell = cell;
-          e.peak[0] = static_cast<float>(largest(h[all].score, onset, end));
-          e.peak[1] = static_cast<float>(largest(h[base].score, onset, end));
-          e.twin[0] = static_cast<float>(largest(clean[all].score, onset - 1, end));
-          e.twin[1] = static_cast<float>(largest(clean[base].score, onset - 1, end));
-          for (std::size_t t = onset - 1; t < end; ++t) {
-            e.existing = e.existing || (t >= onset && h[existing].alarm[t] != 0);
-            e.existing_twin = e.existing_twin || clean[existing].alarm[t] != 0;
-          }
-          eps.push_back(e);
-        }
-        ++cell;
-      }
-    }
-    w.faults.push_back(std::move(eps));
-  }
-  return w;
-}
-
-int events_at(const Scored & s, double log2_limit)
-{
-  const int g = static_cast<int>(std::lround((log2_limit - kLow) / kStep));
-  return s.events[static_cast<std::size_t>(std::max(0, std::min(kGrid - 1, g)))];
-}
-
-// Mean over fault cells, detector `d` or the existing ones; `effect` is the
-// log2 score multiplier of each faulted recording.
-double detection(
-  const World & w, std::size_t d, double limit, const std::function<double(std::size_t)> & effect)
-{
-  std::array<double, 60> hit{};
-  std::array<double, 60> n{};
-  for (std::size_t i = 0; i < w.faults.size(); ++i) {
-    const double l = limit - effect(i);
-    for (const auto & e : w.faults[i]) {
-      n[e.cell] += 1.0;
-      hit[e.cell] += (e.peak[d] > l || e.existing) && !(e.twin[d] > l || e.existing_twin) ? 1.0 : 0.0;
-    }
-  }
-  double s = 0.0;
-  double cells = 0.0;
-  for (std::size_t c = 0; c < n.size(); ++c) {
-    if (n[c] > 0.0) {
-      s += hit[c] / n[c];
-      cells += 1.0;
-    }
-  }
-  return s / cells;
-}
-
-std::vector<std::size_t> sample(Generator & g, std::size_t from, std::size_t n)
-{
-  std::vector<std::size_t> v(from);
-  for (std::size_t i = 0; i < from; ++i) {
-    v[i] = i;
-  }
-  for (std::size_t i = 0; i < n; ++i) {
-    std::swap(v[i], v[i + std::min(from - i - 1, static_cast<std::size_t>(g.random() * static_cast<double>(from - i)))]);
-  }
-  v.resize(n);
-  return v;
-}
 
 double no_effect(std::size_t) {return 0.0;}
 
@@ -442,7 +272,8 @@ struct Effect
   double size;
 };
 
-void stage_one(const std::vector<World> & worlds, std::size_t stages, int threads, Tables * out)
+void stage_one(
+  const std::vector<World> & worlds, std::size_t stages, int threads, bool silent, Tables * out)
 {
   const std::vector<Layout> layouts = {
     {"frozen: one cycle of 12", {12}, 0.0},
@@ -540,7 +371,7 @@ void stage_one(const std::vector<World> & worlds, std::size_t stages, int thread
           const auto test = sample(g, kTest, 20);
           for (std::size_t i = 0; i < 20; ++i) {
             const Scored & t = a.world->test[test[i]];
-            const int e = events_at(t, limit - effect_of(i));
+            const int e = events_at(t, limit - effect_of(i), silent);
             pair.candidate[k] += e;
             pair.alarmed[k] += e > 0 ? 1 : 0;
           }
@@ -559,8 +390,8 @@ void stage_one(const std::vector<World> & worlds, std::size_t stages, int thread
           }
           if (s < kDetectionStages) {
             const auto spread = [&](std::size_t i) {return effect_of(2 * i);};
-            found[0] += detection(*a.world, 0, limit, spread);
-            found[1] += detection(*a.world, 1, base, spread);
+            found[0] += detection(*a.world, 0, limit, spread, silent);
+            found[1] += detection(*a.world, 1, base, spread, silent);
           }
         }
         const int events = pair.candidate[0] + pair.candidate[1];
@@ -645,9 +476,328 @@ void stage_one(const std::vector<World> & worlds, std::size_t stages, int thread
       }
     }
   }
-  (*out)["stage1_stop.csv"] = o.str();
-  (*out)["stage1_day_or_cycle.csv"] = t.str();
+  const std::string suffix = silent ? "_existing_silent.csv" : ".csv";
+  (*out)["stage1_stop" + suffix] = o.str();
+  (*out)["stage1_day_or_cycle" + suffix] = t.str();
   (*out)["stage1_layouts.csv"] = m.str();
+}
+
+// How often five pairs meet both false-alarm limits of "keep", for the layouts
+// above and the options added after review.
+struct Option
+{
+  const char * name;
+  std::vector<std::size_t> limit_cycles;
+  bool longer;                // 120 s limit walks
+  int pooled;                 // 0 no, 1 largest of 108, 2 the 101st
+  double extra_minutes_per_day;
+};
+
+struct Case
+{
+  double cycle_sd;
+  double day_sd;
+};
+
+double keep_share(
+  const std::vector<World> & worlds, const std::vector<std::size_t> & use, const Option & o,
+  const Case & c, bool silent, std::size_t campaigns, uint64_t seed)
+{
+  Generator g(seed);
+  const auto world = [&]() {
+      return use[std::min(
+                 use.size() - 1, static_cast<std::size_t>(g.random() * static_cast<double>(use.size())))];
+    };
+  struct Day
+  {
+    std::size_t world;
+    double day;
+    std::array<double, 5> test;       // effect of recordings 4 by 4
+    std::vector<double> limit;
+  };
+  const auto draw_day = [&](std::size_t w) {
+      Day d{w, c.day_sd * g.standard_normal(), {}, {}};
+      d.test[0] = c.cycle_sd * g.standard_normal();
+      d.test[1] = c.cycle_sd * g.standard_normal();
+      for (std::size_t k = 0; k < o.limit_cycles.size(); ++k) {
+        d.limit.push_back(c.cycle_sd * g.standard_normal());
+      }
+      for (std::size_t k = 0; k < 3; ++k) {
+        d.test[2 + k] = d.limit[o.limit_cycles.size() == 1 ? 0 : k];
+      }
+      return d;
+    };
+  double met = 0.0;
+  for (std::size_t n = 0; n < campaigns; ++n) {
+    std::vector<phm_explore::JanuaryPair> pairs(5);
+    if (o.pooled != 0) {
+      const std::size_t w = world();
+      const auto recs = sample(g, kCampaign, kCampaign);  // 20 a day: 8, then the 12 limit walks
+      std::vector<Day> days;
+      for (std::size_t d = 0; d < 10; ++d) {
+        days.push_back(draw_day(w));
+      }
+      const auto score = [&](std::size_t d, std::size_t i) {
+          return worlds[w].campaign[recs[20 * d + i]].top[3] + days[d].day + days[d].test[i / 4];
+        };
+      for (std::size_t d = 0; d < 10; ++d) {
+        std::vector<double> v;
+        for (std::size_t other = 0; other < 10; ++other) {
+          for (std::size_t i = 8; other != d && i < 20; ++i) {
+            v.push_back(score(other, i));
+          }
+        }
+        std::sort(v.begin(), v.end());
+        const double limit = v[o.pooled == 1 ? 107 : 100];
+        for (std::size_t i = 0; i < 20; ++i) {
+          pairs[d / 2].candidate[d % 2] += events_at(
+            worlds[w].campaign[recs[20 * d + i]], limit - days[d].day - days[d].test[i / 4], silent);
+        }
+      }
+    } else {
+      for (auto & pair : pairs) {
+        const std::array<Day, 2> day = {draw_day(world()), draw_day(world())};
+        for (std::size_t k = 0; k < 2; ++k) {
+          const World & w = worlds[day[k].world];
+          const auto & pool = o.longer ? w.longer : w.limit;
+          std::size_t total = 0;
+          for (std::size_t m : o.limit_cycles) {
+            total += m;
+          }
+          const auto recs = sample(g, pool.size(), total);
+          double limit = -1e9;
+          std::size_t used = 0;
+          for (std::size_t m = 0; m < o.limit_cycles.size(); ++m) {
+            for (std::size_t i = 0; i < o.limit_cycles[m]; ++i, ++used) {
+              limit = std::max(limit, pool[recs[used]].top[3] + day[k].limit[m] + day[k].day);
+            }
+          }
+          const auto test = sample(g, kTest, 20);
+          for (std::size_t i = 0; i < 20; ++i) {
+            pair.candidate[k] += events_at(
+              w.test[test[i]], limit - day[1 - k].day - day[1 - k].test[i / 4], silent);
+          }
+        }
+      }
+    }
+    met += phm_explore::january_decision(pairs).alarms_ok ? 1.0 / static_cast<double>(campaigns) : 0.0;
+  }
+  return met;
+}
+
+// Mean detection without effects, candidate and comparator.
+std::array<Bounds, 2> option_detection(const std::vector<World> & worlds, const Option & o, bool silent)
+{
+  std::array<std::vector<double>, 2> by_world;
+  for (std::size_t w = 0; w < worlds.size(); ++w) {
+    Generator g(800 + w);
+    const World & x = worlds[w];
+    const auto & pool = o.pooled != 0 ? x.campaign : o.longer ? x.longer : x.limit;
+    std::size_t total = 0;
+    for (std::size_t m : o.limit_cycles) {
+      total += m;
+    }
+    total = o.pooled != 0 ? 108 : total;
+    const std::size_t rank = o.pooled == 2 ? 101 : total;
+    std::array<double, 2> sum{};
+    constexpr int kRounds = 200;
+    for (int k = 0; k < kRounds; ++k) {
+      std::vector<double> all;
+      std::vector<double> base;
+      for (std::size_t i : sample(g, pool.size(), total)) {
+        all.push_back(pool[i].top[3]);
+        base.push_back(pool[i].base);
+      }
+      std::sort(all.begin(), all.end());
+      std::sort(base.begin(), base.end());
+      sum[0] += detection(x, 0, all[rank - 1], no_effect, silent) / kRounds;
+      sum[1] += detection(x, 1, base[rank - 1], no_effect, silent) / kRounds;
+    }
+    by_world[0].push_back(sum[0]);
+    by_world[1].push_back(sum[1]);
+  }
+  return {over_worlds(by_world[0]), over_worlds(by_world[1])};
+}
+
+// The frozen rule judged by what January counts: events per hour.
+void event_rate(const std::vector<World> & worlds, Tables * out)
+{
+  constexpr int kRounds = 200;
+  std::ostringstream o;
+  o << "data,existing_detectors,walks_setting_limit,events_per_hour,lo,hi,calibrations_at_most_6,lo,hi,"
+    "calibrations_at_most_12,lo,hi,both_january_limits_met,lo,hi,events_per_alarmed_recording\n";
+  for (const bool silent : {true, false}) {
+    for (std::size_t n : {1, 2, 3, 5, 8, 12, 16, 20, 24, 31, 38, 53, 80}) {
+      std::vector<double> rate(worlds.size());
+      std::vector<double> six(worlds.size());
+      std::vector<double> twelve(worlds.size());
+      double events = 0.0;
+      double alarmed = 0.0;
+      std::vector<std::vector<double>> limits(worlds.size());
+      for (std::size_t w = 0; w < worlds.size(); ++w) {
+        Generator g(7000 + 100 * n + w);
+        for (int k = 0; k < kRounds; ++k) {
+          double limit = -1e9;
+          for (std::size_t i : sample(g, kLimit, n)) {
+            limit = std::max(limit, worlds[w].limit[i].top[3]);
+          }
+          limits[w].push_back(limit);
+          double count = 0.0;
+          for (const auto * set : {&worlds[w].test, &worlds[w].campaign}) {
+            for (const auto & r : *set) {
+              const int e = events_at(r, limit, silent);
+              count += e;
+              alarmed += e > 0 ? 1.0 : 0.0;
+            }
+          }
+          events += count;
+          const double hourly = count / (static_cast<double>(kTest + kCampaign) * 59.0 / 3600.0);
+          rate[w] += hourly / kRounds;
+          six[w] += hourly <= 6.0 ? 1.0 / kRounds : 0.0;
+          twelve[w] += hourly <= 12.0 ? 1.0 / kRounds : 0.0;
+        }
+      }
+      // Ten independent transfers, each from its own world and calibration.
+      const auto met = [&](const std::vector<std::size_t> & use, int campaigns, uint64_t seed) {
+          Generator g(seed);
+          const auto pick = [&g](std::size_t k) {
+              return std::min(k - 1, static_cast<std::size_t>(g.random() * static_cast<double>(k)));
+            };
+          double share = 0.0;
+          for (int c = 0; c < campaigns; ++c) {
+            std::vector<phm_explore::JanuaryPair> pairs(5);
+            for (std::size_t t = 0; t < 10; ++t) {
+              const std::size_t w = use[pick(use.size())];
+              const double limit = limits[w][pick(kRounds)];
+              for (std::size_t i : sample(g, kCampaign, 20)) {
+                pairs[t / 2].candidate[t % 2] += events_at(worlds[w].campaign[i], limit, silent);
+              }
+            }
+            share += phm_explore::january_decision(pairs).alarms_ok ? 1.0 / campaigns : 0.0;
+          }
+          return share;
+        };
+      std::vector<std::size_t> every(worlds.size());
+      for (std::size_t i = 0; i < every.size(); ++i) {
+        every[i] = i;
+      }
+      std::vector<double> boot;
+      Generator g(42);
+      for (uint64_t b = 0; b < 200; ++b) {
+        auto use = every;
+        for (auto & x : use) {
+          x = std::min(
+            every.size() - 1,
+            static_cast<std::size_t>(g.random() * static_cast<double>(every.size())));
+        }
+        boot.push_back(met(use, 300, 100 + b));
+      }
+      o << "synthetic," << (silent ? "silent" : "included") << ',' << n << ',' <<
+        text(over_worlds(rate), 1) << ',' << text(over_worlds(six), 2) << ',' <<
+        text(over_worlds(twelve), 2) << ',' << fixed(met(every, 4000, 99), 2) << ',' <<
+        fixed(quantile(boot, 0.025), 2) << ',' << fixed(quantile(boot, 0.975), 2) << ',' <<
+        fixed(events / alarmed, 2) << '\n';
+    }
+  }
+  (*out)["synthetic_event_rate.csv"] = o.str();
+
+  double standing = 0.0;
+  double setting = 0.0;
+  double sets = 0.0;
+  for (const auto & w : worlds) {
+    for (std::size_t i = 0; i < kCampaign; ++i) {
+      standing += w.campaign[i].standing ? 1.0 : 0.0;
+    }
+    for (std::size_t first = 0; first + 12 <= kCampaign; first += 12) {
+      const auto top = std::max_element(
+        w.campaign.begin() + static_cast<std::ptrdiff_t>(first),
+        w.campaign.begin() + static_cast<std::ptrdiff_t>(first + 12),
+        [](const Scored & a, const Scored & b) {return a.top[3] < b.top[3];});
+      setting += top->standing ? 1.0 : 0.0;
+      sets += 1.0;
+    }
+  }
+  std::ostringstream s;
+  s << "data,quantity,share\nsynthetic,largest score of a recording falls in standing," <<
+    fixed(standing / static_cast<double>(worlds.size() * kCampaign), 2) <<
+    "\nsynthetic,limit from 12 recordings is set while standing," << fixed(setting / sets, 2) << '\n';
+  (*out)["synthetic_standing_share.csv"] = s.str();
+}
+
+void options(const std::vector<World> & worlds, std::size_t campaigns, int threads, Tables * out)
+{
+  const std::vector<Option> all = {
+    {"frozen", {12}, false, 0, 0.0},
+    {"B", {4, 4, 4}, false, 0, 10.0},
+    {"C", {4, 4, 4, 4, 4, 4}, false, 0, 12 * 4.9 + 25.0},
+    {"D", {4, 4, 4, 4, 4, 4, 4, 4}, false, 0, 20 * 4.9 + 35.0},
+    {"B120", {4, 4, 4}, true, 0, 10.0 + 12.0},
+    {"frozen + pooled days, largest", {12}, false, 1, 0.0},
+    {"B + pooled days, largest", {4, 4, 4}, false, 1, 10.0},
+    {"B + pooled days, level 1/13", {4, 4, 4}, false, 2, 10.0}};
+  const std::vector<Case> cases = {{0.0, 0.0}, {0.25, 0.0}, {0.5, 0.0}, {0.0, 0.25}};
+  std::vector<std::string> rows(all.size() * cases.size() * 2);
+  std::vector<std::size_t> every(worlds.size());
+  for (std::size_t i = 0; i < every.size(); ++i) {
+    every[i] = i;
+  }
+  phm_explore::parallel_for(
+    rows.size(), threads, [&](std::size_t job) {
+      const Option & o = all[job / (2 * cases.size())];
+      const Case & c = cases[job / 2 % cases.size()];
+      const bool silent = job % 2 == 1;
+      const double value = keep_share(worlds, every, o, c, silent, campaigns, 77 + job % 8);
+      Generator g(41);
+      std::vector<double> boot;
+      for (uint64_t b = 0; b < 200; ++b) {
+        std::vector<std::size_t> use(worlds.size());
+        for (auto & w : use) {
+          w = std::min(
+            worlds.size() - 1,
+            static_cast<std::size_t>(g.random() * static_cast<double>(worlds.size())));
+        }
+        boot.push_back(
+          keep_share(worlds, use, o, c, silent, std::max<std::size_t>(1, campaigns / 10), 9000 + b));
+      }
+      const auto d = option_detection(worlds, o, silent);
+      std::ostringstream r;
+      r << "synthetic," << o.name << ',' << (silent ? "silent" : "included") << ',' <<
+        fixed(c.cycle_sd, 2) << ',' << fixed(c.day_sd, 2) << ',' << fixed(value, 2) << ',' <<
+        fixed(quantile(boot, 0.025), 2) << ',' << fixed(quantile(boot, 0.975), 2) << ',' <<
+        text(d[0], 3) << ',' << fixed(d[1].value, 3) << ',' << fixed(o.extra_minutes_per_day, 0) << ',' <<
+        fixed(o.extra_minutes_per_day / 30.0, 1) << '\n';
+      rows[job] = r.str();
+    });
+  std::string s = "data,option,existing_detectors,cycle_sd_log2,day_scale_sd_log2,keep_alarm_limits_met,lo,hi,"
+    "detection,lo,hi,comparator_detection,extra_minutes_per_day,extra_hours_per_pair\n";
+  for (const auto & r : rows) {
+    s += r;
+  }
+  (*out)["options_keep.csv"] = s;
+
+  // Events per recording that alarms, with the limit from 12 walks.
+  std::ostringstream e;
+  e << "data,existing_detectors,events_per_alarmed_recording\n";
+  for (const bool silent : {false, true}) {
+    double events = 0.0;
+    double alarmed = 0.0;
+    for (std::size_t w = 0; w < worlds.size(); ++w) {
+      Generator g(300 + w);
+      for (int k = 0; k < 200; ++k) {
+        double limit = -1e9;
+        for (std::size_t i : sample(g, kLimit, 12)) {
+          limit = std::max(limit, worlds[w].limit[i].top[3]);
+        }
+        for (const auto & t : worlds[w].test) {
+          const int n = events_at(t, limit, silent);
+          events += n;
+          alarmed += n > 0 ? 1.0 : 0.0;
+        }
+      }
+    }
+    e << "synthetic," << (silent ? "silent" : "included") << ',' << fixed(events / alarmed, 2) << '\n';
+  }
+  (*out)["synthetic_events_per_alarm.csv"] = e.str();
 }
 
 }  // namespace
@@ -660,7 +810,45 @@ Tables synthetic(std::size_t count, std::size_t stages, int threads)
   Tables out;
   learning_curve(worlds, &out);
   tails(worlds, &out);
-  stage_one(worlds, stages, threads, &out);
+  stage_one(worlds, stages, threads, false, &out);
+  stage_one(worlds, stages, threads, true, &out);
+  event_rate(worlds, &out);
+  for (const auto & [name, table] : compare_designs(worlds, std::max<std::size_t>(1, stages / 5), threads)) {
+    out[name] = table;
+  }
+  // Validation: development-shaped worlds, and the limit grid.
+  std::vector<std::array<double, 3>> shape(std::max<std::size_t>(2, count * 5 / 3));
+  phm_explore::parallel_for(
+    shape.size(), threads, [&](std::size_t i) {
+      uint64_t seed = 80000000ull + 100000ull * i;
+      std::vector<phm_bench::RobotRecording> r;
+      for (std::size_t s = 0; s < 8; ++s) {
+        r.push_back(phm_explore::shaped_session(&seed, s % 2 == 1));
+      }
+      shape[i] = leave_one_session_out(r, 8);
+    });
+  std::ostringstream v;
+  v << "data,quantity,worlds,lo,median,hi\n";
+  const std::array<const char *, 3> quantity = {
+    "walks_alarmed", "stands_alarmed", "events_per_alarmed_recording"};
+  for (std::size_t q = 0; q < 3; ++q) {
+    std::vector<double> x;
+    for (const auto & w : shape) {
+      x.push_back(w[q]);
+    }
+    v << "synthetic," << quantity[q] << ',' << x.size() << ',' << fixed(quantile(x, 0.025), 3) << ',' <<
+      fixed(quantile(x, 0.5), 3) << ',' << fixed(quantile(x, 0.975), 3) << '\n';
+  }
+  int checked = 0;
+  int differs = 0;
+  for (const auto & w : worlds) {
+    checked += w.grid_checked;
+    differs += w.grid_differs;
+  }
+  v << "synthetic,recordings_where_the_limit_grid_changes_the_count," << count << ",," <<
+    fixed(static_cast<double>(differs) / checked, 4) << ",\n";
+  out["synthetic_shape.csv"] = v.str();
+  options(worlds, std::max<std::size_t>(1, stages * 2 / 5), threads, &out);
   // What one unit of the effects means.
   std::vector<double> sd;
   double per_alarm = 0.0;

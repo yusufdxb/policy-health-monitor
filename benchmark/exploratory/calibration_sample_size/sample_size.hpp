@@ -4,6 +4,7 @@
 #ifndef CALIBRATION_SAMPLE_SIZE__SAMPLE_SIZE_HPP_
 #define CALIBRATION_SAMPLE_SIZE__SAMPLE_SIZE_HPP_
 
+#include <array>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -32,6 +33,10 @@ double normal_quantile(double p);
 
 Tables calculate();                                                      // no data
 Tables recorded(const std::vector<phm_bench::RobotRecording> & r, int threads);
+// Alarm shares and events per alarmed recording, leaving one session out with
+// `splits` random splits each: {walks, stands, events per alarm}.
+std::array<double, 3> leave_one_session_out(
+  const std::vector<phm_bench::RobotRecording> & r, std::size_t splits);
 Tables synthetic(std::size_t worlds, std::size_t stages, int threads);   // curve and stage 1
 
 }  // namespace phm_sample_size
