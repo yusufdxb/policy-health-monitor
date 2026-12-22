@@ -738,6 +738,12 @@ bool set_aside(const std::string & day)
   return day.find('/') != std::string::npos;
 }
 
+// Stopped trials and refused exports share the boot of their cycle.
+bool aside_from_day(const std::string & day)
+{
+  return day.find("/stopped") != std::string::npos || day.find("/refused") != std::string::npos;
+}
+
 const Indexed * find(
   const std::vector<Indexed> & all, const std::string & day, const std::string & name)
 {
@@ -760,8 +766,8 @@ std::string find_copy(
   }
   const std::set<uint64_t> mine(own->samples.begin(), own->samples.end());
   for (const auto & x : all) {
-    if (&x == own) {
-      continue;
+    if (&x == own || x.day == day + "/refused") {
+      continue;  // an earlier export of the same trial, see accept_trial()
     }
     std::size_t shared = 0;
     for (uint64_t h : x.samples) {
@@ -793,7 +799,7 @@ std::vector<std::string> check_power_cycle(
   const std::size_t mine = number_of.at(name);
   try {
     for (const auto & x : all) {
-      if (&x == own || x.day.find("stopped") != std::string::npos) {
+      if (&x == own || aside_from_day(x.day)) {
         continue;  // a stopped trial shares the boot of its cycle
       }
       for (const char * key : {"controller", "config_sha256"}) {
@@ -841,7 +847,10 @@ std::vector<std::string> preflight(
     return bad;
   }
   const std::string cycle = cycle_of(p, number);
-  bad = day_file_problems(root, day, day == "p1A" ? "" : "p1A");
+  // Day A comes first, unless it had to be repeated after day B.
+  const std::string other = day == "p1A" ? "p1B" : "p1A";
+  const bool other_done = fs::exists(day_dir(root, other) + "/seal.csv");
+  bad = day_file_problems(root, day, other_done ? other : day == "p1A" ? "" : "p1A");
   if (day != "p1A") {
     try {
       require_sealed(p, root, "p1A");
@@ -850,7 +859,7 @@ std::vector<std::string> preflight(
     }
   }
   for (const auto & x : index_campaign(root)) {
-    if (x.day.find("stopped") != std::string::npos) {
+    if (aside_from_day(x.day)) {
       continue;
     }
     for (const char * key : {"controller", "config_sha256"}) {
@@ -984,8 +993,8 @@ std::vector<std::string> day_file_problems(
       if (r.count("firmware") == 0 || r.at("firmware") != d.at("firmware")) {
         bad.push_back("day.csv: firmware differs from " + reference);
       }
-      if (r.count("date") == 0 || number - day_number(r.at("date")) < 2) {
-        bad.push_back("day.csv: must be at least two calendar days after " + reference);
+      if (r.count("date") == 0 || std::abs(number - day_number(r.at("date"))) < 2) {
+        bad.push_back("day.csv: must be at least two calendar days from " + reference);
       }
     }
   } catch (const std::exception & e) {
@@ -1149,9 +1158,34 @@ DayState day_state(const std::string & root, const std::string & day)
   return s;
 }
 
+bool scored(const std::string & root)
+{
+  return fs::exists(root + "/stage1_results") || fs::exists(root + "/stage1_results.partial");
+}
+
+// A natural event found after sealing that has not led to a repeat yet.
+bool late_event(const std::string & root, const std::string & day)
+{
+  std::size_t open = 0;
+  for (const auto & e : read_entries(root + "/late_events.csv")) {
+    open += e.kept == day ? 1 : 0;
+  }
+  if (open == 0) {
+    return false;
+  }
+  for (const auto & e : read_entries(root + "/repeated/days.csv")) {
+    const bool this_day = e.kept.rfind("repeated/" + day + "_", 0) == 0;
+    if (this_day && e.reason == "natural_event_after_sealing") {
+      const auto n = std::stoul(e.note.substr(0, e.note.find(' ')));  // events it settled
+      open -= std::min<std::size_t>(open, n);
+    }
+  }
+  return open > 0;
+}
+
 void refuse_if_closed(const std::string & root, const std::string & day)
 {
-  if (fs::exists(root + "/stage1_results") || fs::exists(root + "/stage1_results.partial")) {
+  if (scored(root)) {
     throw std::runtime_error("the stage was scored: no trial can be changed any more");
   }
   if (fs::exists(day_dir(root, day) + "/seal.csv")) {
@@ -1218,6 +1252,11 @@ std::vector<std::string> start_trial(
   if (own != s.last.end() && own->second.event == "stopped") {
     return {"stopped for " + own->second.reason + ": say first how the cause was resolved"};
   }
+  if (own != s.last.end() && own->second.event != "resolved") {
+    // A new clearance would let a finished recording be replaced unseen.
+    return {"already cleared to record, at " + own->second.utc +
+      ": that clearance stays valid; if the trial was stopped, log it first"};
+  }
   auto bad = preflight(p, root, day, number, identity);
   if (!bad.empty()) {
     return bad;
@@ -1228,17 +1267,60 @@ std::vector<std::string> start_trial(
     bad.push_back(
       text("the robot's clock is %.1f h from this computer's: set the wrong one", static_cast<double>(off) / 3600.0));
   }
-  if (day != "p1A") {
-    const auto first = read_ledger(root, "p1A");
-    if (!first.empty() && utc_seconds(now) - utc_seconds(first.back().utc) < 24 * kHour) {
-      bad.push_back("less than 24 h since day p1A");
-    }
+  const std::string other = day == "p1A" ? "p1B" : "p1A";
+  const auto entries = read_ledger(root, other);
+  if (!entries.empty() && std::abs(utc_seconds(now) - utc_seconds(entries.back().utc)) < 24 * kHour) {
+    bad.push_back("less than 24 h from day " + other);
   }
   if (bad.empty()) {
     append(root, day, {now, "preflight", number, "", "", ""});
   }
   return bad;
 }
+
+namespace
+{
+
+// Whether two exports come from one run: same boot and same start on both
+// clocks. A file without readable metadata cannot be told and is let through;
+// it stays on record.
+bool same_trial(const std::string & a, const std::string & b)
+{
+  try {
+    const Meta x = read_meta(a);
+    const Meta y = read_meta(b);
+    return x.at("boot_id") == y.at("boot_id") &&
+           std::abs(number(x, "uptime_start_s") - number(y, "uptime_start_s")) < 1.0 &&
+           std::abs(number(x, "robot_tick_start_ms") - number(y, "robot_tick_start_ms")) < 1000.0;
+  } catch (const std::exception &) {
+    return true;
+  }
+}
+
+// What a file says about the end of its trial: "completed", "stopped" or "".
+std::string ending(const std::string & file)
+{
+  if (fs::path(file).extension() == ".npz") {
+    try {
+      const Meta m = read_meta(file);
+      return m.count("end_reason") == 0 ? "" :
+             m.at("end_reason") == "completed" ? "completed" : "stopped";
+    } catch (const std::exception &) {
+      return "";
+    }
+  }
+  std::ifstream in(file, std::ios::binary);
+  const std::string text((std::istreambuf_iterator<char>(in)), {});
+  if (!in.good() && text.empty()) {
+    throw std::runtime_error("cannot read " + file);
+  }
+  const std::string key = "\"outcome\": \"";  // the sequence runner's record
+  const auto at = text.rfind(key);
+  return at == std::string::npos ? "" :
+         text.compare(at + key.size(), 9, "complete\"") == 0 ? "completed" : "stopped";
+}
+
+}  // namespace
 
 std::vector<std::string> accept_trial(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
@@ -1254,22 +1336,54 @@ std::vector<std::string> accept_trial(
     }
     return {"already accepted: a completed trial is not replaced"};
   }
-  if (own == s.last.end() || own->second.event != "preflight") {
+  if (own == s.last.end() ||
+    (own->second.event != "preflight" && own->second.event != "check_failed"))
+  {
     return {"no preflight before this recording"};
   }
-  auto bad = check_new(p, root, day, number);
-  if (bad.empty()) {
-    const long off =
-      utc_seconds(read_meta(path).at("utc_start")) - utc_seconds(own->second.utc);
-    if (std::abs(off) > kHour) {
-      bad.push_back(text("recorded %.1f h from its preflight", static_cast<double>(off) / 3600.0));
+  if (!fs::exists(path)) {
+    return {"no such file"};
+  }
+  const std::string content = std::to_string(content_hash(path));
+  // After a failed check the same trial may be exported again, not another one.
+  std::string cleared;
+  std::string replaced;
+  for (const auto & e : read_ledger(root, day)) {
+    if (e.number == number && e.event == "preflight") {
+      cleared = e.utc;
+      replaced.clear();
+    } else if (e.number == number && e.event == "check_failed") {
+      replaced = day_dir(root, day) + "/" + e.kept;
+      if (!same_trial(replaced, path)) {
+        return {"not the trial that " + e.kept + " was exported from: a trial is not replaced"};
+      }
     }
   }
-  if (bad.empty()) {
-    append(
-      root, day, {now, "recorded", number, "", "", std::to_string(content_hash(path))});
+  const auto bad = check_new(p, root, day, number);
+  if (!bad.empty()) {
+    std::size_t n = 1;
+    const std::string stem = fs::path(path).stem().string();
+    const auto kept = [&]() {return "refused/" + stem + "_" + std::to_string(n) + ".npz";};
+    while (fs::exists(day_dir(root, day) + "/" + kept()) &&
+      std::to_string(content_hash(day_dir(root, day) + "/" + kept())) != content)
+    {
+      ++n;
+    }
+    if (!fs::exists(day_dir(root, day) + "/" + kept())) {
+      fs::create_directories(day_dir(root, day) + "/refused");
+      fs::copy_file(path, day_dir(root, day) + "/" + kept());
+      append(root, day, {now, "check_failed", number, bad.front(), "", kept()});
+    }
+    return bad;
   }
-  return bad;
+  std::string note;
+  const long off = utc_seconds(read_meta(path).at("utc_start")) - utc_seconds(cleared);
+  if (std::abs(off) > kHour) {
+    // The day is timed by this computer, so this costs nothing but a warning.
+    note = text("the robot's clock was %.1f h off its preflight", static_cast<double>(off) / 3600.0);
+  }
+  append(root, day, {now, "recorded", number, "", note, content});
+  return {};
 }
 
 void stop_trial(
@@ -1292,30 +1406,39 @@ void stop_trial(
   if (own != s.last.end() && own->second.event == "recorded") {
     throw std::runtime_error(name + " was accepted: a completed trial is not repeated");
   }
-  if (own == s.last.end() || own->second.event != "preflight") {
+  if (own == s.last.end() ||
+    (own->second.event != "preflight" && own->second.event != "check_failed"))
+  {
     throw std::runtime_error(name + " was not started");
   }
   if (note.empty() || files.empty()) {
     throw std::runtime_error("a stopped trial needs a note and its original files");
   }
-  for (const auto & f : files) {
-    std::ifstream in(f, std::ios::binary);
-    const std::string text((std::istreambuf_iterator<char>(in)), {});
-    if (!in.good() && text.empty()) {
-      throw std::runtime_error("cannot read " + f);
+  // Every file that belongs to the trial has a say, not only those named.
+  const std::string slot = day_dir(root, day) + "/" + name;
+  std::vector<std::string> evidence = files;
+  if (fs::exists(slot)) {
+    evidence.push_back(slot);
+  }
+  for (const auto & e : read_ledger(root, day)) {
+    if (e.number == number && e.event == "preflight") {
+      evidence.resize(files.size() + (fs::exists(slot) ? 1 : 0));
+    } else if (e.number == number && e.event == "check_failed") {
+      evidence.push_back(day_dir(root, day) + "/" + e.kept);
     }
-    bool completed = text.find("\"outcome\": \"complete\"") != std::string::npos;
-    if (fs::path(f).extension() == ".npz") {
-      try {
-        const Meta m = read_meta(f);
-        completed = completed || (m.count("end_reason") > 0 && m.at("end_reason") == "completed");
-      } catch (const std::exception &) {
-        completed = false;  // damaged: kept as it is
-      }
-    }
-    if (completed) {
+  }
+  bool stopped = false;
+  for (const auto & f : evidence) {
+    const std::string end = ending(f);
+    if (end == "completed") {
       throw std::runtime_error(f + " says that the trial ran to its end: it is not repeated");
     }
+    stopped = stopped || end == "stopped";
+  }
+  if (!stopped) {
+    throw std::runtime_error(
+            "none of the files shows that the trial was stopped: give the sequence record (.jsonl) or an "
+            "export with its end_reason");
   }
   const std::string kept = "stopped/" + fs::path(name).stem().string() + "_" + std::to_string(s.stopped + 1);
   const std::string target = day_dir(root, day) + "/" + kept;
@@ -1323,7 +1446,6 @@ void stop_trial(
   for (const auto & f : files) {
     fs::copy_file(f, target + "/" + fs::path(f).filename().string());
   }
-  const std::string slot = day_dir(root, day) + "/" + name;
   if (fs::exists(slot)) {  // exported in place: keep it, free the name
     fs::rename(slot, target + "/exported_" + name);
   }
@@ -1351,7 +1473,10 @@ void natural_event(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const std::string & kind, const std::string & note, const std::string & now)
 {
-  refuse_if_closed(root, day);
+  if (scored(root)) {
+    throw std::runtime_error(
+            "the stage was scored: no recording can be left out any more; report the event with the result");
+  }
   recording_name(p, day, number);  // in the plan
   const auto & known = natural_kinds();
   if (std::find(known.begin(), known.end(), kind) == known.end() || note.empty()) {
@@ -1361,6 +1486,10 @@ void natural_event(
     }
     throw std::runtime_error("a natural event needs a note and a kind of:" + list);
   }
+  if (fs::exists(day_dir(root, day) + "/seal.csv")) {  // the seal covers the day's own ledger
+    append_entry(root + "/late_events.csv", {now, "natural", number, kind, note, day});
+    return;
+  }
   append(root, day, {now, "natural", number, kind, note, ""});
 }
 
@@ -1368,13 +1497,25 @@ std::string repeat_day(
   const Plan & p, const std::string & root, const std::string & day, const std::string & note,
   const std::string & now)
 {
-  refuse_if_closed(root, day);
+  const bool late = !scored(root) && late_event(root, day);
+  if (!late) {
+    refuse_if_closed(root, day);
+  }
   const DayState s = day_state(root, day);
   std::size_t accepted = 0;
   for (const auto & [number, e] : s.last) {
     accepted += e.event == "recorded" ? 1 : 0;
   }
-  const std::string reason = s.natural ? "natural_event" : s.stopped >= 2 ? "two_stopped_trials" :
+  std::size_t events = 0;
+  for (const auto & e : read_entries(root + "/late_events.csv")) {
+    events += e.kept == day ? 1 : 0;
+  }
+  for (const auto & e : read_entries(root + "/repeated/days.csv")) {
+    if (e.kept.rfind("repeated/" + day + "_", 0) == 0 && e.reason == "natural_event_after_sealing") {
+      events -= std::min<std::size_t>(events, std::stoul(e.note.substr(0, e.note.find(' '))));
+    }
+  }
+  const std::string reason = late ? "natural_event_after_sealing" : s.natural ? "natural_event" : s.stopped >= 2 ? "two_stopped_trials" :
     accepted < p.recordings() ? "incomplete_day" : "";
   if (reason.empty()) {
     throw std::runtime_error(day + " is complete: it is not repeated");
@@ -1388,7 +1529,8 @@ std::string repeat_day(
   }
   const std::string kept = "repeated/" + day + "_" + std::to_string(n);
   fs::create_directories(root + "/repeated");
-  append_entry(root + "/repeated/days.csv", {now, "day_repeated", accepted, reason, note, kept});
+  append_entry(root + "/repeated/days.csv", {now, "day_repeated", accepted, reason,
+      late ? std::to_string(events) + " event(s): " + note : note, kept});
   fs::rename(day_dir(root, day), root + "/" + kept);
   fs::create_directories(day_dir(root, day));
   return reason + ", kept in " + kept;
@@ -1397,7 +1539,6 @@ std::string repeat_day(
 std::string exclusion_order(
   const std::string & root, const std::vector<std::string> & days, const std::string & scored_utc)
 {
-  std::string first_seal;
   std::string s = "utc,where,event,recording,reason,note,kept\n";
   const auto line = [&s](const std::string & where, const Entry & e) {
       s += e.utc + "," + where + "," + e.event + "," + std::to_string(e.number) + "," + e.reason + "," +
@@ -1411,7 +1552,7 @@ std::string exclusion_order(
       if (e.utc > sealed[day]) {
         throw std::runtime_error(day + ": a trial was changed after the day was sealed");
       }
-      if (e.event != "preflight" && e.event != "recorded") {
+      if (e.event != "recorded" || !e.note.empty()) {
         line(day, e);
       }
     }
@@ -1425,10 +1566,14 @@ std::string exclusion_order(
     }
     line("campaign", e);
     for (const auto & x : read_entries(root + "/" + e.kept + "/trials.csv")) {
-      if (x.event != "preflight" && x.event != "recorded") {
-        line(e.kept, x);
-      }
+      line(e.kept, x);  // of a day that was set aside, everything
     }
+  }
+  for (const auto & e : read_entries(root + "/late_events.csv")) {
+    if (e.utc > scored_utc) {
+      throw std::runtime_error("a natural event was logged after scoring began");
+    }
+    line("after sealing", e);
   }
   for (const auto & [day, utc] : sealed) {
     s += utc + "," + day + ",sealed,,,,\n";
@@ -1467,6 +1612,9 @@ void seal_day(
 
 void require_sealed(const Plan & p, const std::string & root, const std::string & day)
 {
+  if (late_event(root, day)) {
+    throw std::runtime_error(day + ": a natural event was logged after sealing: the whole day is repeated");
+  }
   std::ifstream f(day_dir(root, day) + "/seal.csv");
   std::string line;
   if (!std::getline(f, line)) {

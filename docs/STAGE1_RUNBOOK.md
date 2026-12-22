@@ -22,13 +22,14 @@ days. Injected faults only ever touch software copies of the recordings.
 
 ## Open before day 1
 
-Each needs an answer in writing. **Without the first four, stage 1 cannot start.**
+Each needs an answer in writing. **Without the first five, stage 1 cannot start.**
 
 | Question | How to answer it without spending a day |
 |---|---|
 | Can the controller run the 60 s command sequence? | It belongs to the controller's repository (go2-phoenix, `configs/sequences/phm_stage1_v1.csv`), with its own review, limits, stop paths and gates; its document lists what still has to be carried into the harness that ran in October. PHM only needs standing, walking at 0.2 to 0.5 m/s, turns, 2 starts and 2 stops. |
 | Does the exporter write [RECORDING_FORMAT.md](RECORDING_FORMAT.md)? | Run the rehearsal below on files from the exporter. |
 | Does the robot's `tick` count milliseconds and restart with the robot? | Read `/lowstate` once before and once after a power cycle, no motion. The restart check relies on it. |
+| Does a real turn pass the sign and unit checks? | Their limits come from the October recordings, which hold no turn. Before day 1, one real log with a commanded turn, exported, has to pass `phm_stage1 check`. The first single-turn trial of the controller's own plan will do. |
 | Is it the policy the latent limit was set on? | `phm_stage1 plan` refuses a policy without a derived limit, and `preflight` compares the files the robot reports. The limit 0.008572 belongs to the October walking policy only. With another policy the existing detectors, which are part of candidate and comparator, stopped a synthetic rehearsal on their own (`benchmark/stage1/rehearsal/stop_rule_wrong_latent_limit.csv`). |
 | Does the room allow it? | go2-phoenix `docs/phm_stage1_recording.md` gives the floor for its sequence from the measured tracking of this policy, 6.91 m x 5.53 m at 28890e2, off centre around the start mark, some margins being judgement. **The lab floor is not confirmed.** `phm_stage1 footprint --sequence FILE` prints only the ideal path, which the robot does not follow. Measure the floor, mark the box and the start pose. |
 | Does the battery last? | On 2026-10-17 it fell from 63 to 50 percent in 34 minutes with 11 short runs (private session logs), far less walking than here. Make two 60 s recordings 4.9 minutes apart on another day and note the charge: d percent for the two means 2 d for a cycle of 4, above the 20 percent floor. Change the battery only at a power cycle. |
@@ -40,7 +41,7 @@ Recordings made to answer these are not part of the study: keep them outside the
 ```bash
 scripts/rehearse_stage1.sh build/standalone/benchmark/phm_stage1                 # synthetic, 1 minute
 RECORDINGS=DIR scripts/rehearse_stage1.sh build/standalone/benchmark/phm_stage1  # files from the exporter,
-                                                      # with a plan written with --rehearsal 1
+                                                      # see EXPORTER_REHEARSAL.md
 
 mkdir -p CAMPAIGN/p1A CAMPAIGN/p1B
 cp policy_mlp.npz CAMPAIGN/       # weights of the policy in control
@@ -93,7 +94,8 @@ For recording N = 1 to 20:
 
 ### When something goes wrong
 
-Confirmed by the owner before any data. `trials.csv` of the day logs every step with its time; only the tool writes it.
+The rules are the owner's, amendment of 2026-12-22 of the January plan. Its two readings, that a repeat is not topping up and the list of
+reasons, are **pending the owner's confirmation**. `trials.csv` of the day logs every step with its time; only the tool writes it.
 
 - **Stop the trial** for any fall, stumble, tilt over 25 degrees, controller fault, motor or battery warning, lost link, or person in
   the area.
@@ -105,18 +107,22 @@ Confirmed by the owner before any data. `trials.csv` of the day logs every step 
   ```
 
   Reasons are fixed: `battery_warning`, `motor_warning`, `lost_operator_link`, `person_in_area`. The original files are kept under
-  `stopped/`. The tool refuses this for a trial that ran to its end or was accepted. A detector result cannot be a
-  reason: none exists before both days are sealed, and afterwards no trial can be changed.
+  `stopped/`. One of them has to show that the trial was stopped: the sequence record (`.jsonl`) or an export with its `end_reason`. The tool
+  refuses this if any file of the trial, the one in its place included, says that it ran to its end. A detector result cannot be a
+  reason: none exists before both days are sealed, and after scoring no trial can be changed.
+- **One clearance per trial.** `OK to record` stays valid until the recording is accepted or the stop is logged; a second preflight is
+  refused. A file that `check` refuses is kept under `refused/`. The same run may be exported again, another run may not take its place.
 - **Natural fault** (`slip`, `stumble`, `fall`, `tilt`, `sensor_dropout`, `controller_fault`): the whole day is repeated.
-  `phm_stage1 natural ... --reason stumble --note "left rear at 23 s"`, then `phm_stage1 repeat-day ... --note "..."`.
+  `phm_stage1 natural ... --reason stumble --note "left rear at 23 s"`, then `phm_stage1 repeat-day ... --note "..."`. This also works after
+  sealing, for example after watching the video, until the stage is scored. After that the event is reported with the result.
 - **Second stopped trial, or an incomplete day**: also `repeat-day`. It moves the whole day to `repeated/`, where nothing is deleted
   and nothing is scored. It refuses a complete day. A short day cannot be topped up: preflight refuses a recording more than 12 h after
   the first of its day.
 
 The 12 h are counted on the clock of the computer that runs the tool, so a day may cross midnight. If the robot's clock is wrong,
-preflight says so before the robot moves. If this computer's clock goes back during a day, preflight refuses too.
+preflight says so before the robot moves; if it jumps later, `check` warns and the recording counts. If this computer's clock goes back during a day, preflight refuses too.
 
-`stop-rule` writes `exclusions.csv`: every stopped trial, natural event and repeated day with its time, next to the times
+`stop-rule` writes `exclusions.csv`: every preflight, refused file, stopped trial, natural event and repeated day with its time, next to the times
 of sealing and scoring. It refuses to score unless all of them come first.
 
 At the end of the day:
@@ -169,7 +175,7 @@ and nothing about the robot.
 of this repository at the commit that added this line. 40 runs of its 60 s sequence went through its own policy node, bridges and export, with a kinematic robot
 model, the October policy weights and the deployed latent limit. Preflight, check, a stopped and repeated trial with its raw files, a natural
 event that repeated the day, sealing, and the verdict after 128 s on three desktop threads. The same nine broken days were
-refused on these files, and a tenth: two swapped thighs, which only the policy replay can find. Results: `benchmark/stage1/rehearsal/exporter/`; they say nothing about the robot.
+refused on these files, and a tenth: two swapped thighs, which only the policy replay can find. Steps: [EXPORTER_REHEARSAL.md](EXPORTER_REHEARSAL.md). Results: `benchmark/stage1/rehearsal/exporter/`; they say nothing about the robot.
 
 ## If 60 s does not fit
 

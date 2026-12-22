@@ -273,8 +273,76 @@ TEST_F(Trials, ACompletedTrialIsNeverRepeated)
   EXPECT_THROW(
     stop_with("battery_warning", {partial("{\"outcome\": \"complete\"}")}), std::runtime_error);
   EXPECT_THROW(stop_with("battery_warning", {file("p1A", 2)}), std::runtime_error);
+  EXPECT_THROW(stop_with("battery_warning", {partial("only a note")}), std::runtime_error);
   fs::create_directories(live + "/stage1_results");
   EXPECT_THROW(stop(2), std::runtime_error);     // nothing changes once scored
+}
+
+TEST_F(Trials, AFinishedRecordingCannotBeSwappedOut)
+{
+  const std::string slot = live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", 2);
+  ASSERT_TRUE(start(2).empty());
+  fs::copy_file(file("p1A", 2), slot);  // ran to its end, not checked yet
+  // The record of another run does not speak for the file in place.
+  EXPECT_THROW(stop(2), std::runtime_error);
+  EXPECT_TRUE(fs::exists(slot));
+  // Nor does a second clearance make room for another take.
+  EXPECT_FALSE(start(2).empty());
+  EXPECT_EQ(phm_stage1::read_ledger(live, "p1A").back().event, "preflight");
+  EXPECT_EQ(phm_stage1::read_ledger(live, "p1A").size(), 3u);
+  EXPECT_TRUE(accept(2).empty());
+}
+
+TEST_F(Trials, ARefusedFileIsKeptAndOnlyItsOwnTrialMayFollow)
+{
+  const std::string slot = live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", 2);
+  ASSERT_TRUE(start(2).empty());
+  fs::copy_file(file("p1A", 2), slot);
+  edit(slot, [](auto & v, std::size_t &) {v["gyro"][30] = std::nan("");});  // a bad export
+  EXPECT_FALSE(phm_stage1::accept_trial(plan, live, "p1A", 2).empty());
+  EXPECT_FALSE(phm_stage1::accept_trial(plan, live, "p1A", 2).empty());  // logged once
+  EXPECT_EQ(phm_stage1::read_ledger(live, "p1A").back().event, "check_failed");
+  EXPECT_EQ(phm_stage1::read_ledger(live, "p1A").size(), 4u);
+  EXPECT_TRUE(fs::exists(live + "/p1A/refused/p1A_c2_r02_1.npz"));
+  fs::remove(slot);
+  EXPECT_THROW(stop(2), std::runtime_error);  // the kept file says it ran to its end
+  EXPECT_FALSE(start(2).empty());
+  fs::copy_file(file("p1A", 3), slot);        // another run
+  const auto other = phm_stage1::accept_trial(plan, live, "p1A", 2);
+  ASSERT_FALSE(other.empty());
+  EXPECT_NE(other.front().find("not replaced"), std::string::npos);
+  EXPECT_TRUE(accept(2).empty());             // the same run, exported again
+}
+
+TEST_F(Trials, ANaturalEventFoundAfterSealingStillRepeatsTheDay)
+{
+  phm_stage1::seal_day(plan, root, "p1A", "");
+  phm_stage1::natural_event(plan, root, "p1A", 3, "slip", "seen on the video");
+  EXPECT_THROW(phm_stage1::require_sealed(plan, root, "p1A"), std::runtime_error);
+  EXPECT_THROW(phm_stage1::exclusion_order(root, {"p1A"}, "2000-01-01T00:00:00Z"), std::runtime_error);
+  EXPECT_NE(
+    phm_stage1::repeat_day(plan, root, "p1A", "slip").find("after_sealing"), std::string::npos);
+  EXPECT_TRUE(fs::exists(root + "/repeated/p1A_1/seal.csv"));
+  EXPECT_THROW(phm_stage1::repeat_day(plan, root, "p1B", "x"), std::runtime_error);  // complete
+  fs::create_directories(root + "/stage1_results");
+  EXPECT_THROW(
+    phm_stage1::natural_event(plan, root, "p1B", 1, "slip", "late"), std::runtime_error);
+}
+
+TEST_F(Trials, ARobotClockThatJumpsIsAWarning)
+{
+  ASSERT_TRUE(start(2).empty());
+  const std::string slot = live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", 2);
+  phm_core::npy::save_npz(slot, [&]() {
+      auto z = phm_core::npy::load_npz(file("p1A", 2));
+      std::string s(z.at("meta").bytes.begin(), z.at("meta").bytes.end());
+      const auto at = s.find("utc_start=2000-01-03") + 10;
+      s.replace(at, 10, "1999-12-31");
+      z["meta"].bytes.assign(s.begin(), s.end());
+      return std::vector<std::pair<std::string, Array>>(z.begin(), z.end());
+    }());
+  EXPECT_TRUE(phm_stage1::accept_trial(plan, live, "p1A", 2).empty());
+  EXPECT_NE(phm_stage1::read_ledger(live, "p1A").back().note.find("robot's clock"), std::string::npos);
 }
 
 TEST_F(Trials, SecondStopNaturalEventAndIncompleteDayRepeatTheWholeDay)
@@ -402,8 +470,7 @@ TEST_F(Trials, LedgerNoticesEditsAndExclusionsPrecedeScoring)
   EXPECT_NE(order.find("scoring_started"), std::string::npos);
   EXPECT_THROW(
     phm_stage1::exclusion_order(root, {"p1A"}, "2000-01-01T00:00:00Z"), std::runtime_error);
-  EXPECT_THROW(
-    phm_stage1::natural_event(plan, root, "p1A", 1, "slip", "late"), std::runtime_error);  // sealed
+  EXPECT_NE(order.find("preflight"), std::string::npos);  // every clearance is listed
 }
 
 TEST(RestartVariability, IsTheOneWayAnalysisOfVariance)

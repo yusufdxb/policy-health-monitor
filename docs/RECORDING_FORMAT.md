@@ -40,7 +40,7 @@ does not know is an error in the exporter, not an empty field.
 | `boot_id_end` | UUID | the same, read on the robot when it ends |
 | `uptime_start_s`, `uptime_end_s` | decimal seconds | time since that boot at the first and last tick: `/proc/uptime`, or the absolute CLOCK_MONOTONIC tick times |
 | `robot_tick_start_ms`, `robot_tick_end_ms` | integer | `tick` of the robot's own `/lowstate` message, first and last tick |
-| `utc_start` | `2027-01-12T14:03:22Z` | wall clock; information only, no check relies on it |
+| `utc_start` | `2027-01-12T14:03:22Z` | wall clock of the robot when the recording starts. Preflight refuses it more than 1 h off the clock of the checking computer; after a recording that is a warning. Days and order are timed by the checking computer |
 | `policy_onnx_sha256` | 64 hex digits | the file the policy node loaded, hashed on the robot |
 | `policy_data_sha256` | 64 hex digits | its external weights file (`policy.onnx.data`) |
 | `controller` | commit of the controller code | running tree, which must be clean |
