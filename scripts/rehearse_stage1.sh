@@ -118,6 +118,7 @@ restart|no restart since
 warm-reboot|not a power cycle
 truncated|length
 duplicate|repeats data of p1A
+sign|dq is not the speed of q
 format|recording format
 schedule|no restart since
 LIST

@@ -12,7 +12,7 @@
 //   phm_stage1 seal --root DIR --day p1A [--reference p1A]
 //   phm_stage1 stop-rule --root DIR [--threads 3]
 //   phm_stage1 rehearse --root DIR [--seconds 60] [--per-cycle 4]
-//   phm_stage1 break --root DIR --kind missing|policy|restart|warm-reboot|truncated|duplicate|format|schedule
+//   phm_stage1 break --root DIR --kind missing|policy|restart|warm-reboot|truncated|duplicate|sign|format|schedule
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
