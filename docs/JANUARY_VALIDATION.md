@@ -250,6 +250,6 @@ rules on 100 pairs of days **without any shift between the days** (95% intervals
 | Pooled false-alarm limit met | 0.41 [0.26, 0.60] | 0.19 [0.09, 0.33] |
 | "Keep" | 0.38 [0.24, 0.56] | 0.17 [0.08, 0.31] |
 
-So under these rules a candidate whose calibration transfers perfectly would more often fail "keep" than reach it, and a
+So in this simulation a candidate whose calibration transfers perfectly would more often fail "keep" than reach it, and a
 failed "keep" is not evidence against transfer. The figures are simulated, not measured on the robot. Whether to change
 the design is the owner's decision and has to be made before any data.
