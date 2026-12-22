@@ -1,0 +1,8 @@
+utc,where,event,recording,reason,note,kept
+2000-01-03T14:05:00Z,p1A,stopped,2,battery_warning,rehearsal,stopped/p1A_c1_r02_1
+2000-01-03T14:05:00Z,p1A,resolved,2,battery_warning,changed,
+2000-01-05T14:00:00Z,campaign,day_repeated,0,natural_event,rehearsal,repeated/p1B_1
+2000-01-05T14:00:00Z,repeated/p1B_1,natural,1,stumble,rehearsal,
+2026-12-22T11:52:55Z,p1A,sealed,,,,
+2026-12-22T11:53:05Z,p1B,sealed,,,,
+2026-12-22T11:53:05Z,campaign,scoring_started,,,,
