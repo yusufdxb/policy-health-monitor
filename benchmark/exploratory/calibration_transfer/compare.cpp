@@ -366,7 +366,7 @@ double mean_finite(const std::vector<double> & v)
   return s / n;
 }
 
-std::array<double, kMethods> matched_factors(const std::vector<UnitResult> & units)
+std::array<double, kMethods> matched_factors(const std::vector<UnitResult> & units, double rate = 0.10)
 {
   std::array<double, kMethods> f{};
   for (std::size_t m = 0; m < kMethods; ++m) {
@@ -378,7 +378,7 @@ std::array<double, kMethods> matched_factors(const std::vector<UnitResult> & uni
         }
       }
     }
-    f[m] = matched_factor(std::move(v), 0.10);
+    f[m] = matched_factor(std::move(v), rate);
   }
   return f;
 }
@@ -538,6 +538,25 @@ Tables compare_methods(const std::vector<RobotRecording> & recordings, int threa
     }
   }
   out["unhealthy_window.csv"] = w.str();
+
+  // Post hoc: does the comparison depend on the matched rate of 0.10?
+  std::ostringstream h;
+  h << "matched_rate,method,detection_matched,matched_minus_frozen,units_above_frozen,units\n";
+  for (const double rate : {0.05, 0.10, 0.15, 0.20}) {
+    const auto at = matched_factors(units, rate);
+    for (std::size_t m = 0; m < kMethods; ++m) {
+      int above = 0;
+      for (const auto & u : units) {
+        above += detection(u, m, at[m], standard(0)) > detection(u, kFrozen, at[kFrozen], standard(0));
+      }
+      const double hit = mean([&](const UnitResult & u) {return detection(u, m, at[m], standard(0));});
+      const double base =
+        mean([&](const UnitResult & u) {return detection(u, kFrozen, at[kFrozen], standard(0));});
+      h << fixed(rate, 2) << ',' << method_names()[m] << ',' << fixed(hit, 3) << ',' <<
+        fixed(hit - base, 3) << ',' << above << ',' << units.size() << '\n';
+    }
+  }
+  out["posthoc_matched_rate.csv"] = h.str();
   return out;
 }
 
