@@ -130,7 +130,7 @@ std::string utc_now();  // YYYY-MM-DDTHH:MM:SSZ
 struct Entry
 {
   std::string utc;
-  std::string event;      // preflight, recorded, stopped, resolved, natural
+  std::string event;      // preflight, check_failed, recorded, stopped, resolved, natural
   std::size_t number = 0;
   std::string reason;
   std::string note;
@@ -148,13 +148,15 @@ const std::vector<std::string> & natural_kinds();
 std::vector<std::string> start_trial(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const Meta & identity, const std::string & now = utc_now());
-// After it: check_new(), logged as accepted when fine. An accepted recording is final.
+// After it: check_new(), logged as accepted when fine. An accepted recording is final. A refused
+// file is kept under <day>/refused; the same trial may be exported again, not another one.
 std::vector<std::string> accept_trial(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const std::string & now = utc_now());
 // A trial that was stopped: `files` (its original log) are kept under
-// <day>/stopped. Refused for a reason that is not on the list, for a trial that ran to its end, after
-// it was accepted, and once anything was scored.
+// <day>/stopped. One of them has to show that it was stopped. Refused for a reason that is not on the
+// list, after it was accepted, once anything was scored, and if any file of the trial, the one
+// in its place and refused ones included, says that it ran to its end.
 void stop_trial(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const std::string & reason, const std::string & note, const std::vector<std::string> & files,
@@ -163,6 +165,7 @@ void stop_trial(
 void resolve_stop(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const std::string & note, const std::string & now = utc_now());
+// Also after sealing, until the stage is scored: then the day has to be repeated.
 void natural_event(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const std::string & kind, const std::string & note, const std::string & now = utc_now());

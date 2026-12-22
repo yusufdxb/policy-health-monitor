@@ -87,6 +87,10 @@ int check(
   if (report(name, phm_stage1::accept_trial(p, root, day, number, now)) != 0) {
     return 1;
   }
+  const auto ledger = phm_stage1::read_ledger(root, day);
+  if (!ledger.empty() && ledger.back().event == "recorded" && !ledger.back().note.empty()) {
+    std::printf("WARNING %s: %s; set the robot's clock\n", name.c_str(), ledger.back().note.c_str());
+  }
   std::printf("OK %s, %zu of %zu", name.c_str(), number, p.recordings());
   if (number < p.recordings()) {
     const std::string next = phm_stage1::recording_name(p, day, number + 1);

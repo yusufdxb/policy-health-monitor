@@ -1,7 +1,7 @@
 # January hardware validation: does the calibration transfer between days?
 
 Status: planned, nothing collected. Everything below is fixed before the first January recording.
-**Amended on 2026-12-21, before any data: see [Amendments](#amendments).** Only stage 1 is planned now. Stages 2 and 3
+**Amended on 2026-12-21 and 2026-12-22, before any data: see [Amendments](#amendments).** Only stage 1 is planned now. Stages 2 and 3
 stay described because the rules refer to them; running them is a separate decision.
 
 Offline, the fused stream detectors (`fusion_all`) found more injected faults than simple limits, but
@@ -212,3 +212,24 @@ sealed:
   It is not coded yet.
 - It answers another question, whether limits from many days hold on a new day. **It can never override, soften or
   replace the primary verdict**, turn a stop into a continuation, or be a reason to change a threshold.
+
+### 2026-12-22, before any January recording: trials and days
+
+**No endpoint, stopping rule, decision step or number changes**, the rule of two stopped trials and the campaign rules included.
+
+Decided by the owner:
+
+- A stopped trial may be repeated in the same power cycle once its cause is resolved and the whole preflight passes again.
+- The original recording of a stopped trial, the reason and the times are kept.
+- A trial is never repeated because of a detector result.
+- A genuine natural fault or an incomplete day repeats the entire day. All original recordings are kept, and the natural event is reported
+  separately.
+- Exclusions are made before scoring, and the record has to show that order.
+
+Two readings of the text above, used by the tool, **pending the owner's confirmation**:
+
+- "A day that yields fewer recordings than planned is repeated in full, not topped up": repeating a stopped trial at once, in the same
+  power cycle, is not topping up. Adding recordings to a day that has ended is.
+- Which reasons allow a repeat. "Stop the trial" above also names falls, stumbles, tilt and controller faults, some of which are natural
+  failures as well. The tool takes the stricter side: only a battery warning, a motor warning, a lost operator link or a person in the area
+  allow a repeat; a slip, stumble, fall, tilt, sensor dropout or controller fault repeats the day.
