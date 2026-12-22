@@ -26,11 +26,11 @@ Each needs an answer in writing. **Without the first four, stage 1 cannot start.
 
 | Question | How to answer it without spending a day |
 |---|---|
-| Can the controller run the 60 s command sequence? | It belongs to the controller's repository, with its own review, limits, stop paths and gates. PHM only needs standing, walking at 0.2 to 0.5 m/s, turns, 2 starts and 2 stops. |
+| Can the controller run the 60 s command sequence? | It belongs to the controller's repository (go2-phoenix, `configs/sequences/phm_stage1_v1.csv`), with its own review, limits, stop paths and gates; its document lists what still has to be carried into the harness that ran in October. PHM only needs standing, walking at 0.2 to 0.5 m/s, turns, 2 starts and 2 stops. |
 | Does the exporter write [RECORDING_FORMAT.md](RECORDING_FORMAT.md)? | Run the rehearsal below on files from the exporter. |
 | Does the robot's `tick` count milliseconds and restart with the robot? | Read `/lowstate` once before and once after a power cycle, no motion. The restart check relies on it. |
 | Is it the policy the latent limit was set on? | `phm_stage1 plan` refuses a policy without a derived limit, and `preflight` compares the files the robot reports. The limit 0.008572 belongs to the October walking policy only. With another policy the existing detectors, which are part of candidate and comparator, stopped a synthetic rehearsal on their own (`benchmark/stage1/rehearsal/stop_rule_wrong_latent_limit.csv`). |
-| Does the room allow it? | `phm_stage1 footprint --sequence FILE` prints the area the body centre covers if the robot follows exactly. The policy drifts and the robot is about 0.7 m long, so add 1.5 m on every side. That margin is a judgement, not a measurement. Measure the floor, mark the box and the start pose. |
+| Does the room allow it? | The controller's document gives the floor for its sequence from the measured tracking of this policy: 5.71 m x 4.33 m for `phm_stage1_v1`, off centre around the start mark, two of its margins being judgement. `phm_stage1 footprint --sequence FILE` prints only the ideal path, 1.4 m x 1.0 m, which the robot does not follow. Measure the floor, mark the box and the start pose. |
 | Does the battery last? | On 2026-10-17 it fell from 63 to 50 percent in 34 minutes with 11 short runs (private session logs), far less walking than here. Make two 60 s recordings 4.9 minutes apart on another day and note the charge: d percent for the two means 2 d for a cycle of 4, above the 20 percent floor. Change the battery only at a power cycle. |
 
 Recordings made to answer these are not part of the study: keep them outside the campaign directory and do not score them.
@@ -76,7 +76,7 @@ For recording N = 1 to 20:
 1. Before 1, 5, 9, 13 and 17 the robot is **switched off and on**. Rebooting its computer is not enough, and the log shows the
    difference. Same warm-up every time. Never restart inside a cycle: if it happens, the cycle is broken and the day is
    repeated.
-2. The robot side writes its identity file. Second person, **before the robot moves**:
+2. The robot side writes its identity file, one per power cycle. Second person, **before the robot moves**:
    `phm_stage1 preflight --root CAMPAIGN --day p1A --number N --identity FILE`. It refuses a wrong policy, sequence, format or latent
    limit, a missing restart and a restart in the wrong place. No `OK to record`, no motion.
 3. Robot on the start mark. Start the 60 s sequence with the controller's own command. The operator watches the robot, not a screen.
@@ -134,7 +134,12 @@ the interval is wide. Either way the pair is reported.
 for every recording, sealing, stop rule and restart summary. A missing recording, a wrong policy, a restart that did not happen, a
 reboot of the computer alone, a truncated log, a copy from day A, an unknown format and a threshold recording from a fitting cycle were each
 refused at sealing, and the stop rule refused to run. The numbers (`benchmark/stage1/rehearsal/`) say that the path works
-and nothing about the robot. Not yet rehearsed with files from the controller's exporter.
+and nothing about the robot.
+
+**Rehearsed with the controller's exporter** (go2-phoenix, 324a1ef): 40 runs of its 60 s sequence through its own policy node, bridges and
+export, with a kinematic robot model and the October policy weights. All 40 passed preflight and check, the policy file reproduced
+the logged actions, and both days sealed under the deployed latent limit. A missing recording, a wrong policy, a missing restart, a reboot of the
+computer alone, a truncated file and a copy from day A were refused.
 
 ## If 60 s does not fit
 

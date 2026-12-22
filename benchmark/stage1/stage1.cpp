@@ -464,7 +464,7 @@ std::vector<std::string> check_recording(const Plan & p, const std::string & pat
   try {
     const Meta m = meta_of(z);
     bad = check_identity(p, m);
-    for (const char * key : {"recording", "uptime_end_s", "robot_tick_end_ms", "end_reason"}) {
+    for (const char * key : {"recording", "boot_id_end", "uptime_end_s", "robot_tick_end_ms", "end_reason"}) {
       if (m.count(key) == 0) {
         bad.push_back(std::string("metadata: '") + key + "' is missing");
       }
@@ -477,6 +477,9 @@ std::vector<std::string> check_recording(const Plan & p, const std::string & pat
     }
     if (m.at("end_reason") != "completed") {
       bad.push_back("the sequence did not complete: " + m.at("end_reason"));
+    }
+    if (m.at("boot_id") != m.at("boot_id_end")) {
+      bad.push_back("the computer restarted during the recording");
     }
     const double up = number(m, "uptime_end_s") - number(m, "uptime_start_s");
     const double tick = (number(m, "robot_tick_end_ms") - number(m, "robot_tick_start_ms")) / 1000.0;
@@ -1211,7 +1214,7 @@ void write_rehearsal(Plan p, const std::string & root)
         const auto whole_number = [](double v) {return std::to_string(std::llround(v));};
         const Meta meta = {
           {"format", kFormat}, {"recording", fs::path(path).stem().string()}, {"boot_id", boot},
-          {"uptime_start_s", text("%.2f", up)},
+          {"boot_id_end", boot}, {"uptime_start_s", text("%.2f", up)},
           {"uptime_end_s", text("%.2f", up + length)},
           {"robot_tick_start_ms", whole_number(1000.0 * (up + 20.0))},
           {"robot_tick_end_ms", whole_number(1000.0 * (up + 20.0 + length))},
@@ -1262,7 +1265,7 @@ void break_rehearsal(const Plan & p, const std::string & root, const std::string
     const Meta before = read_meta(file("p1B", first_of_c4 - 1));
     rewrite(
       file("p1B", first_of_c4), [&](auto &, Meta & m) {
-        m["boot_id"] = before.at("boot_id");
+        m["boot_id"] = m["boot_id_end"] = before.at("boot_id");
       });
   } else if (kind == "warm-reboot") {  // the computer was rebooted, the robot was not
     rewrite(
@@ -1298,7 +1301,7 @@ void break_rehearsal(const Plan & p, const std::string & root, const std::string
     const Meta other = read_meta(file("p1B", 1));
     rewrite(
       file("p1B", p.recordings()), [&](auto &, Meta & m) {
-        m["boot_id"] = other.at("boot_id");
+        m["boot_id"] = m["boot_id_end"] = other.at("boot_id");
       });
   } else {
     throw std::runtime_error("unknown way to break a rehearsal: " + kind);
