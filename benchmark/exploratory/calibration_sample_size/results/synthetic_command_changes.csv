@@ -1,0 +1,5 @@
+data,when,mode,seconds,events,events_per_hour
+synthetic,elsewhere,standing,16828.4,29.00,6.2
+synthetic,elsewhere,command given,29543.8,17.00,2.1
+synthetic,within 1 s after a change,standing,2253.6,17.00,27.2
+synthetic,within 1 s after a change,command given,8014.3,7.00,3.1

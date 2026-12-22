@@ -1,4 +1,4 @@
-events_per_hour,recording_s,alarm_probability,walks_on_average,walks_90_percent,walks_95_percent,minutes_95_percent
+poisson_rate_behind_the_probability,recording_s,alarm_probability_per_recording,recordings_on_average,recordings_90_percent,recordings_95_percent,minutes_95_percent
 6,10,0.0149,67,154,200,33
 6,20,0.0312,32,73,95,32
 6,30,0.0472,21,48,62,31

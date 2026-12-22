@@ -2,17 +2,19 @@
 
 **Exploratory. No registered criterion changes.** The adopted schedule is in the
 [January plan](../../../docs/JANUARY_VALIDATION.md#amendments); nothing here overrides it. Rules and definitions were committed before
-scoring: [PROTOCOL.md](PROTOCOL.md) (5b515ea, sections 5 to 7 in 8648171). The 2026-10-20 recordings were not read. All faults are injected in
-software. A "walk" is a recording that contains walking.
+scoring: [PROTOCOL.md](PROTOCOL.md). The 2026-10-20 recordings were not read. All faults are injected in software. A "walk" is a recording
+that contains walking.
 
 ## Short answer
 
-- **No design tried is adequately powered under the registered rule**, by the definition fixed beforehand: with 14.8 to
-  48.5 robot hours it rejects a detector with 4 false alarms per hour and a detection gain of 0.10 in 21 to 33 percent of
-  campaigns (at most 20 was asked), and one with exactly 6 per hour and a gain of 0.05 in 57 to 82.
+- **Borderline; none clearly passes.** The registered rule rejects a good detector (4 false alarms per hour, detection gain 0.10) in 0.19 to
+  0.22 of simulated campaigns, in every design tried. The bar set beforehand was 0.20. With the choice of simulated worlds in the interval, no design can be told
+  apart from 0.20.
+- **What rejects it is the pooled limit of 19 events**: it fails in 0.17 of campaigns and is the only reason in 0.09. The main source is
+  **calibration uncertainty**; clustering of events is second; the five-of-five detection requirement matters least.
 - **The adopted three power cycles are not a mistake.** If restarts matter (assumed sd 0.25 in log2 score) they halve the
-  simulated false-alarm rate, 31.7 to 15.8 per hour, and stage 1 stops, 0.36 to 0.20. If restarts do not matter they change nothing. They cost about
-  1.7 h over ten days, assumed.
+  simulated false-alarm rate, 31.7 to 15.8 per hour, and stage 1 stops, 0.36 to 0.20. If restarts do not matter they change nothing. They cost
+  about 1.7 h over ten days, assumed.
 - **Nothing here supports committing to more than stage 1 now.** The spread between restarts decides between the designs, it is
   unknown, and stage 1 is the first data on it.
 
@@ -63,45 +65,77 @@ Truth has two separate axes. *lambda* is the long-run rate of false-alarm events
 calibration can transfer perfectly and the detector be useless, or the reverse. Adequate: lambda at most 6, delta at least 0.05. Inadequate: lambda over
 12, or delta 0 or less. Between them neither verdict counts as an error.
 
-Existing detectors silent. Each cell: no restart effect / restart sd 0.25 (assumed). Monte Carlo standard error at most 0.011. All
-states, scenarios and the setting with the simulator's existing detectors: `designs_states.csv`, `designs_summary.csv`.
+Existing detectors silent, as on the recorded data. Each cell: no restart effect / restart sd 0.25 (assumed). Brackets: 95 percent over 48 simulated
+worlds; the Monte Carlo standard error alone is 0.003.
 
-| Threshold recordings per day | Hours, days | Rejects lambda 4, delta 0.10 | Accepts lambda 18 | Accepts delta 0 | Own lambda | Own detection | "Keep" as it is | Stage 1 stops as it is |
-|---|---|---|---|---|---|---|---|---|
-| 12 in 1 cycle (first plan) | 23.0, 11 | 0.23 / 0.21 | 0.01 / 0.12 | 0.03 / 0.03 | 8.5 / 31.7 | 0.47 / 0.46 | 0.26 / 0.02 | 0.07 / 0.36 |
-| **12 in 3 cycles (adopted)** | 24.7, 11 | 0.22 / 0.23 | 0.01 / 0.05 | 0.03 / 0.02 | 8.6 / 15.8 | 0.47 / 0.46 | 0.24 / 0.08 | 0.06 / 0.20 |
-| 12 of 120 s in 3 cycles | 26.7, 11 | 0.33 / 0.30 | 0.04 / 0.10 | 0.03 / 0.04 | 3.1 / 6.2 | 0.42 / 0.41 | 0.89 / 0.61 | 0.01 / 0.06 |
-| 24 in 6 cycles | 38.6, 11 | 0.21 / 0.23 | 0.01 / 0.05 | 0.02 / 0.02 | 4.6 / 6.5 | 0.44 / 0.43 | 0.72 / 0.53 | 0.01 / 0.05 |
-| 32 in 8 cycles | 48.5, 11 | 0.25 / 0.22 | 0.02 / 0.06 | 0.02 / 0.02 | 3.7 / 4.7 | 0.44 / 0.42 | 0.83 / 0.73 | 0.01 / 0.02 |
-| Adopted, 3 pairs (rule carried over) | 14.8, 7 | 0.27 / 0.26 | 0.04 / 0.11 | 0.09 / 0.09 | 8.6 / 16.0 | 0.47 / 0.46 | 0.29 / 0.15 | 0.07 / 0.20 |
-| Adopted, 8 pairs (rule carried over) | 39.5, 16 | 0.21 / 0.21 | 0.00 / 0.02 | 0.00 / 0.00 | 8.6 / 16.0 | 0.47 / 0.46 | 0.17 / 0.03 | 0.06 / 0.20 |
+| Threshold recordings per day | Hours, days | Rejects lambda 4, delta 0.10 | Accepts lambda 18 | Accepts delta 0 | Own lambda | Own detection |
+|---|---|---|---|---|---|---|
+| 12 in 1 cycle (first plan) | 23.0, 11 | 0.21 [0.18, 0.24] / 0.21 [0.18, 0.23] | 0.01 / 0.12 | 0.03 / 0.03 | 8.5 / 31.7 | 0.47 / 0.46 |
+| **12 in 3 cycles (adopted)** | 24.7, 11 | 0.20 [0.18, 0.23] / 0.21 [0.20, 0.24] | 0.01 / 0.05 | 0.03 / 0.02 | 8.6 / 15.8 | 0.47 / 0.46 |
+| 24 in 6 cycles | 38.6, 11 | 0.20 [0.18, 0.23] / 0.22 [0.20, 0.24] | 0.01 / 0.05 | 0.02 / 0.02 | 4.6 / 6.5 | 0.44 / 0.43 |
+| 32 in 8 cycles | 48.5, 11 | 0.21 [0.18, 0.23] / 0.22 [0.20, 0.24] | 0.02 / 0.06 | 0.02 / 0.02 | 3.7 / 4.7 | 0.44 / 0.42 |
+| Adopted, 8 pairs (rule carried over) | 39.5, 16 | 0.19 [0.16, 0.23] / 0.21 [0.19, 0.24] | 0.00 / 0.02 | 0.00 / 0.00 | 8.6 / 16.0 | 0.47 / 0.46 |
 
+(`rejection_by_source.csv` for the rejections, `designs_summary.csv` and `designs_states.csv` for the rest, also with the simulator's existing
+detectors, a day effect, 3 pairs and 120 s threshold recordings.)
+
+- **The detection metric now matches the registered one**: every fault onset of 20 recordings instead of one onset on 10. The spread of the gain between
+  pairs falls from 0.037 to 0.032, not by half, because most of it comes from the world and the threshold. The rejection of the adopted design moves from
+  0.212 to 0.205, and from 0.220 to 0.213 with a restart effect.
 - **More threshold recordings do not make the test better. They make the detector quieter**: its own rate falls from 8.6 to 3.7. With
   12 recordings the simulated candidate sits between adequate and inadequate, so a failed "keep" there is not a wrong verdict.
-- A limit of 6 per hour cannot reliably accept a detector whose rate is 6. That is the rule, not the design.
-- With stopping, the adopted design expects 20.4 h (16.2 h with a restart effect) of its 24.7. A day effect of 0.25 raises its own rate to
-  31, and no schedule of restarts helps against that.
-- Costs contain assumptions: 5 minutes per extra power cycle, 10 per battery change, one per 12 recordings. 120 s recordings are
-  untested in room and battery, and their advantage is the simulator's.
+- A detector at exactly 6 per hour with a gain of 0.05 is rejected in 0.57 to 0.81. The limit equals the requirement; that is the rule, not the design.
+- A day effect of 0.25 raises the adopted design's own rate to 31, and no schedule of restarts helps against that.
+- Costs contain assumptions: 5 minutes per extra power cycle, 10 per battery change, one per 12 recordings.
 
-**A narrower question an affordable design can answer**: is detection higher than the comparator's in every one of five pairs? The adopted design finds a gain
-of 0.10 with probability 0.97 and errs in 0.03 without a gain, but finds 0.05 in only 0.6. It says nothing on
-false alarms. It needs all ten days, so it is no reason to go beyond stage 1 by itself. The other candidate, a t bound showing a
-rate under 12 per hour, failed: it claims so in 0.23 of campaigns where the rate is 12.
+### Why a good detector is rejected
+
+Adopted design; the detector is held at lambda 4 and delta 0.10 while one source at a time is switched off (`rejection_by_source.csv`):
+
+- **No restart or day effect: 0.205.** Without calibration uncertainty (oracle threshold) 0.113; with one event per alarmed recording 0.150; with the gain
+  known exactly 0.192. With everything off 0.039 remains: counting events against the limits, the rule itself.
+- **Restart sd 0.25: 0.213.** Oracle 0.177, single events 0.176, known gain 0.202, no restart effect 0.204. A threshold from any number of
+  recordings cannot undo a restart that follows it.
+- **Day sd 0.25: 0.190.** Known gain 0.174, no day effect 0.206. Oracle 0.213 and single events 0.240 do not help here: at the same mean rate the events move
+  into more campaigns. Now a pair is lost in 0.064 of campaigns, against 0.018 without the day effect.
+- **Criteria** (no effects): more than 19 events in all fails in 0.172 and alone in 0.093; more than 3 events in more than 2 transfers in 0.089, alone in 0.016;
+  a pair without a gain in 0.018, alone in 0.016; 16 events in the first pair in 0.009, almost never alone; the small-gain clause never. The first two fail
+  together in 0.073. All combinations: `rejection_by_criteria.csv`.
+- The larger designs give the same picture: 24 in 6 cycles 0.201, oracle 0.108, single events 0.152, known gain 0.188.
+
+**A narrower question**: is detection higher than the comparator's in every one of five pairs? The adopted design finds a gain of 0.10 with
+probability 0.97 and errs in 0.03 without a gain, but finds 0.05 in only 0.6. It says nothing on false alarms and needs all ten days, so it is no
+reason to go beyond stage 1 by itself. A t bound showing a rate under 12 per hour does not work: it claims so in 0.23 of campaigns where the rate is 12.
 
 **Pooled calibration** (secondary in the January plan): thresholds from the other nine days at level 1/13 meet the false-alarm limits in 0.53 [0.32,
 0.68] of simulated campaigns; the variant with the largest of 108 in 1.00 [0.99, 1.00], at detection 0.38 instead of 0.47. It answers
 another question, needs the whole campaign, and cannot rescue stage 1.
 
+## The command sequence is part of the protocol
+
+- **Recorded**: 4 of the 5 false alarms of `fusion_all` in the published `recorded_swapped` run follow a command change by less than 1 s. That is right, but
+  these walks last 2.4 s and ramp in small steps: 8.8 of their 10.4 s with a command given are within 1 s of a change. Walking and nearness to a change cannot be told
+  apart there, and five events are few.
+- **Simulated** (`synthetic_command_changes.csv`): 8.4 events per hour within 1 s after a change against 3.6 elsewhere; while standing 27 against 6. The number of
+  changes per recording shows no trend: 4.6, 5.1 and 3.6 per hour in the thirds with 8.8, 10.6 and 12.4 changes, with overlapping intervals.
+- So the sequence can move the false-alarm rate, and rates from two sequences are not comparable. It has to be fixed before the first
+  recording. `phm_stage1` binds its hash in the plan. A sequence with fewer changes would make "continue" easier to reach.
+
 ## Validation of the simulator
 
-- On identical files its path gives the same events, detection and stage 1 decision as `phm_stage1`, which runs the published harness
-  (`test_sample_size.cpp`). In the Monte Carlo, limits are rounded to 0.005 in log2, which changes the count in 2 percent of recordings.
+- On identical files its path gives the same events, detection and stage 1 decision as `phm_stage1`, which runs the published harness: in a test on short synthetic
+  files, and on the 40 full-length files of the go2-phoenix exporter with the October policy, both directions (`validation_exporter_files.csv`). In the Monte Carlo, limits are rounded to 0.005 in log2, which changes the count in 2 percent of recordings.
 - The recorded data fall inside the range of 40 development-shaped worlds: walks alarmed 0.25 in [0.22, 0.50], stands 0.16 in [0.00, 0.28], events per
   alarmed recording 1.17 in [1.07, 1.84].
 - **Weak**: these ranges are wide, the recorded side is 16 recordings, and nothing recorded lasts 60 s, turns, or follows a restart. Restart and day effects are
   multipliers on the score, not changes of the robot. The simulator and the detectors have the same author. Two banks of the same
   worlds put "keep" limits at 12 recordings at 0.26 and 0.40, so differences below about 0.15 between tables mean nothing.
+- Two first runs of the breakdown were discarded because lambda was not held at 4. It is within 0.005 in every cell now.
+
+## Separate future study, not evaluated here
+
+The registered criteria stay. Another study could ask whether a false-alarm criterion with a stated error rate, for example a bound that
+accounts for clustered events, or thresholds from pooled days, would accept good detectors more often. It would need its own protocol and new data.
 
 ## Reproduce
 
@@ -109,5 +143,8 @@ another question, needs the whole campaign, and cannot rescue stage 1.
 exe=build/standalone/benchmark/phm_sample_size
 $exe calculate --out OUT
 $exe synthetic --out OUT                                   # about 40 CPU minutes
+$exe decompose --worlds 48 --stages 20000 --out OUT        # about 100 CPU minutes
+$exe commands --out OUT [--data DIR --manifest DEV.csv]
+$exe validate --data CAMPAIGN --latent-limit L --out OUT   # after phm_stage1 stop-rule
 $exe recorded --data DIR --manifest DEV.csv --out OUT      # private recordings
 ```

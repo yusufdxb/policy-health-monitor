@@ -1,0 +1,977 @@
+design,cycle_sd_log2,day_sd_log2,switched_off,criteria_failed,share
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",P,0.0946
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",T,0.0136
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",PT,0.0682
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",D,0.0188
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",PD,0.0012
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",TD,0.0003
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",PTD,0.0011
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",S,0.0003
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",PS,0.0053
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",PTS,0.0035
+12 in 1 cycle,0.00,0.00,"nothing, one onset on 10 recordings",PDS,0.0001
+12 in 1 cycle,0.00,0.00,"nothing",P,0.0941
+12 in 1 cycle,0.00,0.00,"nothing",T,0.0158
+12 in 1 cycle,0.00,0.00,"nothing",PT,0.0683
+12 in 1 cycle,0.00,0.00,"nothing",D,0.0157
+12 in 1 cycle,0.00,0.00,"nothing",PD,0.0010
+12 in 1 cycle,0.00,0.00,"nothing",TD,0.0003
+12 in 1 cycle,0.00,0.00,"nothing",PTD,0.0011
+12 in 1 cycle,0.00,0.00,"nothing",S,0.0006
+12 in 1 cycle,0.00,0.00,"nothing",PS,0.0054
+12 in 1 cycle,0.00,0.00,"nothing",PTS,0.0034
+12 in 1 cycle,0.00,0.00,"nothing",PDS,0.0001
+12 in 1 cycle,0.00,0.00,"nothing",PTDS,0.0001
+12 in 1 cycle,0.00,0.00,"calibration",P,0.0666
+12 in 1 cycle,0.00,0.00,"calibration",T,0.0057
+12 in 1 cycle,0.00,0.00,"calibration",PT,0.0213
+12 in 1 cycle,0.00,0.00,"calibration",D,0.0183
+12 in 1 cycle,0.00,0.00,"calibration",PD,0.0010
+12 in 1 cycle,0.00,0.00,"calibration",TD,0.0002
+12 in 1 cycle,0.00,0.00,"calibration",PTD,0.0004
+12 in 1 cycle,0.00,0.00,"calibration",PS,0.0001
+12 in 1 cycle,0.00,0.00,"calibration",PTS,0.0002
+12 in 1 cycle,0.00,0.00,"calibration",DG,0.0001
+12 in 1 cycle,0.00,0.00,"clustering",P,0.0626
+12 in 1 cycle,0.00,0.00,"clustering",T,0.0182
+12 in 1 cycle,0.00,0.00,"clustering",PT,0.0531
+12 in 1 cycle,0.00,0.00,"clustering",D,0.0166
+12 in 1 cycle,0.00,0.00,"clustering",PD,0.0006
+12 in 1 cycle,0.00,0.00,"clustering",TD,0.0003
+12 in 1 cycle,0.00,0.00,"clustering",PTD,0.0008
+12 in 1 cycle,0.00,0.00,"clustering",PS,0.0001
+12 in 1 cycle,0.00,0.00,"clustering",PTS,0.0002
+12 in 1 cycle,0.00,0.00,"detection noise",P,0.0958
+12 in 1 cycle,0.00,0.00,"detection noise",T,0.0139
+12 in 1 cycle,0.00,0.00,"detection noise",PT,0.0692
+12 in 1 cycle,0.00,0.00,"detection noise",S,0.0003
+12 in 1 cycle,0.00,0.00,"detection noise",PS,0.0053
+12 in 1 cycle,0.00,0.00,"detection noise",PTS,0.0035
+12 in 1 cycle,0.00,0.00,"all",P,0.0350
+12 in 1 cycle,0.00,0.00,"all",T,0.0009
+12 in 1 cycle,0.00,0.00,"all",PT,0.0021
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",P,0.0935
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",T,0.0078
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PT,0.0277
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",D,0.0262
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PD,0.0258
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",TD,0.0004
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PTD,0.0046
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",S,0.0014
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PS,0.0176
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PTS,0.0033
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",DS,0.0002
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PDS,0.0054
+12 in 1 cycle,0.25,0.00,"nothing, one onset on 10 recordings",PTDS,0.0011
+12 in 1 cycle,0.25,0.00,"nothing",P,0.1048
+12 in 1 cycle,0.25,0.00,"nothing",T,0.0071
+12 in 1 cycle,0.25,0.00,"nothing",PT,0.0286
+12 in 1 cycle,0.25,0.00,"nothing",D,0.0152
+12 in 1 cycle,0.25,0.00,"nothing",PD,0.0188
+12 in 1 cycle,0.25,0.00,"nothing",TD,0.0002
+12 in 1 cycle,0.25,0.00,"nothing",PTD,0.0034
+12 in 1 cycle,0.25,0.00,"nothing",S,0.0010
+12 in 1 cycle,0.25,0.00,"nothing",PS,0.0188
+12 in 1 cycle,0.25,0.00,"nothing",PTS,0.0034
+12 in 1 cycle,0.25,0.00,"nothing",DS,0.0001
+12 in 1 cycle,0.25,0.00,"nothing",PDS,0.0044
+12 in 1 cycle,0.25,0.00,"nothing",PTDS,0.0008
+12 in 1 cycle,0.25,0.00,"calibration",P,0.0950
+12 in 1 cycle,0.25,0.00,"calibration",T,0.0094
+12 in 1 cycle,0.25,0.00,"calibration",PT,0.0393
+12 in 1 cycle,0.25,0.00,"calibration",D,0.0286
+12 in 1 cycle,0.25,0.00,"calibration",PD,0.0075
+12 in 1 cycle,0.25,0.00,"calibration",TD,0.0006
+12 in 1 cycle,0.25,0.00,"calibration",PTD,0.0027
+12 in 1 cycle,0.25,0.00,"calibration",S,0.0004
+12 in 1 cycle,0.25,0.00,"calibration",PS,0.0101
+12 in 1 cycle,0.25,0.00,"calibration",PTS,0.0032
+12 in 1 cycle,0.25,0.00,"calibration",DS,0.0001
+12 in 1 cycle,0.25,0.00,"calibration",PDS,0.0010
+12 in 1 cycle,0.25,0.00,"calibration",PTDS,0.0003
+12 in 1 cycle,0.25,0.00,"clustering",P,0.0971
+12 in 1 cycle,0.25,0.00,"clustering",T,0.0156
+12 in 1 cycle,0.25,0.00,"clustering",PT,0.0572
+12 in 1 cycle,0.25,0.00,"clustering",D,0.0185
+12 in 1 cycle,0.25,0.00,"clustering",PD,0.0158
+12 in 1 cycle,0.25,0.00,"clustering",TD,0.0002
+12 in 1 cycle,0.25,0.00,"clustering",PTD,0.0052
+12 in 1 cycle,0.25,0.00,"clustering",S,0.0004
+12 in 1 cycle,0.25,0.00,"clustering",PS,0.0052
+12 in 1 cycle,0.25,0.00,"clustering",PTS,0.0016
+12 in 1 cycle,0.25,0.00,"clustering",DS,0.0001
+12 in 1 cycle,0.25,0.00,"clustering",PDS,0.0023
+12 in 1 cycle,0.25,0.00,"clustering",PTDS,0.0007
+12 in 1 cycle,0.25,0.00,"detection noise",P,0.1193
+12 in 1 cycle,0.25,0.00,"detection noise",T,0.0082
+12 in 1 cycle,0.25,0.00,"detection noise",PT,0.0323
+12 in 1 cycle,0.25,0.00,"detection noise",S,0.0016
+12 in 1 cycle,0.25,0.00,"detection noise",PS,0.0231
+12 in 1 cycle,0.25,0.00,"detection noise",PTS,0.0043
+12 in 1 cycle,0.25,0.00,"restart effect",P,0.0912
+12 in 1 cycle,0.25,0.00,"restart effect",T,0.0171
+12 in 1 cycle,0.25,0.00,"restart effect",PT,0.0669
+12 in 1 cycle,0.25,0.00,"restart effect",D,0.0159
+12 in 1 cycle,0.25,0.00,"restart effect",PD,0.0011
+12 in 1 cycle,0.25,0.00,"restart effect",TD,0.0004
+12 in 1 cycle,0.25,0.00,"restart effect",PTD,0.0006
+12 in 1 cycle,0.25,0.00,"restart effect",S,0.0004
+12 in 1 cycle,0.25,0.00,"restart effect",PS,0.0069
+12 in 1 cycle,0.25,0.00,"restart effect",PTS,0.0029
+12 in 1 cycle,0.25,0.00,"restart effect",PDS,0.0001
+12 in 1 cycle,0.25,0.00,"all",P,0.0353
+12 in 1 cycle,0.25,0.00,"all",T,0.0011
+12 in 1 cycle,0.25,0.00,"all",PT,0.0024
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",P,0.0758
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",T,0.0043
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PT,0.0145
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",D,0.0303
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PD,0.0422
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",TD,0.0002
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PTD,0.0062
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",S,0.0011
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PS,0.0141
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PTS,0.0014
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",DS,0.0005
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PDS,0.0104
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PTDS,0.0024
+12 in 1 cycle,0.00,0.25,"nothing, one onset on 10 recordings",PDG,0.0001
+12 in 1 cycle,0.00,0.25,"nothing",P,0.0872
+12 in 1 cycle,0.00,0.25,"nothing",T,0.0054
+12 in 1 cycle,0.00,0.25,"nothing",PT,0.0176
+12 in 1 cycle,0.00,0.25,"nothing",D,0.0183
+12 in 1 cycle,0.00,0.25,"nothing",PD,0.0305
+12 in 1 cycle,0.00,0.25,"nothing",TD,0.0001
+12 in 1 cycle,0.00,0.25,"nothing",PTD,0.0048
+12 in 1 cycle,0.00,0.25,"nothing",S,0.0011
+12 in 1 cycle,0.00,0.25,"nothing",PS,0.0158
+12 in 1 cycle,0.00,0.25,"nothing",PTS,0.0020
+12 in 1 cycle,0.00,0.25,"nothing",DS,0.0002
+12 in 1 cycle,0.00,0.25,"nothing",PDS,0.0088
+12 in 1 cycle,0.00,0.25,"nothing",PTDS,0.0016
+12 in 1 cycle,0.00,0.25,"calibration",P,0.0922
+12 in 1 cycle,0.00,0.25,"calibration",T,0.0070
+12 in 1 cycle,0.00,0.25,"calibration",PT,0.0321
+12 in 1 cycle,0.00,0.25,"calibration",D,0.0439
+12 in 1 cycle,0.00,0.25,"calibration",PD,0.0143
+12 in 1 cycle,0.00,0.25,"calibration",TD,0.0005
+12 in 1 cycle,0.00,0.25,"calibration",PTD,0.0042
+12 in 1 cycle,0.00,0.25,"calibration",S,0.0006
+12 in 1 cycle,0.00,0.25,"calibration",PS,0.0129
+12 in 1 cycle,0.00,0.25,"calibration",PTS,0.0036
+12 in 1 cycle,0.00,0.25,"calibration",PDS,0.0029
+12 in 1 cycle,0.00,0.25,"calibration",PTDS,0.0010
+12 in 1 cycle,0.00,0.25,"clustering",P,0.1098
+12 in 1 cycle,0.00,0.25,"clustering",T,0.0108
+12 in 1 cycle,0.00,0.25,"clustering",PT,0.0426
+12 in 1 cycle,0.00,0.25,"clustering",D,0.0155
+12 in 1 cycle,0.00,0.25,"clustering",PD,0.0296
+12 in 1 cycle,0.00,0.25,"clustering",TD,0.0002
+12 in 1 cycle,0.00,0.25,"clustering",PTD,0.0087
+12 in 1 cycle,0.00,0.25,"clustering",S,0.0007
+12 in 1 cycle,0.00,0.25,"clustering",PS,0.0107
+12 in 1 cycle,0.00,0.25,"clustering",PTS,0.0030
+12 in 1 cycle,0.00,0.25,"clustering",DS,0.0004
+12 in 1 cycle,0.00,0.25,"clustering",PDS,0.0073
+12 in 1 cycle,0.00,0.25,"clustering",PTDS,0.0026
+12 in 1 cycle,0.00,0.25,"detection noise",P,0.1181
+12 in 1 cycle,0.00,0.25,"detection noise",T,0.0045
+12 in 1 cycle,0.00,0.25,"detection noise",PT,0.0208
+12 in 1 cycle,0.00,0.25,"detection noise",S,0.0016
+12 in 1 cycle,0.00,0.25,"detection noise",PS,0.0245
+12 in 1 cycle,0.00,0.25,"detection noise",PTS,0.0039
+12 in 1 cycle,0.00,0.25,"day effect",P,0.0928
+12 in 1 cycle,0.00,0.25,"day effect",T,0.0167
+12 in 1 cycle,0.00,0.25,"day effect",PT,0.0676
+12 in 1 cycle,0.00,0.25,"day effect",D,0.0165
+12 in 1 cycle,0.00,0.25,"day effect",PD,0.0014
+12 in 1 cycle,0.00,0.25,"day effect",TD,0.0003
+12 in 1 cycle,0.00,0.25,"day effect",PTD,0.0006
+12 in 1 cycle,0.00,0.25,"day effect",S,0.0006
+12 in 1 cycle,0.00,0.25,"day effect",PS,0.0060
+12 in 1 cycle,0.00,0.25,"day effect",PTS,0.0029
+12 in 1 cycle,0.00,0.25,"day effect",PDS,0.0002
+12 in 1 cycle,0.00,0.25,"day effect",PTDS,0.0002
+12 in 1 cycle,0.00,0.25,"all",P,0.0349
+12 in 1 cycle,0.00,0.25,"all",T,0.0007
+12 in 1 cycle,0.00,0.25,"all",PT,0.0035
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",P,0.0947
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",T,0.0167
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",PT,0.0678
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",D,0.0203
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",PD,0.0017
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",TD,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",PTD,0.0004
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",S,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",PS,0.0064
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",PTS,0.0033
+12 in 3 cycles (adopted),0.00,0.00,"nothing, one onset on 10 recordings",PDS,0.0003
+12 in 3 cycles (adopted),0.00,0.00,"nothing",P,0.0925
+12 in 3 cycles (adopted),0.00,0.00,"nothing",T,0.0155
+12 in 3 cycles (adopted),0.00,0.00,"nothing",PT,0.0697
+12 in 3 cycles (adopted),0.00,0.00,"nothing",D,0.0164
+12 in 3 cycles (adopted),0.00,0.00,"nothing",PD,0.0008
+12 in 3 cycles (adopted),0.00,0.00,"nothing",TD,0.0004
+12 in 3 cycles (adopted),0.00,0.00,"nothing",PTD,0.0004
+12 in 3 cycles (adopted),0.00,0.00,"nothing",S,0.0003
+12 in 3 cycles (adopted),0.00,0.00,"nothing",PS,0.0061
+12 in 3 cycles (adopted),0.00,0.00,"nothing",PTS,0.0028
+12 in 3 cycles (adopted),0.00,0.00,"nothing",PDS,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"calibration",P,0.0675
+12 in 3 cycles (adopted),0.00,0.00,"calibration",T,0.0056
+12 in 3 cycles (adopted),0.00,0.00,"calibration",PT,0.0210
+12 in 3 cycles (adopted),0.00,0.00,"calibration",D,0.0170
+12 in 3 cycles (adopted),0.00,0.00,"calibration",PD,0.0012
+12 in 3 cycles (adopted),0.00,0.00,"calibration",TD,0.0002
+12 in 3 cycles (adopted),0.00,0.00,"calibration",PTD,0.0007
+12 in 3 cycles (adopted),0.00,0.00,"calibration",PS,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"calibration",PTS,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"clustering",P,0.0600
+12 in 3 cycles (adopted),0.00,0.00,"clustering",T,0.0192
+12 in 3 cycles (adopted),0.00,0.00,"clustering",PT,0.0522
+12 in 3 cycles (adopted),0.00,0.00,"clustering",D,0.0171
+12 in 3 cycles (adopted),0.00,0.00,"clustering",PD,0.0003
+12 in 3 cycles (adopted),0.00,0.00,"clustering",TD,0.0002
+12 in 3 cycles (adopted),0.00,0.00,"clustering",PTD,0.0004
+12 in 3 cycles (adopted),0.00,0.00,"clustering",PS,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"clustering",PTS,0.0002
+12 in 3 cycles (adopted),0.00,0.00,"detection noise",P,0.0964
+12 in 3 cycles (adopted),0.00,0.00,"detection noise",T,0.0168
+12 in 3 cycles (adopted),0.00,0.00,"detection noise",PT,0.0682
+12 in 3 cycles (adopted),0.00,0.00,"detection noise",S,0.0001
+12 in 3 cycles (adopted),0.00,0.00,"detection noise",PS,0.0066
+12 in 3 cycles (adopted),0.00,0.00,"detection noise",PTS,0.0033
+12 in 3 cycles (adopted),0.00,0.00,"all",P,0.0345
+12 in 3 cycles (adopted),0.00,0.00,"all",T,0.0010
+12 in 3 cycles (adopted),0.00,0.00,"all",PT,0.0031
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",P,0.1078
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",T,0.0130
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PT,0.0543
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",D,0.0177
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PD,0.0038
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",TD,0.0005
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PTD,0.0009
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",S,0.0004
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PS,0.0154
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PTS,0.0049
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PDS,0.0007
+12 in 3 cycles (adopted),0.25,0.00,"nothing, one onset on 10 recordings",PTDS,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"nothing",P,0.1077
+12 in 3 cycles (adopted),0.25,0.00,"nothing",T,0.0132
+12 in 3 cycles (adopted),0.25,0.00,"nothing",PT,0.0528
+12 in 3 cycles (adopted),0.25,0.00,"nothing",D,0.0136
+12 in 3 cycles (adopted),0.25,0.00,"nothing",PD,0.0020
+12 in 3 cycles (adopted),0.25,0.00,"nothing",TD,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"nothing",PTD,0.0006
+12 in 3 cycles (adopted),0.25,0.00,"nothing",S,0.0008
+12 in 3 cycles (adopted),0.25,0.00,"nothing",PS,0.0164
+12 in 3 cycles (adopted),0.25,0.00,"nothing",PTS,0.0057
+12 in 3 cycles (adopted),0.25,0.00,"nothing",DS,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"nothing",PDS,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"calibration",P,0.0931
+12 in 3 cycles (adopted),0.25,0.00,"calibration",T,0.0106
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PT,0.0445
+12 in 3 cycles (adopted),0.25,0.00,"calibration",D,0.0138
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PD,0.0018
+12 in 3 cycles (adopted),0.25,0.00,"calibration",TD,0.0002
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PTD,0.0007
+12 in 3 cycles (adopted),0.25,0.00,"calibration",S,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PS,0.0090
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PTS,0.0029
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PDS,0.0002
+12 in 3 cycles (adopted),0.25,0.00,"calibration",PTDS,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"calibration",TG,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"clustering",P,0.0655
+12 in 3 cycles (adopted),0.25,0.00,"clustering",T,0.0252
+12 in 3 cycles (adopted),0.25,0.00,"clustering",PT,0.0680
+12 in 3 cycles (adopted),0.25,0.00,"clustering",D,0.0144
+12 in 3 cycles (adopted),0.25,0.00,"clustering",PD,0.0010
+12 in 3 cycles (adopted),0.25,0.00,"clustering",TD,0.0003
+12 in 3 cycles (adopted),0.25,0.00,"clustering",PTD,0.0007
+12 in 3 cycles (adopted),0.25,0.00,"clustering",PS,0.0004
+12 in 3 cycles (adopted),0.25,0.00,"clustering",PTS,0.0004
+12 in 3 cycles (adopted),0.25,0.00,"detection noise",P,0.1116
+12 in 3 cycles (adopted),0.25,0.00,"detection noise",T,0.0135
+12 in 3 cycles (adopted),0.25,0.00,"detection noise",PT,0.0552
+12 in 3 cycles (adopted),0.25,0.00,"detection noise",S,0.0004
+12 in 3 cycles (adopted),0.25,0.00,"detection noise",PS,0.0161
+12 in 3 cycles (adopted),0.25,0.00,"detection noise",PTS,0.0050
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",P,0.0931
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",T,0.0155
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PT,0.0659
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",D,0.0173
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PD,0.0014
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",TD,0.0004
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PTD,0.0008
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",S,0.0004
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PS,0.0063
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PTS,0.0030
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PDS,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"restart effect",PTDS,0.0001
+12 in 3 cycles (adopted),0.25,0.00,"all",P,0.0356
+12 in 3 cycles (adopted),0.25,0.00,"all",T,0.0009
+12 in 3 cycles (adopted),0.25,0.00,"all",PT,0.0028
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",P,0.0762
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",T,0.0039
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PT,0.0165
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",D,0.0312
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PD,0.0404
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",TD,0.0004
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PTD,0.0066
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",S,0.0014
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PS,0.0148
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PTS,0.0020
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",DS,0.0004
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PDS,0.0101
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PTDS,0.0017
+12 in 3 cycles (adopted),0.00,0.25,"nothing, one onset on 10 recordings",PDG,0.0001
+12 in 3 cycles (adopted),0.00,0.25,"nothing",P,0.0838
+12 in 3 cycles (adopted),0.00,0.25,"nothing",T,0.0049
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PT,0.0173
+12 in 3 cycles (adopted),0.00,0.25,"nothing",D,0.0184
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PD,0.0309
+12 in 3 cycles (adopted),0.00,0.25,"nothing",TD,0.0002
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PTD,0.0052
+12 in 3 cycles (adopted),0.00,0.25,"nothing",S,0.0011
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PS,0.0171
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PTS,0.0019
+12 in 3 cycles (adopted),0.00,0.25,"nothing",DS,0.0001
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PDS,0.0075
+12 in 3 cycles (adopted),0.00,0.25,"nothing",PTDS,0.0017
+12 in 3 cycles (adopted),0.00,0.25,"calibration",P,0.0899
+12 in 3 cycles (adopted),0.00,0.25,"calibration",T,0.0070
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PT,0.0301
+12 in 3 cycles (adopted),0.00,0.25,"calibration",D,0.0425
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PD,0.0146
+12 in 3 cycles (adopted),0.00,0.25,"calibration",TD,0.0006
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PTD,0.0039
+12 in 3 cycles (adopted),0.00,0.25,"calibration",S,0.0007
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PS,0.0167
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PTS,0.0040
+12 in 3 cycles (adopted),0.00,0.25,"calibration",DS,0.0001
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PDS,0.0026
+12 in 3 cycles (adopted),0.00,0.25,"calibration",PTDS,0.0006
+12 in 3 cycles (adopted),0.00,0.25,"clustering",P,0.1047
+12 in 3 cycles (adopted),0.00,0.25,"clustering",T,0.0101
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PT,0.0443
+12 in 3 cycles (adopted),0.00,0.25,"clustering",D,0.0160
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PD,0.0301
+12 in 3 cycles (adopted),0.00,0.25,"clustering",TD,0.0001
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PTD,0.0083
+12 in 3 cycles (adopted),0.00,0.25,"clustering",S,0.0010
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PS,0.0135
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PTS,0.0030
+12 in 3 cycles (adopted),0.00,0.25,"clustering",DS,0.0002
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PDS,0.0072
+12 in 3 cycles (adopted),0.00,0.25,"clustering",PTDS,0.0021
+12 in 3 cycles (adopted),0.00,0.25,"detection noise",P,0.1166
+12 in 3 cycles (adopted),0.00,0.25,"detection noise",T,0.0042
+12 in 3 cycles (adopted),0.00,0.25,"detection noise",PT,0.0231
+12 in 3 cycles (adopted),0.00,0.25,"detection noise",S,0.0018
+12 in 3 cycles (adopted),0.00,0.25,"detection noise",PS,0.0249
+12 in 3 cycles (adopted),0.00,0.25,"detection noise",PTS,0.0038
+12 in 3 cycles (adopted),0.00,0.25,"day effect",P,0.0914
+12 in 3 cycles (adopted),0.00,0.25,"day effect",T,0.0156
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PT,0.0704
+12 in 3 cycles (adopted),0.00,0.25,"day effect",D,0.0160
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PD,0.0012
+12 in 3 cycles (adopted),0.00,0.25,"day effect",TD,0.0005
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PTD,0.0006
+12 in 3 cycles (adopted),0.00,0.25,"day effect",S,0.0004
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PS,0.0059
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PTS,0.0036
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PDS,0.0001
+12 in 3 cycles (adopted),0.00,0.25,"day effect",PTDS,0.0001
+12 in 3 cycles (adopted),0.00,0.25,"all",P,0.0335
+12 in 3 cycles (adopted),0.00,0.25,"all",T,0.0010
+12 in 3 cycles (adopted),0.00,0.25,"all",PT,0.0034
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",P,0.0989
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",T,0.0134
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PT,0.0642
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",D,0.0082
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PD,0.0008
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",TD,0.0002
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PTD,0.0005
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",S,0.0005
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PS,0.0062
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PTS,0.0029
+24 in 6 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PDS,0.0001
+24 in 6 cycles,0.00,0.00,"nothing",P,0.0970
+24 in 6 cycles,0.00,0.00,"nothing",T,0.0155
+24 in 6 cycles,0.00,0.00,"nothing",PT,0.0629
+24 in 6 cycles,0.00,0.00,"nothing",D,0.0110
+24 in 6 cycles,0.00,0.00,"nothing",PD,0.0010
+24 in 6 cycles,0.00,0.00,"nothing",TD,0.0003
+24 in 6 cycles,0.00,0.00,"nothing",PTD,0.0007
+24 in 6 cycles,0.00,0.00,"nothing",S,0.0002
+24 in 6 cycles,0.00,0.00,"nothing",PS,0.0082
+24 in 6 cycles,0.00,0.00,"nothing",PTS,0.0044
+24 in 6 cycles,0.00,0.00,"nothing",PDS,0.0002
+24 in 6 cycles,0.00,0.00,"nothing",PTDS,0.0001
+24 in 6 cycles,0.00,0.00,"calibration",P,0.0667
+24 in 6 cycles,0.00,0.00,"calibration",T,0.0052
+24 in 6 cycles,0.00,0.00,"calibration",PT,0.0221
+24 in 6 cycles,0.00,0.00,"calibration",D,0.0124
+24 in 6 cycles,0.00,0.00,"calibration",PD,0.0009
+24 in 6 cycles,0.00,0.00,"calibration",TD,0.0002
+24 in 6 cycles,0.00,0.00,"calibration",PTD,0.0003
+24 in 6 cycles,0.00,0.00,"calibration",PS,0.0001
+24 in 6 cycles,0.00,0.00,"calibration",G,0.0001
+24 in 6 cycles,0.00,0.00,"clustering",P,0.0625
+24 in 6 cycles,0.00,0.00,"clustering",T,0.0180
+24 in 6 cycles,0.00,0.00,"clustering",PT,0.0575
+24 in 6 cycles,0.00,0.00,"clustering",D,0.0118
+24 in 6 cycles,0.00,0.00,"clustering",PD,0.0005
+24 in 6 cycles,0.00,0.00,"clustering",TD,0.0003
+24 in 6 cycles,0.00,0.00,"clustering",PTD,0.0006
+24 in 6 cycles,0.00,0.00,"clustering",PS,0.0002
+24 in 6 cycles,0.00,0.00,"clustering",PTS,0.0004
+24 in 6 cycles,0.00,0.00,"clustering",DG,0.0001
+24 in 6 cycles,0.00,0.00,"detection noise",P,0.0997
+24 in 6 cycles,0.00,0.00,"detection noise",T,0.0135
+24 in 6 cycles,0.00,0.00,"detection noise",PT,0.0646
+24 in 6 cycles,0.00,0.00,"detection noise",S,0.0005
+24 in 6 cycles,0.00,0.00,"detection noise",PS,0.0062
+24 in 6 cycles,0.00,0.00,"detection noise",PTS,0.0029
+24 in 6 cycles,0.00,0.00,"all",P,0.0347
+24 in 6 cycles,0.00,0.00,"all",T,0.0012
+24 in 6 cycles,0.00,0.00,"all",PT,0.0027
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",P,0.1085
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",T,0.0128
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PT,0.0546
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",D,0.0110
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PD,0.0015
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",TD,0.0002
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PTD,0.0006
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",S,0.0008
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PS,0.0157
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PTS,0.0054
+24 in 6 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PDS,0.0002
+24 in 6 cycles,0.25,0.00,"nothing",P,0.1125
+24 in 6 cycles,0.25,0.00,"nothing",T,0.0133
+24 in 6 cycles,0.25,0.00,"nothing",PT,0.0546
+24 in 6 cycles,0.25,0.00,"nothing",D,0.0128
+24 in 6 cycles,0.25,0.00,"nothing",PD,0.0015
+24 in 6 cycles,0.25,0.00,"nothing",TD,0.0003
+24 in 6 cycles,0.25,0.00,"nothing",PTD,0.0006
+24 in 6 cycles,0.25,0.00,"nothing",S,0.0006
+24 in 6 cycles,0.25,0.00,"nothing",PS,0.0151
+24 in 6 cycles,0.25,0.00,"nothing",PTS,0.0052
+24 in 6 cycles,0.25,0.00,"nothing",PDS,0.0004
+24 in 6 cycles,0.25,0.00,"nothing",PTDS,0.0002
+24 in 6 cycles,0.25,0.00,"calibration",P,0.0980
+24 in 6 cycles,0.25,0.00,"calibration",T,0.0109
+24 in 6 cycles,0.25,0.00,"calibration",PT,0.0440
+24 in 6 cycles,0.25,0.00,"calibration",D,0.0140
+24 in 6 cycles,0.25,0.00,"calibration",PD,0.0014
+24 in 6 cycles,0.25,0.00,"calibration",TD,0.0002
+24 in 6 cycles,0.25,0.00,"calibration",PTD,0.0009
+24 in 6 cycles,0.25,0.00,"calibration",S,0.0002
+24 in 6 cycles,0.25,0.00,"calibration",PS,0.0071
+24 in 6 cycles,0.25,0.00,"calibration",PTS,0.0029
+24 in 6 cycles,0.25,0.00,"calibration",PDS,0.0002
+24 in 6 cycles,0.25,0.00,"calibration",PTDS,0.0002
+24 in 6 cycles,0.25,0.00,"calibration",PTG,0.0001
+24 in 6 cycles,0.25,0.00,"clustering",P,0.0690
+24 in 6 cycles,0.25,0.00,"clustering",T,0.0245
+24 in 6 cycles,0.25,0.00,"clustering",PT,0.0663
+24 in 6 cycles,0.25,0.00,"clustering",D,0.0141
+24 in 6 cycles,0.25,0.00,"clustering",PD,0.0008
+24 in 6 cycles,0.25,0.00,"clustering",TD,0.0003
+24 in 6 cycles,0.25,0.00,"clustering",PTD,0.0005
+24 in 6 cycles,0.25,0.00,"clustering",PS,0.0004
+24 in 6 cycles,0.25,0.00,"clustering",PTS,0.0003
+24 in 6 cycles,0.25,0.00,"detection noise",P,0.1100
+24 in 6 cycles,0.25,0.00,"detection noise",T,0.0130
+24 in 6 cycles,0.25,0.00,"detection noise",PT,0.0552
+24 in 6 cycles,0.25,0.00,"detection noise",S,0.0008
+24 in 6 cycles,0.25,0.00,"detection noise",PS,0.0158
+24 in 6 cycles,0.25,0.00,"detection noise",PTS,0.0054
+24 in 6 cycles,0.25,0.00,"restart effect",P,0.0987
+24 in 6 cycles,0.25,0.00,"restart effect",T,0.0166
+24 in 6 cycles,0.25,0.00,"restart effect",PT,0.0632
+24 in 6 cycles,0.25,0.00,"restart effect",D,0.0118
+24 in 6 cycles,0.25,0.00,"restart effect",PD,0.0009
+24 in 6 cycles,0.25,0.00,"restart effect",TD,0.0001
+24 in 6 cycles,0.25,0.00,"restart effect",PTD,0.0006
+24 in 6 cycles,0.25,0.00,"restart effect",S,0.0001
+24 in 6 cycles,0.25,0.00,"restart effect",PS,0.0077
+24 in 6 cycles,0.25,0.00,"restart effect",PTS,0.0035
+24 in 6 cycles,0.25,0.00,"restart effect",PDS,0.0001
+24 in 6 cycles,0.25,0.00,"all",P,0.0339
+24 in 6 cycles,0.25,0.00,"all",T,0.0009
+24 in 6 cycles,0.25,0.00,"all",PT,0.0039
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",P,0.0951
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",T,0.0043
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PT,0.0154
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",D,0.0189
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PD,0.0258
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PTD,0.0026
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",S,0.0012
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PS,0.0204
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PTS,0.0016
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",DS,0.0002
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PDS,0.0065
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PTDS,0.0008
+24 in 6 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PDG,0.0003
+24 in 6 cycles,0.00,0.25,"nothing",P,0.0962
+24 in 6 cycles,0.00,0.25,"nothing",T,0.0037
+24 in 6 cycles,0.00,0.25,"nothing",PT,0.0160
+24 in 6 cycles,0.00,0.25,"nothing",D,0.0148
+24 in 6 cycles,0.00,0.25,"nothing",PD,0.0192
+24 in 6 cycles,0.00,0.25,"nothing",TD,0.0001
+24 in 6 cycles,0.00,0.25,"nothing",PTD,0.0018
+24 in 6 cycles,0.00,0.25,"nothing",S,0.0021
+24 in 6 cycles,0.00,0.25,"nothing",PS,0.0220
+24 in 6 cycles,0.00,0.25,"nothing",PTS,0.0027
+24 in 6 cycles,0.00,0.25,"nothing",DS,0.0001
+24 in 6 cycles,0.00,0.25,"nothing",PDS,0.0055
+24 in 6 cycles,0.00,0.25,"nothing",PTDS,0.0011
+24 in 6 cycles,0.00,0.25,"nothing",PDG,0.0001
+24 in 6 cycles,0.00,0.25,"calibration",P,0.0955
+24 in 6 cycles,0.00,0.25,"calibration",T,0.0083
+24 in 6 cycles,0.00,0.25,"calibration",PT,0.0364
+24 in 6 cycles,0.00,0.25,"calibration",D,0.0250
+24 in 6 cycles,0.00,0.25,"calibration",PD,0.0090
+24 in 6 cycles,0.00,0.25,"calibration",TD,0.0004
+24 in 6 cycles,0.00,0.25,"calibration",PTD,0.0029
+24 in 6 cycles,0.00,0.25,"calibration",S,0.0006
+24 in 6 cycles,0.00,0.25,"calibration",PS,0.0145
+24 in 6 cycles,0.00,0.25,"calibration",PTS,0.0030
+24 in 6 cycles,0.00,0.25,"calibration",PDS,0.0015
+24 in 6 cycles,0.00,0.25,"calibration",PTDS,0.0005
+24 in 6 cycles,0.00,0.25,"calibration",PG,0.0001
+24 in 6 cycles,0.00,0.25,"clustering",P,0.1268
+24 in 6 cycles,0.00,0.25,"clustering",T,0.0083
+24 in 6 cycles,0.00,0.25,"clustering",PT,0.0421
+24 in 6 cycles,0.00,0.25,"clustering",D,0.0141
+24 in 6 cycles,0.00,0.25,"clustering",PD,0.0179
+24 in 6 cycles,0.00,0.25,"clustering",TD,0.0001
+24 in 6 cycles,0.00,0.25,"clustering",PTD,0.0040
+24 in 6 cycles,0.00,0.25,"clustering",S,0.0013
+24 in 6 cycles,0.00,0.25,"clustering",PS,0.0183
+24 in 6 cycles,0.00,0.25,"clustering",PTS,0.0043
+24 in 6 cycles,0.00,0.25,"clustering",DS,0.0001
+24 in 6 cycles,0.00,0.25,"clustering",PDS,0.0051
+24 in 6 cycles,0.00,0.25,"clustering",PTDS,0.0013
+24 in 6 cycles,0.00,0.25,"detection noise",P,0.1212
+24 in 6 cycles,0.00,0.25,"detection noise",T,0.0043
+24 in 6 cycles,0.00,0.25,"detection noise",PT,0.0180
+24 in 6 cycles,0.00,0.25,"detection noise",S,0.0014
+24 in 6 cycles,0.00,0.25,"detection noise",PS,0.0269
+24 in 6 cycles,0.00,0.25,"detection noise",PTS,0.0024
+24 in 6 cycles,0.00,0.25,"day effect",P,0.0990
+24 in 6 cycles,0.00,0.25,"day effect",T,0.0150
+24 in 6 cycles,0.00,0.25,"day effect",PT,0.0606
+24 in 6 cycles,0.00,0.25,"day effect",D,0.0131
+24 in 6 cycles,0.00,0.25,"day effect",PD,0.0011
+24 in 6 cycles,0.00,0.25,"day effect",TD,0.0002
+24 in 6 cycles,0.00,0.25,"day effect",PTD,0.0005
+24 in 6 cycles,0.00,0.25,"day effect",S,0.0005
+24 in 6 cycles,0.00,0.25,"day effect",PS,0.0081
+24 in 6 cycles,0.00,0.25,"day effect",PTS,0.0037
+24 in 6 cycles,0.00,0.25,"day effect",PDS,0.0001
+24 in 6 cycles,0.00,0.25,"all",P,0.0338
+24 in 6 cycles,0.00,0.25,"all",T,0.0011
+24 in 6 cycles,0.00,0.25,"all",PT,0.0031
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",P,0.0901
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",T,0.0185
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PT,0.0751
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",D,0.0042
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PD,0.0002
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",TD,0.0001
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PTD,0.0005
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",S,0.0003
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PS,0.0066
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",PTS,0.0034
+32 in 8 cycles,0.00,0.00,"nothing, one onset on 10 recordings",G,0.0001
+32 in 8 cycles,0.00,0.00,"nothing",P,0.0890
+32 in 8 cycles,0.00,0.00,"nothing",T,0.0194
+32 in 8 cycles,0.00,0.00,"nothing",PT,0.0733
+32 in 8 cycles,0.00,0.00,"nothing",D,0.0112
+32 in 8 cycles,0.00,0.00,"nothing",PD,0.0008
+32 in 8 cycles,0.00,0.00,"nothing",TD,0.0001
+32 in 8 cycles,0.00,0.00,"nothing",PTD,0.0007
+32 in 8 cycles,0.00,0.00,"nothing",S,0.0004
+32 in 8 cycles,0.00,0.00,"nothing",PS,0.0068
+32 in 8 cycles,0.00,0.00,"nothing",PTS,0.0035
+32 in 8 cycles,0.00,0.00,"nothing",PDS,0.0002
+32 in 8 cycles,0.00,0.00,"calibration",P,0.0673
+32 in 8 cycles,0.00,0.00,"calibration",T,0.0051
+32 in 8 cycles,0.00,0.00,"calibration",PT,0.0219
+32 in 8 cycles,0.00,0.00,"calibration",D,0.0114
+32 in 8 cycles,0.00,0.00,"calibration",PD,0.0007
+32 in 8 cycles,0.00,0.00,"calibration",TD,0.0001
+32 in 8 cycles,0.00,0.00,"calibration",PTD,0.0002
+32 in 8 cycles,0.00,0.00,"calibration",PS,0.0002
+32 in 8 cycles,0.00,0.00,"calibration",PTS,0.0001
+32 in 8 cycles,0.00,0.00,"calibration",G,0.0001
+32 in 8 cycles,0.00,0.00,"calibration",DG,0.0001
+32 in 8 cycles,0.00,0.00,"calibration",TDG,0.0001
+32 in 8 cycles,0.00,0.00,"clustering",P,0.0632
+32 in 8 cycles,0.00,0.00,"clustering",T,0.0214
+32 in 8 cycles,0.00,0.00,"clustering",PT,0.0603
+32 in 8 cycles,0.00,0.00,"clustering",D,0.0119
+32 in 8 cycles,0.00,0.00,"clustering",PD,0.0006
+32 in 8 cycles,0.00,0.00,"clustering",TD,0.0003
+32 in 8 cycles,0.00,0.00,"clustering",PTD,0.0002
+32 in 8 cycles,0.00,0.00,"clustering",PS,0.0001
+32 in 8 cycles,0.00,0.00,"clustering",PTS,0.0001
+32 in 8 cycles,0.00,0.00,"clustering",G,0.0001
+32 in 8 cycles,0.00,0.00,"detection noise",P,0.0903
+32 in 8 cycles,0.00,0.00,"detection noise",T,0.0186
+32 in 8 cycles,0.00,0.00,"detection noise",PT,0.0756
+32 in 8 cycles,0.00,0.00,"detection noise",S,0.0003
+32 in 8 cycles,0.00,0.00,"detection noise",PS,0.0066
+32 in 8 cycles,0.00,0.00,"detection noise",PTS,0.0034
+32 in 8 cycles,0.00,0.00,"all",P,0.0339
+32 in 8 cycles,0.00,0.00,"all",T,0.0008
+32 in 8 cycles,0.00,0.00,"all",PT,0.0034
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",P,0.1131
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",T,0.0119
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PT,0.0553
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",D,0.0097
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PD,0.0011
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PTD,0.0006
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",S,0.0009
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PS,0.0136
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PTS,0.0054
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PDS,0.0001
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",PTDS,0.0001
+32 in 8 cycles,0.25,0.00,"nothing, one onset on 10 recordings",G,0.0001
+32 in 8 cycles,0.25,0.00,"nothing",P,0.1113
+32 in 8 cycles,0.25,0.00,"nothing",T,0.0129
+32 in 8 cycles,0.25,0.00,"nothing",PT,0.0539
+32 in 8 cycles,0.25,0.00,"nothing",D,0.0131
+32 in 8 cycles,0.25,0.00,"nothing",PD,0.0013
+32 in 8 cycles,0.25,0.00,"nothing",TD,0.0001
+32 in 8 cycles,0.25,0.00,"nothing",PTD,0.0006
+32 in 8 cycles,0.25,0.00,"nothing",S,0.0005
+32 in 8 cycles,0.25,0.00,"nothing",PS,0.0160
+32 in 8 cycles,0.25,0.00,"nothing",PTS,0.0049
+32 in 8 cycles,0.25,0.00,"nothing",PDS,0.0004
+32 in 8 cycles,0.25,0.00,"nothing",PTDS,0.0001
+32 in 8 cycles,0.25,0.00,"calibration",P,0.1003
+32 in 8 cycles,0.25,0.00,"calibration",T,0.0103
+32 in 8 cycles,0.25,0.00,"calibration",PT,0.0415
+32 in 8 cycles,0.25,0.00,"calibration",D,0.0139
+32 in 8 cycles,0.25,0.00,"calibration",PD,0.0013
+32 in 8 cycles,0.25,0.00,"calibration",TD,0.0001
+32 in 8 cycles,0.25,0.00,"calibration",PTD,0.0008
+32 in 8 cycles,0.25,0.00,"calibration",S,0.0003
+32 in 8 cycles,0.25,0.00,"calibration",PS,0.0088
+32 in 8 cycles,0.25,0.00,"calibration",PTS,0.0029
+32 in 8 cycles,0.25,0.00,"calibration",G,0.0001
+32 in 8 cycles,0.25,0.00,"calibration",DG,0.0001
+32 in 8 cycles,0.25,0.00,"clustering",P,0.0648
+32 in 8 cycles,0.25,0.00,"clustering",T,0.0225
+32 in 8 cycles,0.25,0.00,"clustering",PT,0.0688
+32 in 8 cycles,0.25,0.00,"clustering",D,0.0141
+32 in 8 cycles,0.25,0.00,"clustering",PD,0.0004
+32 in 8 cycles,0.25,0.00,"clustering",TD,0.0004
+32 in 8 cycles,0.25,0.00,"clustering",PTD,0.0006
+32 in 8 cycles,0.25,0.00,"clustering",PS,0.0004
+32 in 8 cycles,0.25,0.00,"clustering",PTS,0.0002
+32 in 8 cycles,0.25,0.00,"clustering",PDS,0.0001
+32 in 8 cycles,0.25,0.00,"clustering",G,0.0001
+32 in 8 cycles,0.25,0.00,"detection noise",P,0.1142
+32 in 8 cycles,0.25,0.00,"detection noise",T,0.0119
+32 in 8 cycles,0.25,0.00,"detection noise",PT,0.0558
+32 in 8 cycles,0.25,0.00,"detection noise",S,0.0009
+32 in 8 cycles,0.25,0.00,"detection noise",PS,0.0137
+32 in 8 cycles,0.25,0.00,"detection noise",PTS,0.0055
+32 in 8 cycles,0.25,0.00,"restart effect",P,0.0876
+32 in 8 cycles,0.25,0.00,"restart effect",T,0.0197
+32 in 8 cycles,0.25,0.00,"restart effect",PT,0.0722
+32 in 8 cycles,0.25,0.00,"restart effect",D,0.0113
+32 in 8 cycles,0.25,0.00,"restart effect",PD,0.0009
+32 in 8 cycles,0.25,0.00,"restart effect",TD,0.0003
+32 in 8 cycles,0.25,0.00,"restart effect",PTD,0.0005
+32 in 8 cycles,0.25,0.00,"restart effect",S,0.0003
+32 in 8 cycles,0.25,0.00,"restart effect",PS,0.0067
+32 in 8 cycles,0.25,0.00,"restart effect",PTS,0.0031
+32 in 8 cycles,0.25,0.00,"restart effect",PDS,0.0001
+32 in 8 cycles,0.25,0.00,"restart effect",PTDS,0.0001
+32 in 8 cycles,0.25,0.00,"restart effect",G,0.0002
+32 in 8 cycles,0.25,0.00,"restart effect",PG,0.0001
+32 in 8 cycles,0.25,0.00,"all",P,0.0343
+32 in 8 cycles,0.25,0.00,"all",T,0.0010
+32 in 8 cycles,0.25,0.00,"all",PT,0.0038
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",P,0.0989
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",T,0.0041
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PT,0.0163
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",D,0.0149
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PD,0.0182
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",TD,0.0001
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PTD,0.0018
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",S,0.0020
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PS,0.0210
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PTS,0.0032
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",DS,0.0001
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PDS,0.0052
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PTDS,0.0007
+32 in 8 cycles,0.00,0.25,"nothing, one onset on 10 recordings",PDG,0.0002
+32 in 8 cycles,0.00,0.25,"nothing",P,0.1043
+32 in 8 cycles,0.00,0.25,"nothing",T,0.0043
+32 in 8 cycles,0.00,0.25,"nothing",PT,0.0167
+32 in 8 cycles,0.00,0.25,"nothing",D,0.0148
+32 in 8 cycles,0.00,0.25,"nothing",PD,0.0156
+32 in 8 cycles,0.00,0.25,"nothing",TD,0.0001
+32 in 8 cycles,0.00,0.25,"nothing",PTD,0.0012
+32 in 8 cycles,0.00,0.25,"nothing",S,0.0024
+32 in 8 cycles,0.00,0.25,"nothing",PS,0.0226
+32 in 8 cycles,0.00,0.25,"nothing",PTS,0.0022
+32 in 8 cycles,0.00,0.25,"nothing",PDS,0.0038
+32 in 8 cycles,0.00,0.25,"nothing",PTDS,0.0005
+32 in 8 cycles,0.00,0.25,"nothing",PDG,0.0002
+32 in 8 cycles,0.00,0.25,"nothing",PDSG,0.0001
+32 in 8 cycles,0.00,0.25,"calibration",P,0.0962
+32 in 8 cycles,0.00,0.25,"calibration",T,0.0078
+32 in 8 cycles,0.00,0.25,"calibration",PT,0.0355
+32 in 8 cycles,0.00,0.25,"calibration",D,0.0241
+32 in 8 cycles,0.00,0.25,"calibration",PD,0.0075
+32 in 8 cycles,0.00,0.25,"calibration",TD,0.0003
+32 in 8 cycles,0.00,0.25,"calibration",PTD,0.0017
+32 in 8 cycles,0.00,0.25,"calibration",S,0.0009
+32 in 8 cycles,0.00,0.25,"calibration",PS,0.0144
+32 in 8 cycles,0.00,0.25,"calibration",PTS,0.0046
+32 in 8 cycles,0.00,0.25,"calibration",PDS,0.0015
+32 in 8 cycles,0.00,0.25,"calibration",PTDS,0.0006
+32 in 8 cycles,0.00,0.25,"calibration",PTDG,0.0001
+32 in 8 cycles,0.00,0.25,"clustering",P,0.1328
+32 in 8 cycles,0.00,0.25,"clustering",T,0.0092
+32 in 8 cycles,0.00,0.25,"clustering",PT,0.0441
+32 in 8 cycles,0.00,0.25,"clustering",D,0.0145
+32 in 8 cycles,0.00,0.25,"clustering",PD,0.0140
+32 in 8 cycles,0.00,0.25,"clustering",TD,0.0002
+32 in 8 cycles,0.00,0.25,"clustering",PTD,0.0032
+32 in 8 cycles,0.00,0.25,"clustering",S,0.0015
+32 in 8 cycles,0.00,0.25,"clustering",PS,0.0200
+32 in 8 cycles,0.00,0.25,"clustering",PTS,0.0044
+32 in 8 cycles,0.00,0.25,"clustering",DS,0.0001
+32 in 8 cycles,0.00,0.25,"clustering",PDS,0.0035
+32 in 8 cycles,0.00,0.25,"clustering",PTDS,0.0009
+32 in 8 cycles,0.00,0.25,"detection noise",P,0.1173
+32 in 8 cycles,0.00,0.25,"detection noise",T,0.0042
+32 in 8 cycles,0.00,0.25,"detection noise",PT,0.0181
+32 in 8 cycles,0.00,0.25,"detection noise",S,0.0021
+32 in 8 cycles,0.00,0.25,"detection noise",PS,0.0262
+32 in 8 cycles,0.00,0.25,"detection noise",PTS,0.0038
+32 in 8 cycles,0.00,0.25,"day effect",P,0.0849
+32 in 8 cycles,0.00,0.25,"day effect",T,0.0211
+32 in 8 cycles,0.00,0.25,"day effect",PT,0.0769
+32 in 8 cycles,0.00,0.25,"day effect",D,0.0118
+32 in 8 cycles,0.00,0.25,"day effect",PD,0.0006
+32 in 8 cycles,0.00,0.25,"day effect",TD,0.0001
+32 in 8 cycles,0.00,0.25,"day effect",PTD,0.0007
+32 in 8 cycles,0.00,0.25,"day effect",S,0.0006
+32 in 8 cycles,0.00,0.25,"day effect",PS,0.0067
+32 in 8 cycles,0.00,0.25,"day effect",PTS,0.0031
+32 in 8 cycles,0.00,0.25,"day effect",PDS,0.0001
+32 in 8 cycles,0.00,0.25,"day effect",PTDS,0.0001
+32 in 8 cycles,0.00,0.25,"day effect",G,0.0001
+32 in 8 cycles,0.00,0.25,"all",P,0.0357
+32 in 8 cycles,0.00,0.25,"all",T,0.0010
+32 in 8 cycles,0.00,0.25,"all",PT,0.0034
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",P,0.0618
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",T,0.0291
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",PT,0.0564
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",D,0.0307
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",PD,0.0018
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",TD,0.0010
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",PTD,0.0015
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",S,0.0028
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",PS,0.0044
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",TS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",PTS,0.0022
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",DS,0.0003
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing, one onset on 10 recordings",PTDS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",P,0.0621
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",T,0.0297
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",PT,0.0584
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",D,0.0256
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",PD,0.0009
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",TD,0.0007
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",PTD,0.0011
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",S,0.0030
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",PS,0.0034
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",PTS,0.0024
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",DS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"nothing",PDS,0.0002
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",P,0.0320
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",T,0.0069
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",PT,0.0119
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",D,0.0281
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",PD,0.0011
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",TD,0.0003
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",PTD,0.0004
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",S,0.0002
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",PS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"calibration",PTS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",P,0.0293
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",T,0.0322
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",PT,0.0371
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",D,0.0270
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",PD,0.0003
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",TD,0.0008
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",PTD,0.0005
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",PS,0.0002
+12 in 3 cycles; 8 pairs,0.00,0.00,"clustering",PTS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",P,0.0637
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",T,0.0301
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",PT,0.0579
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",S,0.0031
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",PS,0.0044
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",TS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.00,"detection noise",PTS,0.0023
+12 in 3 cycles; 8 pairs,0.00,0.00,"all",P,0.0101
+12 in 3 cycles; 8 pairs,0.00,0.00,"all",T,0.0007
+12 in 3 cycles; 8 pairs,0.00,0.00,"all",PT,0.0012
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",P,0.0969
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",T,0.0213
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PT,0.0448
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",D,0.0292
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PD,0.0043
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",TD,0.0008
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PTD,0.0016
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",S,0.0050
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PS,0.0117
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",TS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PTS,0.0041
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",DS,0.0004
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PDS,0.0005
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing, one onset on 10 recordings",PTDS,0.0005
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",P,0.0961
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",T,0.0179
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PT,0.0477
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",D,0.0222
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PD,0.0034
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",TD,0.0004
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PTD,0.0010
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",S,0.0044
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PS,0.0113
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",TS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PTS,0.0041
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",DS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PDS,0.0003
+12 in 3 cycles; 8 pairs,0.25,0.00,"nothing",PTDS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",P,0.0717
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",T,0.0157
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",PT,0.0356
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",D,0.0240
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",PD,0.0022
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",TD,0.0003
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",PTD,0.0011
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",S,0.0013
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",PS,0.0062
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",PTS,0.0020
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",DS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"calibration",PDS,0.0003
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",P,0.0331
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",T,0.0466
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",PT,0.0518
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",D,0.0246
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",PD,0.0007
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",TD,0.0011
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",PTD,0.0009
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",S,0.0003
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",PS,0.0005
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",PTS,0.0004
+12 in 3 cycles; 8 pairs,0.25,0.00,"clustering",DS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",P,0.1012
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",T,0.0221
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",PT,0.0464
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",S,0.0053
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",PS,0.0122
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",TS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"detection noise",PTS,0.0045
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",P,0.0609
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",T,0.0284
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PT,0.0592
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",D,0.0272
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PD,0.0013
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",TD,0.0008
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PTD,0.0012
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",S,0.0032
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PS,0.0039
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",TS,0.0002
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PTS,0.0027
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",DS,0.0003
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PDS,0.0002
+12 in 3 cycles; 8 pairs,0.25,0.00,"restart effect",PTDS,0.0001
+12 in 3 cycles; 8 pairs,0.25,0.00,"all",P,0.0104
+12 in 3 cycles; 8 pairs,0.25,0.00,"all",T,0.0011
+12 in 3 cycles; 8 pairs,0.25,0.00,"all",PT,0.0011
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",P,0.0661
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",T,0.0056
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PT,0.0102
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",D,0.0598
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PD,0.0612
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",TD,0.0006
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PTD,0.0066
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",S,0.0057
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PS,0.0083
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PTS,0.0011
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",DS,0.0018
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PDS,0.0104
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing, one onset on 10 recordings",PTDS,0.0010
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",P,0.0733
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",T,0.0057
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PT,0.0110
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",D,0.0342
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PD,0.0489
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",TD,0.0003
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PTD,0.0060
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",S,0.0076
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PS,0.0113
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PTS,0.0011
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",DS,0.0010
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PDS,0.0086
+12 in 3 cycles; 8 pairs,0.00,0.25,"nothing",PTDS,0.0015
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",P,0.0809
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",T,0.0102
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PT,0.0243
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",D,0.0720
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PD,0.0187
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",TD,0.0011
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PTD,0.0047
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",S,0.0037
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PS,0.0107
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PTS,0.0021
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",DS,0.0007
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PDS,0.0032
+12 in 3 cycles; 8 pairs,0.00,0.25,"calibration",PTDS,0.0006
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",P,0.0716
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",T,0.0163
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PT,0.0333
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",D,0.0464
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PD,0.0306
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",TD,0.0006
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PTD,0.0119
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",S,0.0066
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PS,0.0073
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PTS,0.0018
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",DS,0.0037
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PDS,0.0053
+12 in 3 cycles; 8 pairs,0.00,0.25,"clustering",PTDS,0.0019
+12 in 3 cycles; 8 pairs,0.00,0.25,"detection noise",P,0.1272
+12 in 3 cycles; 8 pairs,0.00,0.25,"detection noise",T,0.0062
+12 in 3 cycles; 8 pairs,0.00,0.25,"detection noise",PT,0.0168
+12 in 3 cycles; 8 pairs,0.00,0.25,"detection noise",S,0.0076
+12 in 3 cycles; 8 pairs,0.00,0.25,"detection noise",PS,0.0188
+12 in 3 cycles; 8 pairs,0.00,0.25,"detection noise",PTS,0.0021
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",P,0.0621
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",T,0.0287
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",PT,0.0574
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",D,0.0255
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",PD,0.0015
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",TD,0.0010
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",PTD,0.0012
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",S,0.0021
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",PS,0.0046
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",TS,0.0001
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",PTS,0.0022
+12 in 3 cycles; 8 pairs,0.00,0.25,"day effect",PDS,0.0002
+12 in 3 cycles; 8 pairs,0.00,0.25,"all",P,0.0108
+12 in 3 cycles; 8 pairs,0.00,0.25,"all",T,0.0008
+12 in 3 cycles; 8 pairs,0.00,0.25,"all",PT,0.0009
