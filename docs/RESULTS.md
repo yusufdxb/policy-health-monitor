@@ -61,6 +61,22 @@ subsection below.
 - **2026-10-17**: Trial: Scripted walking and partial sensor faults; Setup: stand-v3 shadow policy on a robot walking under its own sport controller, 352 s of scripted motion; Result: 7,045 of 7,045 health messages `OK`; `freeze_sensors` `STOP` 5/5 while walking; `gyro_stuck`/`joint_stuck` caught by the stale-input check 5/5, latent detector late (first violation 6.3 to 21.5 s) or 0/5; Evidence: [2026-10-17 walking trial](#2026-10-17-scripted-walking-and-partial-sensor-faults)
 - **2026-10-17**: Trial: Phoenix model_2750 in control; Setup: Phoenix walking policy in control, PHM advisory on its latent, 1 drill and 4 walks; Result: 0 of 2,445 latent-detector verdicts and 0 of 2,451 stale-check verdicts violating (no false alarms); fault replay offline on the recordings detects exact freezes, with drift, clipping, noise and spikes outside the detectors' scope; Evidence: [2026-10-17 in-control trial](#2026-10-17-phoenix-model_2750-in-control-stand-and-short-walks)
 
+### What zero false alarms means
+
+Zero alarms in a short recording does not show a low rate. If alarms were independent events at a constant rate, zero in
+a time T gives a 95% upper limit of 3.69 / T (exact Poisson, two-sided, as in `benchmark/fault_eval`):
+
+| Fault-free data | Alarms | Time | Upper limit, false alarms per hour |
+|---|---|---|---|
+| 2026-10-06, standing, shadow mode | 0 of 6,001 health messages | 300 s | 44 |
+| 2026-10-09, standing, shadow mode | 0 of 1,200 health messages | 60 s | 221 |
+| 2026-10-17, scripted walking, shadow mode | 0 of 7,045 health messages | 352 s | 38 |
+| 2026-10-17, policy in control, latent detector | 0 of 2,445 verdicts | 49 s | 272 |
+| 2026-10-17, policy in control, stale-input check | 0 of 2,451 verdicts | 49 s | 271 |
+
+Times follow from the message rates: 20 Hz for health, 50 Hz for verdicts. The message counts are not independent
+samples, so the time matters, not the count. All of it is one robot on three days.
+
 ### 2026-10-06: shadow mode, standing robot
 
 PHM has run on the onboard computer of a Unitree GO2 (aarch64, ROS 2 Humble), with all
@@ -253,6 +269,14 @@ of the onset.
 - **FL calf held with noise, sigma 0.0005 to 0.01 rad**: Latent detector: 0 of 39; Stale-input check: 0 of 39; Action change: 0.003 to 0.28
 - **All sensors held for 3 / 8 / 15 of every 25 ticks**: Latent detector: 0 / 4 / 11 of 13; Stale-input check: 0 / 13 / 13 of 13 (0.12 s); Action change: 0.006 to 0.73
 - **One-tick gyro spike of 1 to 20 rad/s every 25 ticks**: Latent detector: 0 of 39; Stale-input check: 0 of 39; Action change: 0.35 to 6.9
+
+Sums quoted in the README, from the list above:
+
+- Drift, clipping and spikes: 39 (gyro drift) + 39 (encoder drift) + 78 (clipping) + 39 (spikes) = 195 episodes, 0
+  detected by either detector.
+- Held with noise: 39 (gyro) + 39 (calf) = 78 episodes, 2 + 0 = 2 detected by the latent detector and 0 by the
+  stale-input check.
+- The remaining 39 episodes are the intermittent holds; 195 + 78 + 39 = 312.
 
 Both detectors look for one thing: an input or a latent that stops changing. They detect
 exact freezes and held values. A sensor that drifts, saturates, spikes or stays noisy keeps

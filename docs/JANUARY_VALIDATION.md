@@ -61,7 +61,8 @@ every pair? If the two were equally good, five wins in five pairs would have pro
 probability 0.77; at 0.90, with 0.59. **This covers detection only.** False alarms are the likelier
 reason to fail: the offline median over calibration splits was 51 per hour against a limit of 6. With
 Poisson events the pooled limit is met with probability 0.85 at a true rate of 4.7 per hour, 0.50 at 6
-and under 0.001 at 12. Events that cluster by day make all of these figures less certain.
+and under 0.001 at 12. Events that cluster by day make all of these figures less certain. A later simulation gives
+much lower figures: see the [note of 2026-12-22](#2026-12-22-note-on-the-quoted-power).
 
 ## Primary endpoint
 
@@ -233,3 +234,22 @@ Two readings of the text above, used by the tool, **pending the owner's confirma
 - Which reasons allow a repeat. "Stop the trial" above also names falls, stumbles, tilt and controller faults, some of which are natural
   failures as well. The tool takes the stricter side: only a battery warning, a motor warning, a lost operator link or a person in the area
   allow a repeat; a slip, stumble, fall, tilt, sensor dropout or controller fault repeats the day.
+
+### 2026-12-22, note on the quoted power
+
+**A note, not an amendment. No endpoint, rule, threshold or number of the plan changes.**
+
+The probability of 0.85 under "Power" assumes a true rate of 4.7 false alarms per hour: the nominal 1/13 per recording, one
+event per alarmed recording and an exact limit. A later exploratory
+[calibration study](../benchmark/exploratory/calibration_transfer/README.md#what-january-can-test) simulated the full
+rules on 100 pairs of days **without any shift between the days** (95% intervals in brackets):
+
+| | Existing detectors silent, as on the recorded data | Existing detectors included |
+|---|---|---|
+| Candidate, false alarms per hour | 7.3 [5.7, 8.9] | 10.0 [8.1, 12.1] |
+| Pooled false-alarm limit met | 0.41 [0.26, 0.60] | 0.19 [0.09, 0.33] |
+| "Keep" | 0.38 [0.24, 0.56] | 0.17 [0.08, 0.31] |
+
+So in this simulation a candidate whose calibration transfers perfectly would more often fail "keep" than reach it, and a
+failed "keep" is not evidence against transfer. The figures are simulated, not measured on the robot. Whether to change
+the design is the owner's decision and has to be made before any data.
