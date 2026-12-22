@@ -553,7 +553,13 @@ std::vector<std::string> check_recording(const Plan & p, const std::string & pat
   try {
     z = npy::load_npz(path);
   } catch (const std::exception & e) {
-    return {std::string("not readable: ") + e.what()};
+    // The ledger and exclusions.csv carry this text: no local directory in it.
+    std::string why = e.what();
+    const auto at = why.find(path);
+    if (at != std::string::npos) {
+      why.replace(at, path.size(), fs::path(path).filename().string());
+    }
+    return {"not readable: " + why};
   }
   const std::map<std::string, std::size_t> columns = {
     {"gyro", 3}, {"gravity", 3}, {"cmd", 3}, {"q", kJoints}, {"dq", kJoints}, {"action", kJoints}};
@@ -766,8 +772,8 @@ std::string find_copy(
   }
   const std::set<uint64_t> mine(own->samples.begin(), own->samples.end());
   for (const auto & x : all) {
-    if (&x == own || x.day == day + "/refused") {
-      continue;  // an earlier export of the same trial, see accept_trial()
+    if (&x == own || x.day.find("/refused") != std::string::npos) {
+      continue;  // never scored: another export of a trial, or a file copied by mistake
     }
     std::size_t shared = 0;
     for (uint64_t h : x.samples) {
@@ -1282,18 +1288,40 @@ namespace
 {
 
 // Whether two exports come from one run: same boot and same start on both
-// clocks. A file without readable metadata cannot be told and is let through;
-// it stays on record.
-bool same_trial(const std::string & a, const std::string & b)
+// clocks. Throws if either has no readable metadata.
+bool same_run(const Meta & x, const Meta & y)
+{
+  return x.at("boot_id") == y.at("boot_id") &&
+         std::abs(number(x, "uptime_start_s") - number(y, "uptime_start_s")) < 1.0 &&
+         std::abs(number(x, "robot_tick_start_ms") - number(y, "robot_tick_start_ms")) < 1000.0;
+}
+
+// Whether a file speaks for the trial of `name`. A damaged file does not, nor
+// does one that was put there by mistake: another recording's, or an export of
+// a run that is already accepted under its own name.
+bool speaks_for(
+  const Plan & p, const std::string & root, const std::string & day, const std::string & name,
+  const std::string & file)
 {
   try {
-    const Meta x = read_meta(a);
-    const Meta y = read_meta(b);
-    return x.at("boot_id") == y.at("boot_id") &&
-           std::abs(number(x, "uptime_start_s") - number(y, "uptime_start_s")) < 1.0 &&
-           std::abs(number(x, "robot_tick_start_ms") - number(y, "robot_tick_start_ms")) < 1000.0;
-  } catch (const std::exception &) {
+    const Meta m = read_meta(file);
+    if (m.at("recording") != fs::path(name).stem().string()) {
+      return false;
+    }
+    for (const std::string d : {"p1A", "p1B"}) {
+      const DayState s = day_state(root, d);
+      for (const auto & [other, e] : s.last) {
+        const std::string there = recording_name(p, d, other);
+        if (e.event == "recorded" && !(d == day && there == name) &&
+          same_run(m, read_meta(day_dir(root, d) + "/" + there)))
+        {
+          return false;
+        }
+      }
+    }
     return true;
+  } catch (const std::exception &) {
+    return false;
   }
 }
 
@@ -1345,21 +1373,28 @@ std::vector<std::string> accept_trial(
     return {"no such file"};
   }
   const std::string content = std::to_string(content_hash(path));
-  // After a failed check the same trial may be exported again, not another one.
+  // After a failed check the same run may be exported again, not another one. A
+  // refused file that was not of this trial binds nothing.
+  const std::string name = recording_name(p, day, number);
   std::string cleared;
-  std::string replaced;
+  std::string first;
   for (const auto & e : read_ledger(root, day)) {
     if (e.number == number && e.event == "preflight") {
       cleared = e.utc;
-      replaced.clear();
-    } else if (e.number == number && e.event == "check_failed") {
-      replaced = day_dir(root, day) + "/" + e.kept;
-      if (!same_trial(replaced, path)) {
-        return {"not the trial that " + e.kept + " was exported from: a trial is not replaced"};
-      }
+      first.clear();
+    } else if (e.number == number && e.event == "check_failed" && first.empty() &&
+      speaks_for(p, root, day, name, day_dir(root, day) + "/" + e.kept))
+    {
+      first = e.kept;
     }
   }
-  const auto bad = check_new(p, root, day, number);
+  auto bad = check_new(p, root, day, number);
+  if (!first.empty() && speaks_for(p, root, day, name, path) &&
+    !same_run(read_meta(day_dir(root, day) + "/" + first), read_meta(path)))
+  {
+    bad.insert(
+      bad.begin(), "not the run that " + first + " was exported from: a trial is not replaced");
+  }
   if (!bad.empty()) {
     std::size_t n = 1;
     const std::string stem = fs::path(path).stem().string();
@@ -1417,14 +1452,20 @@ void stop_trial(
   // Every file that belongs to the trial has a say, not only those named.
   const std::string slot = day_dir(root, day) + "/" + name;
   std::vector<std::string> evidence = files;
-  if (fs::exists(slot)) {
-    evidence.push_back(slot);
-  }
+  std::vector<std::string> refused;  // since the last preflight
   for (const auto & e : read_ledger(root, day)) {
     if (e.number == number && e.event == "preflight") {
-      evidence.resize(files.size() + (fs::exists(slot) ? 1 : 0));
+      refused.clear();
     } else if (e.number == number && e.event == "check_failed") {
-      evidence.push_back(day_dir(root, day) + "/" + e.kept);
+      refused.push_back(day_dir(root, day) + "/" + e.kept);
+    }
+  }
+  if (fs::exists(slot)) {
+    refused.push_back(slot);
+  }
+  for (const auto & f : refused) {  // a file copied there by mistake has none
+    if (speaks_for(p, root, day, name, f)) {
+      evidence.push_back(f);
     }
   }
   bool stopped = false;

@@ -111,7 +111,10 @@ reasons, are **pending the owner's confirmation**. `trials.csv` of the day logs 
   refuses this if any file of the trial, the one in its place included, says that it ran to its end. A detector result cannot be a
   reason: none exists before both days are sealed, and after scoring no trial can be changed.
 - **One clearance per trial.** `OK to record` stays valid until the recording is accepted or the stop is logged; a second preflight is
-  refused. A file that `check` refuses is kept under `refused/`. The same run may be exported again, another run may not take its place.
+  refused. A file that `check` refuses is kept under `refused/`. Copy or export the right one and check again: a damaged file or one of another
+  recording, copied by mistake, costs nothing. If the refused file was of this trial, only the same run may follow.
+- **The log of a stopped run is lost**: either the sequence record or an export is enough. With neither, the original cannot be
+  kept and the trial cannot be repeated. The day is incomplete: `repeat-day`, with a note that says so.
 - **Natural fault** (`slip`, `stumble`, `fall`, `tilt`, `sensor_dropout`, `controller_fault`): the whole day is repeated.
   `phm_stage1 natural ... --reason stumble --note "left rear at 23 s"`, then `phm_stage1 repeat-day ... --note "..."`. This also works after
   sealing, for example after watching the video, until the stage is scored. After that the event is reported with the result.
@@ -143,6 +146,17 @@ is repeated in full, not topped up. Back up the sealed directory.
 - The operator's notes are finished before it runs.
 
 This guards against accidents, not against intent: `phm_fault_eval` would score a day if asked to.
+
+## What the tool cannot prevent
+
+It guards against accidents, not against intent. These still work:
+
+- setting aside or swapping a finished run before its first `check`;
+- deleting the last line of `trials.csv` and then replacing the file;
+- giving `check` a damaged copy first and another run afterwards. This one is logged and appears in `exclusions.csv`.
+
+What helps is simple: run `check` right after every recording, with the second person watching, and at the end of each power cycle copy the
+day's `trials.csv` and recordings to a second place. Compare that copy with the sealed day before scoring.
 
 ## The stop rule and the restart summary
 

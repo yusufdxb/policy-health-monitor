@@ -149,7 +149,8 @@ std::vector<std::string> start_trial(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const Meta & identity, const std::string & now = utc_now());
 // After it: check_new(), logged as accepted when fine. An accepted recording is final. A refused
-// file is kept under <day>/refused; the same trial may be exported again, not another one.
+// file is kept under <day>/refused. If it was of this trial, the same run may be exported again, not
+// another one; a damaged file or one copied by mistake binds nothing.
 std::vector<std::string> accept_trial(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const std::string & now = utc_now());
