@@ -78,7 +78,10 @@ double number(const Meta & m, const std::string & key)
   }
   return v;
 }
-constexpr double kMaxActionError = 0.02;  // median over ticks of the largest joint difference
+// Median over ticks of the largest joint difference. Logs of the robot come out at 3e-7. The
+// check has to notice two swapped legs of a nearly symmetric stand: the smallest of
+// all such swaps on the 16 October development recordings is 7e-4.
+constexpr double kMaxActionError = 1e-4;
 
 const std::vector<std::string> & day_keys()
 {
@@ -695,14 +698,15 @@ std::string check_policy(const phm_bench::PolicyMlp & policy, const std::string 
     policy.run(obs.data(), latent.data(), action.data());
     double worst = 0.0;
     for (std::size_t m = 0; m < kJoints; ++m) {
-      worst = std::max(worst, std::abs(action[m] - v["action"][kJoints * t + m]));
+      const double off = std::abs(action[m] - v["action"][kJoints * t + m]);
+      worst = std::isfinite(off) ? std::max(worst, off) : 1e30;  // NaN is no agreement
     }
     error.push_back(worst);
   }
   std::nth_element(error.begin(), error.begin() + static_cast<long>(error.size() / 2), error.end());
   const double median = error[error.size() / 2];
   return median <= kMaxActionError ? "" :
-         text("the policy file does not reproduce the logged actions (median error %.3f)", median);
+         text("the policy file does not reproduce the logged actions (median error %.5f)", median);
 }
 
 std::vector<Indexed> index_campaign(const std::string & root)
@@ -1918,6 +1922,17 @@ void break_rehearsal(const Plan & p, const std::string & root, const std::string
           x = -x;
         }
         z["dq"] = npy::Array::from_doubles(v, z.at("dq").shape);
+      });
+  } else if (kind == "swap") {  // two thighs in each other's column, only the policy can tell
+    rewrite(
+      file("p1B", 4), [](auto & z, Meta &) {
+        for (const char * name : {"q", "dq"}) {
+          auto v = z.at(name).as_doubles();
+          for (std::size_t t = 0; t < v.size(); t += kJoints) {
+            std::swap(v[t + 4], v[t + 5]);
+          }
+          z[name] = npy::Array::from_doubles(v, z.at(name).shape);
+        }
       });
   } else if (kind == "format") {
     rewrite(file("p1B", 1), [](auto &, Meta & m) {m["format"] = "phm-recording/2";});

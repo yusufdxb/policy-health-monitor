@@ -106,6 +106,8 @@ refused "is complete" "$exe" repeat-day --root "$root" --day p1B --note "wanted 
 
 # --- Failures on day B, each on a fresh copy ---
 while IFS='|' read -r kind words; do
+  # The simulator's policy has no action head to replay.
+  if [ "$kind" = swap ] && [ -z "${RECORDINGS:-}" ]; then continue; fi
   rm -rf "$work/broken"
   cp -r "$root" "$work/broken"
   "$exe" break --root "$work/broken" --kind "$kind" >>"$log" 2>&1
@@ -119,6 +121,7 @@ warm-reboot|not a power cycle
 truncated|length
 duplicate|repeats data of p1A
 sign|dq is not the speed of q
+swap|does not reproduce the logged actions
 format|recording format
 schedule|no restart since
 LIST
