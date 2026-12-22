@@ -39,6 +39,8 @@ std::array<double, 3> leave_one_session_out(
   const std::vector<phm_bench::RobotRecording> & r, std::size_t splits);
 Tables synthetic(std::size_t worlds, std::size_t stages, int threads);   // curve and stage 1
 
+Tables recorded_commands(const std::vector<phm_bench::RobotRecording> & r);      // section 9
+Tables synthetic_commands(std::size_t worlds, int threads);
 Tables decompose(std::size_t worlds, std::size_t campaigns, int threads);   // section 8
 
 }  // namespace phm_sample_size

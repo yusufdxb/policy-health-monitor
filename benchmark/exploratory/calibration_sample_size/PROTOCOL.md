@@ -187,3 +187,14 @@ otherwise it cannot be told apart.
 
 A first run of this section was discarded: its solver left lambda between 3.5 and 4.3 instead of 4, which favoured the switched cases. The
 solver now uses all transfers, and a cell whose lambda is more than 0.05 off stops the run. Definitions and cells are unchanged.
+
+## 9. Command changes (definitions before running)
+
+Reported by the go2-phoenix side: 4 of 5 false alarms on recorded data came within 1 s of a command change. That is the published
+`recorded_swapped` row of `fusion_all` (5 events, known here). Checked without new data:
+
+- **Recorded**: every held-out development session, 8 random valid splits. For walks, events per second within 1 s after a command change and
+  elsewhere, with the seconds of each. The ramps change the command every few ticks, so most of the walking of a 2.4 s walk is
+  "near a change": nearness and walking cannot be separated there.
+- **Synthetic**: 24 worlds, threshold from 12 recordings, 40 test recordings of 60 s. Events near and away from a change, separately while standing and
+  while a command is given, and events per recording for the third of recordings with the fewest and with the most changes.

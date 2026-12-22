@@ -4,6 +4,7 @@
 //   phm_sample_size recorded --data DIR --manifest FILE --out DIR
 //   phm_sample_size synthetic --out DIR [--worlds 24] [--stages 10000]
 //   phm_sample_size decompose --out DIR --worlds 48 --stages 20000   (campaigns per cell)
+//   phm_sample_size commands --out DIR [--data DIR --manifest FILE]
 //   phm_sample_size validate --data CAMPAIGN --latent-limit L --out DIR   (after stop-rule)
 #include <cmath>
 #include <cstdio>
@@ -27,7 +28,7 @@ int main(int argc, char ** argv)
     {"--stages", "10000"}, {"--threads", "2"},
     {"--latent-limit", "0"}};
   bool ok = mode == "calculate" || mode == "recorded" || mode == "synthetic" ||
-    mode == "decompose" || mode == "validate";
+    mode == "decompose" || mode == "validate" || mode == "commands";
   for (int i = 2; ok && i < argc; i += 2) {
     ok = i + 1 < argc && opt.count(argv[i]) > 0;
     if (ok) {
@@ -68,6 +69,21 @@ int main(int argc, char ** argv)
         line("comparator events", stage.comparator_events, mine.comparator[k]);
         line("candidate detection", stage.candidate_detection, found[0]);
         line("comparator detection", stage.comparator_detection, found[1]);
+      }
+      return 0;
+    }
+    if (mode == "commands") {
+      auto all = phm_sample_size::synthetic_commands(std::stoul(opt["--worlds"]), threads);
+      if (!opt["--data"].empty()) {
+        for (const auto & [name, text] : phm_sample_size::recorded_commands(
+            phm_explore::load_development(opt["--data"], opt["--manifest"])))
+        {
+          all[name] = text;
+        }
+      }
+      for (const auto & [name, text] : all) {
+        std::ofstream f(opt["--out"] + "/" + name, std::ios::binary);
+        f << text;
       }
       return 0;
     }

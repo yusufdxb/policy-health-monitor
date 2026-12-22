@@ -50,7 +50,7 @@ add_executable(phm_calibration_transfer ${explore_dir}/main.cpp)
 target_link_libraries(phm_calibration_transfer phm_explore)
 set(size_dir ${CMAKE_CURRENT_SOURCE_DIR}/exploratory/calibration_sample_size)
 add_library(phm_sample_size_lib STATIC
-  ${size_dir}/bank.cpp ${size_dir}/calculated.cpp ${size_dir}/designs.cpp ${size_dir}/recorded.cpp
+  ${size_dir}/bank.cpp ${size_dir}/calculated.cpp ${size_dir}/commands.cpp ${size_dir}/designs.cpp ${size_dir}/recorded.cpp
   ${size_dir}/synthetic.cpp)
 target_include_directories(phm_sample_size_lib PUBLIC ${size_dir})
 target_link_libraries(phm_sample_size_lib PUBLIC phm_explore)
