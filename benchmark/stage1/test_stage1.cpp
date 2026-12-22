@@ -229,6 +229,17 @@ protected:
     phm_stage1::stop_trial(
       plan, live, "p1A", i, "battery_warning", "at 31 percent", {partial("{\"outcome\": \"stopped\"}")});
   }
+  // The export of another run under this name.
+  static void rename_inside(
+    const std::string & path, const std::string & from, const std::string & to)
+  {
+    auto z = phm_core::npy::load_npz(path);
+    auto & b = z["meta"].bytes;
+    std::string s(b.begin(), b.end());
+    s.replace(s.find("recording=" + from), 10 + from.size(), "recording=" + to);
+    b.assign(s.begin(), s.end());
+    phm_core::npy::save_npz(path, std::vector<std::pair<std::string, Array>>(z.begin(), z.end()));
+  }
   std::string live;
 };
 
@@ -307,11 +318,66 @@ TEST_F(Trials, ARefusedFileIsKeptAndOnlyItsOwnTrialMayFollow)
   fs::remove(slot);
   EXPECT_THROW(stop(2), std::runtime_error);  // the kept file says it ran to its end
   EXPECT_FALSE(start(2).empty());
-  fs::copy_file(file("p1A", 3), slot);        // another run
+  fs::copy_file(file("p1A", 3), slot);        // another finished run, exported under this name
+  rename_inside(slot, "p1A_c3_r03", "p1A_c2_r02");
   const auto other = phm_stage1::accept_trial(plan, live, "p1A", 2);
   ASSERT_FALSE(other.empty());
   EXPECT_NE(other.front().find("not replaced"), std::string::npos);
+  EXPECT_EQ(phm_stage1::read_ledger(live, "p1A").back().event, "check_failed");  // on record
   EXPECT_TRUE(accept(2).empty());             // the same run, exported again
+}
+
+TEST_F(Trials, AWrongFileCopiedByMistakeCostsNothing)
+{
+  const std::string slot = live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", 2);
+  const auto put = [&slot](const std::string & from) {
+      fs::copy_file(from, slot, fs::copy_options::overwrite_existing);
+    };
+  const std::map<std::string, std::function<void()>> slips = {
+    {"the run before", [&]() {put(file("p1A", 1));}},
+    {"a run of another cycle", [&]() {put(file("p1A", 5));}},
+    {"a run of the other day", [&]() {put(file("p1B", 2));}},
+    {"the run before, exported under this name", [&]() {
+        put(file("p1A", 1));
+        rename_inside(slot, "p1A_c1_r01", "p1A_c2_r02");
+      }},
+    {"an empty file", [&]() {std::ofstream(slot, std::ios::trunc);}},
+    {"a partly copied file", [&]() {
+        put(file("p1A", 2));
+        fs::resize_file(slot, fs::file_size(slot) / 2);
+      }}};
+  ASSERT_TRUE(start(2).empty());
+  std::size_t refused = 0;
+  for (const auto & [what, slip] : slips) {
+    slip();
+    EXPECT_FALSE(phm_stage1::accept_trial(plan, live, "p1A", 2).empty()) << what;
+    EXPECT_EQ(phm_stage1::read_ledger(live, "p1A").back().event, "check_failed") << what;
+    EXPECT_TRUE(
+      fs::exists(live + "/p1A/refused/p1A_c2_r02_" + std::to_string(++refused) + ".npz")) << what;
+  }
+  for (const auto & e : phm_stage1::read_ledger(live, "p1A")) {
+    EXPECT_EQ(e.reason.find(live), std::string::npos) << e.reason;  // no local path
+  }
+  // The right file still goes in, and into a day that can be sealed.
+  const auto right = accept(2);
+  EXPECT_TRUE(right.empty()) << right.front();
+  for (std::size_t i = 3; i <= plan.recordings(); ++i) {
+    record(i);
+  }
+  phm_stage1::seal_day(plan, live, "p1A", "");
+}
+
+TEST_F(Trials, AWrongFileInPlaceDoesNotBlockLoggingAStop)
+{
+  const std::string slot = live + "/p1A/" + phm_stage1::recording_name(plan, "p1A", 2);
+  ASSERT_TRUE(start(2).empty());
+  fs::copy_file(file("p1A", 1), slot);  // the run before; the trial itself was stopped
+  EXPECT_FALSE(phm_stage1::accept_trial(plan, live, "p1A", 2).empty());
+  stop(2);
+  EXPECT_FALSE(fs::exists(slot));
+  phm_stage1::resolve_stop(plan, live, "p1A", 2, "battery changed");
+  EXPECT_TRUE(start(2).empty());
+  EXPECT_TRUE(accept(2).empty());
 }
 
 TEST_F(Trials, ANaturalEventFoundAfterSealingStillRepeatsTheDay)

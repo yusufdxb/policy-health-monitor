@@ -97,6 +97,13 @@ for day in p1A p1B; do
       refused "already cleared" "$exe" preflight --root "$root" --day "$day" --number "$number" \
         --identity "$work/identity.txt" --now "$now"
     fi
+    if [ "$number" = 4 ]; then  # the run before, copied under the new name, then half a file
+      cp "$previous" "$root/$day/$file"
+      refused "PROBLEM" "$exe" check --root "$root" --day "$day" --number "$number" --now "$now"
+      head -c 100000 "$source/$day/$file" >"$root/$day/$file"
+      refused "not readable" "$exe" check --root "$root" --day "$day" --number "$number" --now "$now"
+    fi
+    previous="$source/$day/$file"
     cp "$source/$day/$file" "$root/$day/"
     if [ "$number" = 3 ]; then  # the finished file in place counts, whatever is given
       echo '{"outcome": "stopped"}' >"$work/other_run.jsonl"
@@ -144,7 +151,7 @@ echo "verdict after $(($(date +%s) - start)) s"
 refused "scored already" "$exe" stop-rule --root "$root"
 grep -E "^verdict" "$root/stage1_results/stop_rule.csv"
 [ "$(wc -l <"$root/stage1_results/restart_variability.csv")" -eq 3 ] || fail "restart summary"
-for word in preflight battery_warning stumble day_repeated scoring_started; do
+for word in preflight check_failed battery_warning stumble day_repeated scoring_started; do
   grep -q "$word" "$root/stage1_results/exclusions.csv" || fail "exclusions.csv lacks $word"
 done
 echo "Stage 1 rehearsal passed ($work)"
