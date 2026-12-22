@@ -112,7 +112,7 @@ int Recording::at(Curve c, double log2_limit) const
   return events[c * kGrid + static_cast<std::size_t>(std::max(0, std::min(kGrid - 1, g)))];
 }
 
-World simulate_world(uint64_t seed, std::size_t test_pool)
+World simulate_world(uint64_t seed, std::size_t test_pool, bool peaks_only)
 {
   const auto policy = phm_bench::synthetic_policy();
   const auto draw = [&seed]() {return phm_bench::simulate_session(seed++, kTicks).recording;};
@@ -127,10 +127,10 @@ World simulate_world(uint64_t seed, std::size_t test_pool)
   World w;
   for (std::size_t i = 0; i < kLimitPool + test_pool; ++i) {
     const auto s = phm_bench::to_stream(draw(), policy);
-    (i < kLimitPool ? w.limit : w.test).push_back(keep(bank.run(s), s.mode, i >= kLimitPool));
+    (i < kLimitPool ? w.limit : w.test).push_back(keep(bank.run(s), s.mode, i >= kLimitPool && !peaks_only));
   }
   const auto & specs = phm_bench::fault_specs();
-  for (std::size_t i = 0; i < kFaulted; ++i) {
+  for (std::size_t i = 0; !peaks_only && i < kFaulted; ++i) {
     const uint64_t own = 1000003ull * (seed + 1);
     const auto r = draw();
     const auto s = phm_bench::to_stream(r, policy);

@@ -53,7 +53,9 @@ struct World
   std::vector<std::vector<Episode>> faults;  // of kFaulted other recordings
 };
 
-World simulate_world(uint64_t seed, std::size_t test_pool = kTestPool);
+// `peaks_only` leaves out event counts and faults.
+World simulate_world(
+  uint64_t seed, std::size_t test_pool = kTestPool, bool peaks_only = false);
 // Reads `<dir>/world_<index>.bin`, or simulates and writes it.
 World cached_world(
   const std::string & dir, std::size_t index, std::size_t test_pool = kTestPool);

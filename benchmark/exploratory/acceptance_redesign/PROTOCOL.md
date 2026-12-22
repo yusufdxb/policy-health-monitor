@@ -140,3 +140,5 @@ qualification only if it also keeps acceptance at 0.05 or less at 12 per hour of
 - A good detector at 1, 2 and 4 per hour for every design. The bar stays at 4.
 - 0.061 against 0.070: share of test recordings above the largest of 12, for all three banks, against the share when both are drawn from the same recordings; difference with its standard error over worlds.
 - Settings: 4000 campaigns per cell, intervals over worlds from 200 resamples of 500 campaigns, seeds in the code.
+- **Added during the run:** the third bank shows the same difference again (0.0641 against 0.0706, 3 standard errors), so "chance" is not simply assumed. Before looking further: 200 new worlds, used for this question only,
+  peaks only, same comparison, reported whatever it shows. The code draws both groups in the same way, from consecutive seeds.

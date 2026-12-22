@@ -7,7 +7,7 @@
 // Second round:
 //   phm_redesign large   --cache DIR                   80 worlds, 1000 test recordings, resumable
 //   phm_redesign second  --cache DIR --out DIR
-//   phm_redesign exceed  --cache DIR --out DIR         all three banks
+//   phm_redesign exceed  --cache DIR --out DIR         all three banks, and 200 new worlds
 #include <cstdio>
 #include <exception>
 #include <fstream>
@@ -80,6 +80,14 @@ int main(int argc, char ** argv)
       s += phm_redesign::exceedance("second", refer(load(1000, 60, phm_redesign::kTestPool)), threads);
       s += phm_redesign::exceedance(
         "third", refer(load(kLargeFirst, kLargeWorlds, phm_redesign::kLargePool)), threads);
+      // Decided after the first three rows, see PROTOCOL.md: peaks only.
+      std::vector<phm_redesign::World> fresh(200);
+      phm_explore::parallel_for(
+        fresh.size(), threads, [&](std::size_t i) {
+          fresh[i] = phm_redesign::simulate_world(
+            703000000ull + 1000ull * i, phm_redesign::kTestPool, true);
+        });
+      s += phm_redesign::exceedance("fourth, for this question only", refer(fresh), threads);
     } else {
       std::vector<phm_redesign::World> worlds(std::stoul(opt["--worlds"]));
       const std::size_t first = std::stoul(opt["--first"]);
