@@ -1,4 +1,6 @@
 quantity,A_calibrates_B,B_calibrates_A,pair
+existing_latent_limit,,,0.0
+policy,,,17553114101696128620
 candidate_false_alarms,0,7,7
 comparator_false_alarms,0,0,0
 existing_detectors_false_alarms,0,0,0

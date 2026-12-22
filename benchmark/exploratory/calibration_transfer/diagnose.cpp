@@ -14,6 +14,7 @@
 #include "parallel.hpp"
 #include "phm_core/format.hpp"
 #include "phm_core/numerics.hpp"
+#include "phm_core/numpy_random.hpp"
 
 namespace phm_explore
 {
@@ -495,6 +496,44 @@ Tables diagnose(const std::vector<RobotRecording> & recordings, int threads)
     }
   }
   out["interventions.csv"] = o.str();
+
+  // Intervals for the oracle changes, resampling the held-out sessions.
+  std::ostringstream oi;
+  oi << "change,change_from_frozen,lo,hi\n";
+  const std::array<const char *, 4> changes = {
+    "", "oracle_location", "oracle_scale", "oracle_location_and_scale"};
+  for (std::size_t k = 1; k < changes.size(); ++k) {
+    std::vector<double> hit(order.size(), 0.0);
+    std::vector<double> weight(order.size(), 0.0);
+    for (const auto & e : cases) {
+      hit[session[e.recording]] +=
+        e.weight * ((e.oracle[k] > 1.0 ? 1.0 : 0.0) - (e.ratio > 1.0 ? 1.0 : 0.0));
+      weight[session[e.recording]] += e.weight;
+    }
+    phm_core::numpy_random::Generator g(21);
+    std::vector<double> draws;
+    double total_hit = 0.0;
+    double total_weight = 0.0;
+    for (std::size_t s = 0; s < order.size(); ++s) {
+      total_hit += hit[s];
+      total_weight += weight[s];
+    }
+    for (int b = 0; b < 10000; ++b) {
+      double h = 0.0;
+      double w = 0.0;
+      for (std::size_t i = 0; i < order.size(); ++i) {
+        const auto s = std::min(
+          order.size() - 1,
+          static_cast<std::size_t>(g.random() * static_cast<double>(order.size())));
+        h += hit[s];
+        w += weight[s];
+      }
+      draws.push_back(h / w);
+    }
+    oi << changes[k] << ',' << fixed(total_hit / total_weight, 3) << ',' <<
+      fixed(quantile(draws, 0.025), 3) << ',' << fixed(quantile(draws, 0.975), 3) << '\n';
+  }
+  out["interventions_interval.csv"] = oi.str();
 
   // --- Channels: where a session stands, how much it moves, how heavy the tail is ---
   std::ostringstream ch;

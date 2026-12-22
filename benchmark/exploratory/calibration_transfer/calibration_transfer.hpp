@@ -117,6 +117,39 @@ using Tables = std::map<std::string, std::string>;
 Tables diagnose(const std::vector<RobotRecording> & recordings, int threads);
 Tables compare_methods(const std::vector<RobotRecording> & recordings, int threads);
 Tables synthetic_worlds(std::size_t worlds, std::size_t splits, int threads);
+// A synthetic session shaped like the recorded ones; advances `seed`.
+RobotRecording shaped_session(uint64_t * seed, bool walk);
+// The split sensitivity without any difference between sessions, and with a
+// joint shift between calibration and test.
+Tables shift_worlds(std::size_t worlds, int threads);
+
+// --- docs/JANUARY_VALIDATION.md on simulated data ----------------------------
+constexpr double kJanuaryHours = 10 * 20 * 59.0 / 3600.0;  // judged in five pairs
+struct JanuaryPair
+{
+  std::array<int, 2> candidate{};   // false alarm events per transfer
+  std::array<int, 2> comparator{};
+  std::array<int, 2> existing{};
+  std::array<int, 2> candidate_alone{};   // fusion_all without the existing detectors
+  std::array<int, 2> comparator_alone{};
+  std::array<int, 2> alarmed{};     // recordings the candidate alarms on
+  double gain = 0.0;                // detection, candidate minus comparator
+};
+struct JanuaryDecision
+{
+  bool stop1 = false;
+  bool stop1_alarms = false;
+  bool stop2 = false;
+  bool pooled_alarms_ok = false;  // at most 19 events
+  bool alarms_ok = false;         // and at most 3 in at least 8 of 10 transfers
+  bool detection_ok = false;
+  bool keep = false;
+};
+// The stop rules after pairs 1 and 3 and step 4 of the decision, for up to
+// five pairs in order.
+JanuaryDecision january_decision(const std::vector<JanuaryPair> & pairs);
+// Day pairs with no shift of any kind, existing detectors included.
+Tables january_without_shift(std::size_t pairs, int threads);
 
 }  // namespace phm_explore
 

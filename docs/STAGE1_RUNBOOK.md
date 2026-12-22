@@ -19,7 +19,7 @@ start.**
 |---|---|
 | Can the controller run the 60 s command sequence? | The walking runs so far used fixed presets of 2 to 4 s straight ahead. `phm_stage1 profile --out profile.csv` writes the sequence this runbook assumes (standing, 0.2, 0.3 and 0.5 m/s, two half turns, an arc). It has to be added to the controller's own reviewed presets, limits and stop paths, in the controller's repository, and pass its own gates. |
 | Does the controller's log export to the recording format? | One `.npz` per recording: `t` [T] in seconds, `gyro`, `gravity`, `cmd` [T,3], `q`, `dq`, `action` [T,12], 50 Hz, policy joint order, as the policy read them. Export any old log and run `phm_stage1 check` on it: only the length and command lines may complain. |
-| Is it the policy the deployed latent limit was set on? | The existing latent limit (0.008572) belongs to one policy's latent, and the existing detectors are part of both the candidate and the comparator. On any other policy they can alarm all the time and stop the stage by themselves: in the first synthetic rehearsal they raised all 151 false alarms of both (`benchmark/stage1/rehearsal/stop_rule_wrong_latent_limit.csv`). Compare the policy hash with the one of the October walking runs. `stop_rule.csv` lists the existing detectors' alarms on their own line. |
+| Is it the policy the deployed latent limit was set on? | `phm_stage1 plan` answers it: it knows the October walking policy by its weights and refuses any other, because no limit was derived for it. The limit (0.008572) belongs to one policy's latent, and the existing detectors are part of both the candidate and the comparator. On any other policy they can alarm all the time and stop the stage by themselves: in the first synthetic rehearsal they raised all 151 false alarms of both (`benchmark/stage1/rehearsal/stop_rule_wrong_latent_limit.csv`, made before the tool refused this). `check` also recomputes the logged actions from the policy file and refuses a log it does not reproduce. `stop_rule.csv` lists the limit, the policy and the existing detectors' alarms. |
 | Does the room allow it? | `phm_stage1 profile` prints the area the body centre covers if the robot follows exactly: 2.1 m x 0.4 m. The policy drifts, and the robot is about 0.7 m long, so this runbook asks for a clear 5 m x 4 m: about 1.5 m on every side. That margin is a judgement, not a measurement. Measure the floor with a tape, mark the box and the start pose. If it does not fit, see "If 60 s does not fit". |
 | Does the battery last? | On 2026-10-17 it fell from 63 to 50 percent in 34 minutes with 11 short runs (private session logs). That is 0.4 percent per minute, or about 40 percent for the 98 minutes of 20 recordings, with far less walking than planned here. Measure it: on a separate day make two 60 s recordings 4.9 minutes apart and note the charge before and after. With d percent for the two, a cycle of n recordings needs n x d / 2 percent above the 20 percent floor. The longest cycle has 12. A battery may be changed at a power cycle, not within one. |
 
@@ -35,13 +35,17 @@ phm_stage1 seal --root REHEARSAL --day p1A
 phm_stage1 seal --root REHEARSAL --day p1B --reference p1A
 phm_stage1 stop-rule --root REHEARSAL
 mkdir -p CAMPAIGN/p1A CAMPAIGN/p1B
-phm_stage1 plan --root CAMPAIGN   # 60 s; power cycles of 4, 4, 12; deployed latent limit; written once
-cp policy_mlp.npz CAMPAIGN/                # weights of the policy in control
+cp policy_mlp.npz CAMPAIGN/       # weights of the policy in control, before the plan
+phm_stage1 plan --root CAMPAIGN   # 60 s; power cycles of 4, 4, 12; bound to that policy and its latent limit
 ```
 
 `CAMPAIGN` is private storage, never this repository.
 
 ## Each day
+
+**Two people.** The operator holds the remote and watches the robot whenever it is powered. A second person
+runs the exports, `check` and the notes, and is not in the area while the robot moves. With one person
+there is no recording. The robot stands still and stopped while a check runs.
 
 Before the first recording:
 
@@ -72,7 +76,8 @@ For recording N = 1 to 20:
    screen.
 3. Export the log to the name the previous check printed, `p1A_c1_r01.npz` first: pair, day, power
    cycle, running number.
-4. `phm_stage1 check --root CAMPAIGN --day p1A --number N`. It checks arrays, NaN, timestamps, at most
+4. Second person: `phm_stage1 check --root CAMPAIGN --day p1A --number N`. It checks arrays, NaN, timestamps,
+   repeated data against every recording of both days, the logged actions against the policy file, at most
    1 percent missing ticks, length, the mix of commands and tilt, and prints the next name. It computes
    no detector score.
 5. `OK`: go on. `PROBLEM` on missing ticks or arrays: the protocol stops the day.
@@ -89,7 +94,7 @@ phm_stage1 seal --root CAMPAIGN --day p1A                      # day A
 phm_stage1 seal --root CAMPAIGN --day p1B --reference p1A      # day B, compares versions and dates
 ```
 
-Sealing repeats every check, wants all 20 recordings, refuses duplicates and stores a hash of each
+Sealing repeats every check, wants all 20 recordings, refuses repeated data and stores a hash of each
 file. A day that does not seal is repeated in full, not topped up. Back up the sealed directory.
 
 ## Blinding
@@ -115,7 +120,8 @@ limits of the existing detectors and level 1/13. It stops if either holds:
   or existing).
 
 The output is `stage1_results/stop_rule.csv` and the full tables per transfer. "Continue" is not a
-result: no stage before the last can end in "keep". A stop is final and goes through the decision steps of
+result: no stage before the last can end in "keep". A stop is not proof of a day effect either: see
+[what January can test](../benchmark/exploratory/calibration_transfer/README.md#what-january-can-test). A stop is final and goes through the decision steps of
 the protocol. Either way the pair is reported.
 
 **Rehearsed** at full size on two synthetic days (2 x 20 recordings of 60 s, `phm_stage1 rehearse`): check,

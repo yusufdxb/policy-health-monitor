@@ -1,0 +1,4 @@
+variant,worlds,splits,min,p10,median,p90,max,worlds_like_published,walk_alarm_rate_1_limit_walk,walk_alarm_rate_2_limit_walks
+sessions_differ,40,6400,0.0,0.0,1.0,5.0,10.0,14,0.375,0.247
+one_session_for_all,40,6400,0.0,0.0,1.0,4.0,11.0,6,0.450,0.287
+sessions_differ_and_joints_shifted_0.01_rad,40,6400,0.0,0.0,3.0,9.0,11.0,2,0.593,0.422

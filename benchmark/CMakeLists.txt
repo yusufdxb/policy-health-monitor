@@ -41,7 +41,8 @@ target_compile_options(phm_fault_eval PRIVATE -Wall -Wextra -Wpedantic)
 # Exploratory, not part of the frozen evaluation (exploratory/calibration_transfer).
 set(explore_dir ${CMAKE_CURRENT_SOURCE_DIR}/exploratory/calibration_transfer)
 add_library(phm_explore STATIC
-  ${explore_dir}/calibration_transfer.cpp ${explore_dir}/compare.cpp ${explore_dir}/diagnose.cpp)
+  ${explore_dir}/calibration_transfer.cpp ${explore_dir}/compare.cpp ${explore_dir}/diagnose.cpp
+  ${explore_dir}/january.cpp)
 target_include_directories(phm_explore PUBLIC ${explore_dir})
 target_link_libraries(phm_explore PUBLIC phm_bench)
 target_compile_options(phm_explore PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)

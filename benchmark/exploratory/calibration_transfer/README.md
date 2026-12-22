@@ -9,16 +9,30 @@ from them are not blind.
 
 ## Diagnosis
 
-**The spread of false alarms over calibration splits is what this design gives without any shift.** The
+**The spread of false alarms over calibration splits needs no shift to explain it. That is consistency, not
+proof that there is none.** The
 published sensitivity was 0 to 8 of 11 healthy recordings, median 1, 90th percentile 5. Synthetic worlds
 with the same number of walking and standing sessions, all drawn from one distribution, give median 1, 90th
 percentile 5 and up to 10; in 24 of 40 worlds some split alarms on 8 or more
 (`results/synthetic/synthetic_split_counts.csv`). The match of the quantiles is partly luck, because the
-synthetic robot is ours. The reason behind it does not depend on the simulator:
+synthetic robot is ours. `shift_worlds.csv` (*post hoc*, after an independent review) shows how little a match says:
+
+| Synthetic, 40 worlds | Median | 90% | Max | Worlds near the published 1 / 5 / 8 |
+|---|---|---|---|---|
+| Sessions differ, no shift (as above) | 1 | 5 | 10 | 14 |
+| All recordings from one session | 1 | 4 | 11 | 6 |
+| Every joint of the test recordings shifted by 0.01 rad, random signs | 3 | 9 | 11 | 2 |
+
+"Near" is within 1 on each number. A shift this large makes a match rarer but does not exclude it; the
+review, with its own 0.01 rad shift and its own criterion, found 2 / 7 / 11 and single worlds resembling the
+published result about equally often with and without a shift. One published result cannot decide this. What
+does not depend on the simulator is the order statistic:
 
 - The limit is the largest score of the threshold recordings, and walking sets the largest scores. Only
   one or two walks were ever in the threshold set. A new walk exceeds the largest of n exchangeable ones
-  with probability 1/(n+1): 1/2 or 1/3, not the nominal 1/6.
+  with probability up to 1/(n+1), so up to 1/2 or 1/3, not the nominal 1/6. These are upper bounds, because a
+  stand can set the limit too: simulated walks alarm at 0.375 and 0.247
+  (`results/synthetic/shift_worlds.csv`).
 - Held-out development walks alarm in 0.35 of the cases where that bound is 0.50; stands in 0.11
   (`rank_bound.csv`, `interventions.csv`). Grouped by kind and by
   the number of threshold recordings of that kind, **no group alarms more often than too few recordings
@@ -40,11 +54,13 @@ rates per hour are only for comparison):
   9, kinematic residual 6. No single culprit: leaving any one out changes the recording alarm rate (0.169)
   by 0.010 at most. The channels differ from alarm to alarm; the hip 0 angle is the most frequent (20
   percent, through z-score and CUSUM), and the gyro sets 2 percent.
-- **Location shift: present, not the cause.** Standing hip angles differ between sessions by 8 to 17 times
+- **Location shift: present, no large contribution seen.** Standing hip angles differ between sessions by 8 to 17 times
   their spread within a recording, gyro means by at most 0.2 times. But the fitting data already hold
   several sessions. Moving a held-out session exactly onto the calibration means, which needs its own data,
-  lowers the alarm rate from 0.169 to 0.157.
-- **Scale shift: no.** Matching the bulk of the score raises it to 0.212.
+  lowers the alarm rate from 0.169 to 0.157: -0.012, 95 percent interval -0.025 to 0.001 over the 8 sessions
+  (`interventions_interval.csv`). A small effect is not excluded.
+- **Scale shift: matching the bulk of the score does not help**, it raises the rate to 0.212 (+0.043, 0.020 to
+  0.080).
 - **What remains is the tail**: single peaks against a limit set by one or two peaks.
 - **Session**: two recordings carry most alarms, the walk of S6 (0.88) and the last 10 s stand of S0 (0.49).
   With one walk per session that is not evidence of a bad session.
@@ -102,6 +118,8 @@ over five severities (`absorption.csv`):
 | Slow gyro drift | 0.419 | 0.406 | 0.345 | 0.424 | 0.510 | 0.299 |
 | Slow encoder drift | 0.422 | 0.403 | 0.330 | 0.422 | 0.558 | 0.332 |
 
+- This is by construction: subtracting the median of a window cancels any constant that is in that window.
+  The table measures no more than that for bias and offset; the drifts are the empirical part.
 - Re-zeroing misses **every** bias and offset that is there when it starts, up to 1 rad/s and 0.5 rad, where
   frozen finds 0.90 of them.
 - Robust scaling loses little on average but 0.14 at a gyro bias of 0.2 rad/s and 0.13 at a joint offset of
@@ -122,8 +140,34 @@ missing in the first place.
 
 ## What January can test
 
-The January design already addresses the cause found here: 12 threshold recordings that all contain walking
-instead of one or two. Two secondary analyses, **outside the primary criteria, with no decision attached**,
+**Under the fixed rules a candidate that transfers perfectly fails "keep" more often than it passes.** With 20
+mixed recordings per day, 12 walks set the limit instead of one or two. That is better, not enough. Simulated:
+100 day pairs without any shift, the full stop rules and decision, campaigns of five pairs drawn from them
+(`results/january`; 95 percent intervals over the simulated pairs):
+
+| No shift at all | Existing detectors silent, as on the recorded data | Existing detectors included |
+|---|---|---|
+| Candidate, false alarms per hour ("keep" allows 6) | 7.3 [5.7, 8.9] | 10.0 [8.1, 12.1] |
+| Comparator, false alarms per hour | 6.2 [5.2, 7.2] | 9.0 [7.4, 10.8] |
+| Stage 1 stops | 0.03 [0.00, 0.07] | 0.08 [0.03, 0.14] |
+| Stopped after stage 1 or 2 | 0.25 [0.14, 0.37] | 0.43 [0.29, 0.57] |
+| Pooled false-alarm limit met after five pairs | 0.41 [0.26, 0.60] | 0.19 [0.09, 0.33] |
+| Both false-alarm limits met | 0.38 [0.24, 0.56] | 0.17 [0.08, 0.31] |
+| "Keep" | 0.38 [0.24, 0.56] | 0.17 [0.08, 0.31] |
+
+- The January plan gives 0.85 for the pooled limit at 4.7 per hour. That rate is the nominal 1/13 per recording
+  with one event per alarmed recording and an exact limit. Alarmed recordings often hold more than one event,
+  and the limit varies from day to day, so both the mean and the spread are larger.
+- An independent review got 6.4 per hour, 0.03 and 0.47 for the first, third and sixth row with the existing detectors
+  left out, inside these intervals.
+- The right column is pessimistic for the robot: the simulator's policy has no deployed latent limit, so each day derives
+  one from 8 recordings, and it alarms 2.8 times per hour. On the recorded data the deployed limit raised none.
+- Detection never failed the rule in the simulation (3 fault recordings per transfer). The simulator favours
+  the candidate there; this says nothing about the robot.
+- A failed "keep" in January is therefore **not evidence against transfer** by itself. The criteria stay as
+  they are; changing the design is the owner's decision, before any data.
+
+Two secondary analyses, **outside the primary criteria, with no decision attached**,
 run only after `stop_rule.csv` or the stage decision is written. They cannot rescue a stopped candidate:
 
 1. **Is there a day shift?** With 12 threshold and 20 test recordings that are exchangeable, 1.5 of 20
@@ -139,6 +183,8 @@ run only after `stop_rule.csv` or the stage decision is written. They cannot res
 ```bash
 exe=build/standalone/benchmark/phm_calibration_transfer
 $exe synthetic --out OUT                                   # 40 worlds, about 20 CPU minutes
+$exe shift --out OUT                                       # with and without a shift, about 20 CPU minutes
+$exe january --out OUT                                     # 100 day pairs, about 40 CPU minutes
 $exe diagnose --data DIR --manifest DEV.csv --out OUT      # private recordings
 $exe compare  --data DIR --manifest DEV.csv --out OUT
 ```
