@@ -294,6 +294,7 @@ private:
 class ZScore : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<ZScore>(*this);}
   void reset() override {}
 
 protected:
@@ -320,6 +321,7 @@ private:
 class RateLimit : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<RateLimit>(*this);}
   void reset() override {has_prev_ = false;}
 
 protected:
@@ -361,6 +363,7 @@ private:
 class Cusum : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<Cusum>(*this);}
   explicit Cusum(double slack)
   : slack_(slack) {}
   void reset() override
@@ -401,6 +404,7 @@ private:
 class RepeatFraction : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<RepeatFraction>(*this);}
   RepeatFraction(const SignalLayout & layout, std::size_t window)
   : window_(window)
   {
@@ -471,6 +475,7 @@ private:
 class Saturation : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<Saturation>(*this);}
   explicit Saturation(std::size_t window)
   : window_(window)
   {
@@ -553,6 +558,7 @@ private:
 class Roughness : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<Roughness>(*this);}
   explicit Roughness(std::size_t window)
   : window_(window)
   {
@@ -670,6 +676,7 @@ private:
 class Mahalanobis : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<Mahalanobis>(*this);}
   Mahalanobis(bool latent, double smoothing)
   : latent_(latent), smoothing_(smoothing)
   {
@@ -836,6 +843,7 @@ void check_joints(const SignalLayout & l, std::size_t nx)
 class KinematicResidual : public ResidualDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<KinematicResidual>(*this);}
   explicit KinematicResidual(SignalLayout layout)
   : l_(std::move(layout)) {}
 
@@ -947,6 +955,9 @@ private:
 
 class StateActionResidual : public PredictionResidual
 {
+public:
+  DetectorPtr clone() const override {return std::make_unique<StateActionResidual>(*this);}
+
 protected:
   void prepare(const RecordingRefs & recs) override
   {
@@ -987,6 +998,7 @@ private:
 class CommandTracking : public PredictionResidual
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<CommandTracking>(*this);}
   CommandTracking(SignalLayout layout, std::size_t lags)
   : l_(std::move(layout)), lags_(lags)
   {
@@ -1037,6 +1049,7 @@ private:
 class ModeScaled : public StreamDetector
 {
 public:
+  DetectorPtr clone() const override {return std::make_unique<ModeScaled>(*this);}
   explicit ModeScaled(DetectorPtr inner)
   : inner_(std::move(inner))
   {
@@ -1044,6 +1057,8 @@ public:
       throw std::invalid_argument("mode scaling: no detector given");
     }
   }
+  ModeScaled(const ModeScaled & o)
+  : StreamDetector(o), inner_(o.inner_->clone()), scale_(o.scale_) {}
   void reset() override {inner_->reset();}
 
 protected:
@@ -1198,6 +1213,17 @@ MaxFusion::MaxFusion(std::vector<Factory> factories, std::size_t folds)
     throw std::invalid_argument("max fusion: need at least one detector and two folds");
   }
 }
+
+MaxFusion::MaxFusion(const MaxFusion & o)
+: StreamDetector(o), factories_(o.factories_), folds_(o.folds_), scale_(o.scale_),
+  dominant_(o.dominant_)
+{
+  for (const auto & m : o.members_) {
+    members_.push_back(m->clone());
+  }
+}
+
+DetectorPtr MaxFusion::clone() const {return std::make_unique<MaxFusion>(*this);}
 
 void MaxFusion::reset()
 {

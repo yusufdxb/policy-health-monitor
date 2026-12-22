@@ -86,6 +86,9 @@ public:
   // verdict and the pinned dimension. Configuration is kept.
   void reset();
 
+  // Take over configuration and rolling state of `other`; the backend stays.
+  void copy_state_from(const OodCore & other);
+
   // Calibrate the threshold on in-distribution frames (T x D, float64) with
   // calibrate_threshold(rolling_spread(frames, window), percentile).
   double calibrate_from_data(const Matrix & in_dist_hidden, double percentile = 1.0);

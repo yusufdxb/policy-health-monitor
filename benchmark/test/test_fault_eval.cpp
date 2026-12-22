@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <cstdlib>
 #include <filesystem>
 #include <sstream>
@@ -196,6 +197,105 @@ phm_bench::Dataset small_dataset()
       session(700 + s, s < 3 ? Split::kFit : s < 5 ? Split::kThreshold : Split::kEval, 400));
   }
   return d;
+}
+
+using phm_bench::DetectorBank;
+using phm_bench::EvalConfig;
+using phm_bench::FaultInjector;
+using phm_bench::PolicyMlp;
+using phm_bench::fault_specs;
+using phm_bench::simulate_session;
+using phm_bench::synthetic_policy;
+using phm_bench::to_stream;
+
+// Bit for bit, NaN and infinity included.
+void expect_same(const std::vector<Trace> & a, const std::vector<Trace> & b)
+{
+  ASSERT_EQ(a.size(), b.size());
+  for (std::size_t d = 0; d < a.size(); ++d) {
+    ASSERT_EQ(a[d].score.size(), b[d].score.size());
+    ASSERT_EQ(a[d].alarm, b[d].alarm) << DetectorBank::names()[d];
+    ASSERT_EQ(
+      std::memcmp(a[d].score.data(), b[d].score.data(), a[d].score.size() * sizeof(double)), 0)
+      << DetectorBank::names()[d];
+  }
+}
+
+TEST(FastScoring, RunAndResumeEqualTheReferenceBitForBit)
+{
+  const PolicyMlp policy = synthetic_policy();
+  std::vector<phm_core::StreamRecording> fit;
+  std::vector<phm_core::StreamRecording> threshold;
+  for (uint64_t i = 0; i < 6; ++i) {
+    (i < 4 ? fit : threshold).push_back(
+      to_stream(simulate_session(700 + i, 700).recording, policy));
+  }
+  EvalConfig cfg;
+  cfg.alpha = 0.3;
+  DetectorBank bank(fit, threshold, cfg);
+  const RobotRecording r = simulate_session(800, 900).recording;
+  const auto stream = to_stream(r, policy);
+  const auto clean = bank.run_reference(stream);
+  expect_same(bank.run(stream), clean);
+  for (const std::size_t onset : {std::size_t{20}, std::size_t{50}, std::size_t{433}}) {
+    DetectorBank::State state = bank.start();
+    bank.advance(stream, &state, onset);
+    for (const auto & spec : fault_specs()) {
+      if (spec.synthetic_only) {
+        continue;
+      }
+      RobotRecording bad = r;
+      FaultInjector fault(spec.name, spec.severities.back(), onset, 5);
+      for (std::size_t t = 0; t < bad.x.rows; ++t) {
+        fault.apply(t, bad.x.row(t));
+      }
+      const auto s = to_stream(bad, policy);
+      const auto expected = bank.run_reference(s);
+      expect_same(bank.resume(s, state, clean), expected);
+      expect_same(bank.resume(s, state, clean), expected);  // the saved state is not used up
+    }
+  }
+}
+
+TEST(FastScoring, BrokenSamplesTakeTheSamePath)
+{
+  const PolicyMlp policy = synthetic_policy();
+  std::vector<phm_core::StreamRecording> fit;
+  for (uint64_t i = 0; i < 4; ++i) {
+    fit.push_back(to_stream(simulate_session(700 + i, 700).recording, policy));
+  }
+  DetectorBank bank({fit[0], fit[1], fit[2]}, {fit[3]}, EvalConfig());
+  const auto stream = to_stream(simulate_session(801, 400).recording, policy);
+  const auto clean = bank.run(stream);
+  DetectorBank::State state = bank.start();
+  bank.advance(stream, &state, 200);
+  for (const bool action : {false, true}) {
+    auto s = stream;
+    (action ? s.a : s.x)(250, 4) = std::nan("");
+    const auto expected = bank.run_reference(s);
+    expect_same(bank.run(s), expected);
+    expect_same(bank.resume(s, state, clean), expected);
+  }
+}
+
+TEST(FastScoring, CopiedDetectorsContinueIndependently)
+{
+  const auto a = to_stream(simulate_session(710, 500).recording, synthetic_policy());
+  const auto b = to_stream(simulate_session(711, 500).recording, synthetic_policy());
+  const auto d = phm_core::make_mode_scaled(phm_core::make_roughness());
+  d->fit({&a, &b});
+  const auto expected = d->score(a);
+  d->reset();
+  for (std::size_t t = 0; t < 250; ++t) {
+    d->update(a.x.row(t), a.a.row(t), a.z.row(t), a.mode[t]);
+  }
+  const auto copy = d->clone();
+  for (std::size_t t = 0; t < 100; ++t) {
+    d->update(b.x.row(t), b.a.row(t), b.z.row(t), b.mode[t]);  // must not reach the copy
+  }
+  for (std::size_t t = 250; t < 500; ++t) {
+    ASSERT_EQ(copy->update(a.x.row(t), a.a.row(t), a.z.row(t), a.mode[t]), expected[t]);
+  }
 }
 
 }  // namespace

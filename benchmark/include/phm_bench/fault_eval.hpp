@@ -12,12 +12,16 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "phm_core/adapters.hpp"
 #include "phm_core/matrix.hpp"
 #include "phm_core/numpy_random.hpp"
+#include "phm_core/ood_core.hpp"
 #include "phm_core/stream_detectors.hpp"
 
 namespace phm_bench
@@ -176,6 +180,29 @@ public:
   // One trace per name() for a recording scored from its start. Throws
   // std::logic_error if the recording's session was used for calibration.
   std::vector<Trace> run(const phm_core::StreamRecording & r);
+  // run() written out the long way, every detector and fusion on its own. The
+  // reference that run() and resume() are tested against, bit for bit.
+  std::vector<Trace> run_reference(const phm_core::StreamRecording & r);
+  // Same traces as run(), given that `r` equals a recording that was already run up to tick
+  // `state.tick`: the earlier part is taken from `earlier`, the rest starts at the saved state.
+  struct State
+  {
+    State() = default;
+    State(const State & other);
+    State & operator=(const State &) = delete;
+    State(State &&) = default;
+    State & operator=(State &&) = default;
+    std::size_t tick = 0;
+    std::unique_ptr<phm_core::OodCore> latent;
+    std::unique_ptr<phm_core::StaleSignalAdapter> stale;
+    std::vector<phm_core::DetectorPtr> stream;  // the single detectors
+  };
+  State start() const;
+  // Updates `state` with the ticks of `r` up to `tick`.
+  void advance(const phm_core::StreamRecording & r, State * state, std::size_t tick) const;
+  std::vector<Trace> resume(
+    const phm_core::StreamRecording & r, const State & state,
+    const std::vector<Trace> & earlier);
   double threshold(std::size_t d) const {return thresholds_[d];}
   double alpha(std::size_t d) const {return alphas_[d];}
   double ood_threshold() const {return ood_threshold_;}
@@ -183,7 +210,15 @@ public:
   std::vector<std::vector<double>> time_ticks(const phm_core::StreamRecording & r);
 
 private:
+  void check_unseen(const phm_core::StreamRecording & r) const;
+  void score_singles(
+    const phm_core::StreamRecording & r, State * state, std::size_t end,
+    std::vector<Trace> * traces) const;
+  // Fusions and combinations from the single scores, from `begin` on.
+  void combine(std::size_t begin, std::vector<Trace> * traces) const;
   std::vector<phm_core::DetectorPtr> stream_;
+  std::unique_ptr<std::mutex> reference_mutex_ = std::make_unique<std::mutex>();
+  std::vector<std::vector<double>> fusion_scales_;  // of the three fusions
   std::vector<double> thresholds_;
   std::vector<double> alphas_;
   std::set<std::string> calibration_;
