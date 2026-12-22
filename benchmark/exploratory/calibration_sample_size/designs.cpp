@@ -500,14 +500,18 @@ Rejection simulate_rejection(
   }
   const double below = rate(lo, transfers.size());
   const double above = rate(hi, transfers.size());
-  double shift = above - kGoodLambda < kGoodLambda - below ? hi : lo;
-  if (std::abs(rate(0.0, transfers.size()) - kGoodLambda) <
-    std::abs(rate(shift, transfers.size()) - kGoodLambda))
-  {
-    shift = 0.0;  // the oracle needs none
+  // The rate can jump at a shift, where many scores share a limit: transfers are
+  // then split between its two sides so that the mean is right.
+  const double share = above > below ? (kGoodLambda - below) / (above - below) : 1.0;
+  std::vector<double> shift;
+  for (std::size_t i = 0; i < transfers.size(); ++i) {
+    shift.push_back(g.random() < share ? hi : lo);
   }
   Rejection r;
-  r.lambda = rate(shift, transfers.size());
+  for (std::size_t i = 0; i < transfers.size(); ++i) {
+    r.lambda += count(transfers[i], shift[i]);
+  }
+  r.lambda *= 3600.0 / (static_cast<double>(transfers.size()) * 20.0 * 59.0);
   for (double v : gain) {
     r.gain_sd += (v - mean_gain) * (v - mean_gain) / static_cast<double>(pairs);
   }
@@ -522,7 +526,7 @@ Rejection simulate_rejection(
       const std::size_t at = c * d.pairs + p;
       five[p].gain = kGoodDelta + (off.exact_gain ? 0.0 : gain[at] - mean_gain);
       for (std::size_t k = 0; k < 2; ++k) {
-        five[p].candidate[k] = count(transfers[2 * at + k], shift);
+        five[p].candidate[k] = count(transfers[2 * at + k], shift[2 * at + k]);
         five[p].comparator[k] = comparator[2 * at + k];
       }
     }
