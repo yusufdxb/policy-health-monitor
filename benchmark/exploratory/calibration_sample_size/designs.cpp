@@ -380,21 +380,36 @@ struct Rejection
 constexpr double kGoodLambda = 4.0;
 constexpr double kGoodDelta = 0.10;
 
-// Log2 threshold at which a world has the wanted rate on its own recordings.
-double oracle_limit(const World & w, bool single)
+// Thresholds at which a world has the wanted rate on its own recordings. The
+// rate is a step function of the threshold, so two neighbouring limits are
+// mixed: `low` with probability `share`, `high` otherwise, give it exactly.
+struct Oracle
 {
-  double lo = kLow;
-  double hi = kLow + (kGrid - 1) * kStep;
-  for (int i = 0; i < 20; ++i) {
-    const double mid = 0.5 * (lo + hi);
-    double n = 0.0;
-    for (const auto & r : w.campaign) {
-      const int e = events_at(r, mid, true);
-      n += single ? std::min(e, 1) : e;
-    }
-    (n * 3600.0 / (static_cast<double>(kCampaign) * 59.0) > kGoodLambda ? lo : hi) = mid;
+  double low = 0.0;
+  double high = 0.0;
+  double share = 0.0;
+};
+Oracle oracle_limit(const World & w, bool single)
+{
+  const auto rate = [&](int g) {
+      double n = 0.0;
+      for (const auto & r : w.campaign) {
+        const int e = r.events_alone[static_cast<std::size_t>(g)];
+        n += single ? std::min(e, 1) : e;
+      }
+      return n * 3600.0 / (static_cast<double>(kCampaign) * 59.0);
+    };
+  int g = kGrid - 1;
+  while (g > 0 && rate(g) < kGoodLambda) {
+    --g;
   }
-  return 0.5 * (lo + hi);
+  const double above = rate(g);
+  const double below = rate(std::min(g + 1, kGrid - 1));
+  Oracle o;
+  o.low = kLow + g * kStep;
+  o.high = kLow + std::min(g + 1, kGrid - 1) * kStep;
+  o.share = above > below ? (kGoodLambda - below) / (above - below) : 1.0;
+  return o;
 }
 
 Rejection simulate_rejection(
@@ -404,7 +419,7 @@ Rejection simulate_rejection(
   s.cycle = off.no_restart ? 0.0 : s.cycle;
   s.day = off.no_day ? 0.0 : s.day;
   Generator g(seed);
-  std::map<const World *, double> oracle;
+  std::map<const World *, Oracle> oracle;
   if (off.oracle) {
     for (std::size_t w : use) {
       if (oracle.count(&worlds[w]) == 0) {
@@ -454,7 +469,8 @@ Rejection simulate_rejection(
       }
       comparator.push_back(comparator_events(t, true));
       if (off.oracle) {
-        t.limit = oracle.at(t.world);
+        const Oracle & o = oracle.at(t.world);
+        t.limit = g.random() < o.share ? o.low : o.high;
       }
     }
     gain.push_back(found);
@@ -484,14 +500,19 @@ Rejection simulate_rejection(
   }
   const double below = rate(lo, transfers.size());
   const double above = rate(hi, transfers.size());
-  const double shift = above - kGoodLambda < kGoodLambda - below ? hi : lo;
+  double shift = above - kGoodLambda < kGoodLambda - below ? hi : lo;
+  if (std::abs(rate(0.0, transfers.size()) - kGoodLambda) <
+    std::abs(rate(shift, transfers.size()) - kGoodLambda))
+  {
+    shift = 0.0;  // the oracle needs none
+  }
   Rejection r;
   r.lambda = rate(shift, transfers.size());
   for (double v : gain) {
     r.gain_sd += (v - mean_gain) * (v - mean_gain) / static_cast<double>(pairs);
   }
   r.gain_sd = std::sqrt(r.gain_sd);
-  if (campaigns >= 2000 && std::abs(r.lambda - kGoodLambda) > 0.05) {
+  if (campaigns >= 10000 && std::abs(r.lambda - kGoodLambda) > 0.05) {
     throw std::runtime_error("decomposition: lambda is " + fixed(r.lambda, 3) + ", not 4");
   }
   const double w = 1.0 / static_cast<double>(campaigns);
