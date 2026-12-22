@@ -1,0 +1,3 @@
+detector,sd_between_recordings_log2,sd_between_restarts_log2,lo,hi,df_restarts,df_recordings,leave_one_cycle_out_recordings,alarmed,events,expected_alarmed_without_restart_effect
+fusion_all,0.001,0.000,0.000,0.001,4,18,24,2,3,2.7
+fusion_baselines,0.001,0.000,0.000,0.001,4,18,24,2,2,2.7

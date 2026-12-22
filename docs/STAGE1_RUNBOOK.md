@@ -30,7 +30,7 @@ Each needs an answer in writing. **Without the first four, stage 1 cannot start.
 | Does the exporter write [RECORDING_FORMAT.md](RECORDING_FORMAT.md)? | Run the rehearsal below on files from the exporter. |
 | Does the robot's `tick` count milliseconds and restart with the robot? | Read `/lowstate` once before and once after a power cycle, no motion. The restart check relies on it. |
 | Is it the policy the latent limit was set on? | `phm_stage1 plan` refuses a policy without a derived limit, and `preflight` compares the files the robot reports. The limit 0.008572 belongs to the October walking policy only. With another policy the existing detectors, which are part of candidate and comparator, stopped a synthetic rehearsal on their own (`benchmark/stage1/rehearsal/stop_rule_wrong_latent_limit.csv`). |
-| Does the room allow it? | The controller's document gives the floor for its sequence from the measured tracking of this policy: 5.71 m x 4.33 m for `phm_stage1_v1`, off centre around the start mark, two of its margins being judgement. `phm_stage1 footprint --sequence FILE` prints only the ideal path, 1.4 m x 1.0 m, which the robot does not follow. Measure the floor, mark the box and the start pose. |
+| Does the room allow it? | go2-phoenix `docs/phm_stage1_recording.md` gives the floor for its sequence from the measured tracking of this policy, 6.91 m x 5.53 m at b189813, off centre around the start mark, some margins being judgement. **The lab floor is not confirmed.** `phm_stage1 footprint --sequence FILE` prints only the ideal path, which the robot does not follow. Measure the floor, mark the box and the start pose. |
 | Does the battery last? | On 2026-10-17 it fell from 63 to 50 percent in 34 minutes with 11 short runs (private session logs), far less walking than here. Make two 60 s recordings 4.9 minutes apart on another day and note the charge: d percent for the two means 2 d for a cycle of 4, above the 20 percent floor. Change the battery only at a power cycle. |
 
 Recordings made to answer these are not part of the study: keep them outside the campaign directory and do not score them.
@@ -39,7 +39,8 @@ Recordings made to answer these are not part of the study: keep them outside the
 
 ```bash
 scripts/rehearse_stage1.sh build/standalone/benchmark/phm_stage1                 # synthetic, 1 minute
-RECORDINGS=DIR scripts/rehearse_stage1.sh build/standalone/benchmark/phm_stage1  # files from the exporter
+RECORDINGS=DIR scripts/rehearse_stage1.sh build/standalone/benchmark/phm_stage1  # files from the exporter,
+                                                      # with a plan written with --rehearsal 1
 
 mkdir -p CAMPAIGN/p1A CAMPAIGN/p1B
 cp policy_mlp.npz CAMPAIGN/       # weights of the policy in control
@@ -163,7 +164,11 @@ reboot of the computer alone, a truncated log, a copy from day A, an unknown for
 refused at sealing, and the stop rule refused to run. The numbers (`benchmark/stage1/rehearsal/`) say that the path works
 and nothing about the robot.
 
-**Not yet rehearsed with the controller's exporter** on its final commit.
+**Rehearsed with the controller's exporter**, through to the verdict: go2-phoenix b189813 with the tool of this repository at the commit
+that added this line. 40 runs of its 60 s sequence went through its own policy node, bridges and export, with a kinematic robot
+model, the October policy weights and the deployed latent limit. Preflight, check, a stopped and repeated trial with its raw files, a natural
+event that repeated the day, sealing, and the verdict after 230 s on a busy desktop with 3 threads. The same eight broken days were
+refused on these files. Results: `benchmark/stage1/rehearsal/exporter/`; they say nothing about the robot. To be repeated if go2-phoenix changes.
 
 ## If 60 s does not fit
 
