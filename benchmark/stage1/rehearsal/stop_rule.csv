@@ -1,0 +1,12 @@
+quantity,A_calibrates_B,B_calibrates_A,pair
+existing_latent_limit,,,0.0
+policy,,,17553114101696128620
+candidate_false_alarms,0,7,7
+comparator_false_alarms,0,0,0
+existing_detectors_false_alarms,0,0,0
+healthy_hours,0.3278,0.3278,0.6556
+candidate_detection,0.436933,0.552421,0.494677
+comparator_detection,0.279753,0.287823,0.283788
+rule_16_or_more_false_alarms,,,no
+rule_detection_not_higher,,,no
+verdict,,,continue

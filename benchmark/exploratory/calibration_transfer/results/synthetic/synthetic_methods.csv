@@ -1,0 +1,7 @@
+method,alarm_rate_own_limit,detection_own_limit,matched_factor,alarm_rate_matched,detection_matched,matched_minus_frozen,units_above_frozen,units_below_frozen,units
+frozen,0.163,0.478,1.181,0.100,0.468,0.000,0,0,40
+robust,0.168,0.500,1.247,0.100,0.492,0.024,32,8,40
+rezero,0.146,0.574,1.117,0.100,0.568,0.100,40,0,40
+mode_limit,0.279,0.472,1.383,0.100,0.481,0.013,27,13,40
+between,0.025,0.414,0.627,0.100,0.488,0.020,28,12,40
+startup_gain,0.176,0.471,1.151,0.100,0.471,0.003,22,18,40

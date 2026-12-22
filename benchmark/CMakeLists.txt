@@ -37,7 +37,26 @@ target_compile_options(phm_benchmark PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(phm_fault_eval src/run_fault_eval.cpp)
 target_link_libraries(phm_fault_eval phm_bench)
 target_compile_options(phm_fault_eval PRIVATE -Wall -Wextra -Wpedantic)
-install(TARGETS phm_benchmark phm_fault_eval DESTINATION bin)
+
+# Exploratory, not part of the frozen evaluation (exploratory/calibration_transfer).
+set(explore_dir ${CMAKE_CURRENT_SOURCE_DIR}/exploratory/calibration_transfer)
+add_library(phm_explore STATIC
+  ${explore_dir}/calibration_transfer.cpp ${explore_dir}/compare.cpp ${explore_dir}/diagnose.cpp
+  ${explore_dir}/january.cpp)
+target_include_directories(phm_explore PUBLIC ${explore_dir})
+target_link_libraries(phm_explore PUBLIC phm_bench)
+target_compile_options(phm_explore PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
+add_executable(phm_calibration_transfer ${explore_dir}/main.cpp)
+target_link_libraries(phm_calibration_transfer phm_explore)
+
+# Tooling for docs/STAGE1_RUNBOOK.md.
+add_library(phm_stage1_lib STATIC stage1/stage1.cpp)
+target_include_directories(phm_stage1_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/stage1)
+target_link_libraries(phm_stage1_lib PUBLIC phm_bench)
+target_compile_options(phm_stage1_lib PRIVATE -Wall -Wextra -Wpedantic)
+add_executable(phm_stage1 stage1/main.cpp)
+target_link_libraries(phm_stage1 phm_stage1_lib)
+install(TARGETS phm_benchmark phm_fault_eval phm_stage1 DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -47,4 +66,10 @@ if(BUILD_TESTING)
     target_link_libraries(bench_${t} phm_bench GTest::gtest GTest::gtest_main)
     add_test(NAME phm_benchmark.${t} COMMAND bench_${t})
   endforeach()
+  add_executable(bench_test_calibration_transfer ${explore_dir}/test_calibration_transfer.cpp)
+  target_link_libraries(bench_test_calibration_transfer phm_explore GTest::gtest GTest::gtest_main)
+  add_test(NAME phm_benchmark.test_calibration_transfer COMMAND bench_test_calibration_transfer)
+  add_executable(bench_test_stage1 stage1/test_stage1.cpp)
+  target_link_libraries(bench_test_stage1 phm_stage1_lib GTest::gtest GTest::gtest_main)
+  add_test(NAME phm_benchmark.test_stage1 COMMAND bench_test_stage1)
 endif()

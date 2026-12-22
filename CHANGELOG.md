@@ -16,6 +16,10 @@ All notable changes to this project are documented here. Format loosely follows
   a candidate only: its false alarms on robot data depend on the calibration sessions
   (`phm_fault_eval split-sensitivity`).
 - `docs/JANUARY_VALIDATION.md`: fixed criteria for the planned hardware recordings.
+- `docs/STAGE1_RUNBOOK.md` and `phm_stage1`: operator runbook, recording and day checks, sealing and the
+  stage 1 stop rule of that plan. Rehearsed on synthetic recordings only.
+- `benchmark/exploratory/calibration_transfer`: exploratory diagnosis of the calibration instability on
+  development data. The candidate, its thresholds and the January criteria are unchanged.
 - `test_detectors_node` and `test_recovery_node` no longer depend on host load.
 - GO2 shadow integration: a third software-induced fault, `freeze_sensors`. The policy is
   fed the sensor reading of the first faulted tick (observation terms 0 to 35) together
