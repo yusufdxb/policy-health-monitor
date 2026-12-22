@@ -20,6 +20,8 @@ All notable changes to this project are documented here. Format loosely follows
   stage 1 stop rule of that plan. Rehearsed on synthetic recordings only.
 - `benchmark/exploratory/calibration_transfer`: exploratory diagnosis of the calibration instability on
   development data. The candidate, its thresholds and the January criteria are unchanged.
+- `benchmark/exploratory/calibration_sample_size`: exploratory, walks needed to set a limit and what
+  stage 1 of the January plan can show.
 - `test_detectors_node` and `test_recovery_node` no longer depend on host load.
 - GO2 shadow integration: a third software-induced fault, `freeze_sensors`. The policy is
   fed the sensor reading of the first faulted tick (observation terms 0 to 35) together
