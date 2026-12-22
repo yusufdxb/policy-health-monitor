@@ -3,6 +3,6 @@ utc,where,event,recording,reason,note,kept
 2026-12-14T14:05:00Z,p1A,resolved,2,battery_warning,changed,
 2026-12-16T14:00:00Z,campaign,day_repeated,0,natural_event,rehearsal,repeated/p1B_1
 2026-12-16T14:00:00Z,repeated/p1B_1,natural,1,stumble,rehearsal,
-2026-12-22T11:45:37Z,p1A,sealed,,,,
-2026-12-22T11:47:22Z,p1B,sealed,,,,
-2026-12-22T11:47:22Z,campaign,scoring_started,,,,
+2026-12-22T12:18:56Z,p1A,sealed,,,,
+2026-12-22T12:20:45Z,p1B,sealed,,,,
+2026-12-22T12:20:45Z,campaign,scoring_started,,,,

@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "phm_core/npy.hpp"
+#include "phm_core/numpy_random.hpp"
 #include "stage1.hpp"
 
 namespace
@@ -437,6 +438,58 @@ TEST_F(Stage1, LoggedActionsMustComeFromThePolicyFile)
       std::fill(v["action"].begin(), v["action"].end(), 0.3);
     });
   EXPECT_EQ(phm_stage1::check_policy(p, file("p1A", 1)), "");
+}
+
+TEST_F(Stage1, SwappedLegsAreFoundByThePolicyReplay)
+{
+  // Legs that are swapped in q and dq together keep every joint consistent.
+  auto p = phm_bench::synthetic_policy();
+  phm_core::numpy_random::Generator g(8);
+  p.w.push_back(phm_core::Matrix(phm_bench::kJoints, p.w.back().rows));
+  for (double & x : p.w.back().data) {
+    x = 0.05 * g.standard_normal();  // small enough for the loop through the last action to settle
+  }
+  p.b.push_back(std::vector<double>(phm_bench::kJoints, 0.1));
+  p.action_head = true;
+  const std::string f = file("p1A", 1);
+  edit(
+    f, [&p](auto & v, std::size_t & rows) {  // the log this policy would have written
+      std::vector<double> latent(p.latent_dim());
+      std::vector<double> last(phm_bench::kJoints, 0.0);
+      for (std::size_t t = 0; t < rows; ++t) {
+        std::vector<double> obs;
+        for (const char * name : {"gyro", "gravity", "cmd"}) {
+          obs.insert(obs.end(), v[name].begin() + 3 * t, v[name].begin() + 3 * (t + 1));
+        }
+        for (std::size_t m = 0; m < phm_bench::kJoints; ++m) {
+          obs.push_back(v["q"][12 * t + m] - p.q0[m]);
+        }
+        obs.insert(obs.end(), v["dq"].begin() + 12 * t, v["dq"].begin() + 12 * (t + 1));
+        obs.insert(obs.end(), last.begin(), last.end());
+        p.run(obs.data(), latent.data(), last.data());
+        std::copy(last.begin(), last.end(), v["action"].begin() + 12 * t);
+      }
+    });
+  EXPECT_EQ(phm_stage1::check_policy(p, f), "");
+  const std::string good = root + "/good.npz";
+  fs::copy_file(f, good);
+  for (std::size_t kind = 0; kind < 12; kind += 4) {
+    for (std::size_t a = kind; a < kind + 4; ++a) {
+      for (std::size_t b = a + 1; b < kind + 4; ++b) {
+        fs::copy_file(good, f, fs::copy_options::overwrite_existing);
+        edit(
+          f, [a, b](auto & v, std::size_t & rows) {
+            for (const char * name : {"q", "dq"}) {
+              for (std::size_t t = 0; t < rows; ++t) {
+                std::swap(v[name][12 * t + a], v[name][12 * t + b]);
+              }
+            }
+          });
+        EXPECT_TRUE(phm_stage1::check_recording(plan, f).empty()) << a << " " << b;
+        EXPECT_NE(phm_stage1::check_policy(p, f), "") << a << " " << b;
+      }
+    }
+  }
 }
 
 TEST_F(Stage1, CopiesAreFoundByContentAcrossDays)

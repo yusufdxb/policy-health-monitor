@@ -23,7 +23,8 @@ ticks are left out, never filled, interpolated or repeated.**
 
 Joints are in policy order: hips FL, FR, RL, RR, then thighs, then calves, in the same leg order. The values are those of the observation
 that produced `action`, not a later resampling: `phm_stage1` recomputes `action` from them with the policy file, using
-the action of the previous row as the last action, and refuses a log it cannot reproduce (median error over 0.02).
+the action of the previous row as the last action, and refuses a log it cannot reproduce (median error over 0.0001; logs of
+the robot come out at 0.0000003).
 
 ## Metadata
 
@@ -76,6 +77,10 @@ are the fitting cycles, c3, c4 and c5 the threshold cycles, 4 recordings each; n
 rate about x and y (0.7 to 1.4), a commanded turn must show in the gyro with its sign, and gravity must point down while the robot stands.
 The 16 development recordings of October lie at 0.91 to 0.97, 0.74 to 0.97, 1.00 to 1.14 and 0.999; the four walks are the only ones
 with a command, and none has a turn.
+
+Swapped joints pass these checks, because each stays consistent with itself. The replay of the policy finds them: over all 18 swaps of two hips,
+two thighs or two calves, the smallest median error on the October recordings is 0.0007, seven times the limit. A policy without an action
+head cannot be replayed.
 
 ## Checks an exporter can run on itself
 
