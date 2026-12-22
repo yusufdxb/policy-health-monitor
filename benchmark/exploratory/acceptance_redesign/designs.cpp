@@ -520,7 +520,7 @@ const char * design_name(Design d)
 {
   static const std::array<const char *, kDesigns> n = {
     "R registered", "A rate test", "B quantile of 24", "C pooled days", "D by mode",
-    "E sequential", "F paired", "G1 leave one day out", "G2 leave one day out, largest"};
+    "E sequential", "F paired", "G1 leave one day out", "G2 largest of all other days"};
   return n[d];
 }
 
