@@ -742,21 +742,34 @@ protected:
       s(i, i) += lambda * mu + 1e-6;
     }
     cholesky(s);
-    chol_ = std::move(s);
+    // Kept by columns: do_update() subtracts one solved unknown from all later
+    // rows at a time. Every row sees the same subtractions in the same order
+    // as row by row, so the result is the same to the last bit.
+    columns_ = Matrix(d, d);
+    for (std::size_t i = 0; i < d; ++i) {
+      for (std::size_t k = 0; k <= i; ++k) {
+        columns_(k, i) = s(i, k);
+      }
+    }
     y_.assign(d, 0.0);
   }
   double do_update(const double * x, const double *, const double * z) override
   {
     const double * v = latent_ ? z : x;
     double d2 = 0.0;
-    for (std::size_t i = 0; i < y_.size(); ++i) {
-      double s = (v[i] - mean_[i]) / std_[i];
-      const double * l = chol_.row(i);
-      for (std::size_t k = 0; k < i; ++k) {
-        s -= l[k] * y_[k];
+    const std::size_t d = y_.size();
+    double * y = y_.data();
+    for (std::size_t i = 0; i < d; ++i) {
+      y[i] = (v[i] - mean_[i]) / std_[i];
+    }
+    for (std::size_t k = 0; k < d; ++k) {
+      const double * l = columns_.row(k);
+      const double solved = y[k] / l[k];
+      y[k] = solved;
+      d2 += solved * solved;
+      for (std::size_t i = k + 1; i < d; ++i) {
+        y[i] -= l[i] * solved;
       }
-      y_[i] = s / l[i];
-      d2 += y_[i] * y_[i];
     }
     const double value = d2 / static_cast<double>(y_.size());
     smoothed_ = has_value_ ? smoothed_ + smoothing_ * (value - smoothed_) : value;
@@ -769,7 +782,7 @@ private:
   double smoothing_;
   std::vector<double> mean_;
   std::vector<double> std_;
-  Matrix chol_;
+  Matrix columns_;  // row k: column k of the Cholesky factor
   std::vector<double> y_;
   double smoothed_ = 0.0;
   bool has_value_ = false;

@@ -70,6 +70,21 @@ struct PolicyMlp
   void run(const double * obs, double * latent, double * action) const;
 };
 
+// The latent of a PolicyMlp, same bits as PolicyMlp::run(): each unit adds its
+// inputs in the same order, but all units of a layer advance together.
+class LatentRunner
+{
+public:
+  explicit LatentRunner(const PolicyMlp & p);
+  void run(const double * obs, double * latent);
+
+private:
+  PolicyMlp by_input_;  // weights transposed
+  std::size_t last_;    // last layer the latent needs
+  std::vector<double> h_;
+  std::vector<double> out_;
+};
+
 PolicyMlp load_policy(const std::string & npz_path);
 void save_policy(const std::string & npz_path, const PolicyMlp & p);
 

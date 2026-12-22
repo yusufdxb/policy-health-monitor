@@ -278,6 +278,32 @@ TEST(FastScoring, BrokenSamplesTakeTheSamePath)
   }
 }
 
+TEST(FastScoring, LatentRunnerEqualsThePolicyBitForBit)
+{
+  PolicyMlp p = synthetic_policy();
+  for (const bool head : {false, true}) {
+    if (head) {  // an output layer that is not part of the latent
+      p.w.push_back(phm_core::Matrix(phm_bench::kJoints, p.w.back().rows));
+      p.b.push_back(std::vector<double>(phm_bench::kJoints, 0.1));
+      p.action_head = true;
+      p.latent_layers = {1};
+    }
+    phm_bench::LatentRunner fast(p);
+    const auto r = simulate_session(5, 200).recording;
+    std::vector<double> a(p.latent_dim());
+    std::vector<double> b(p.latent_dim());
+    std::vector<double> obs(p.scale.size());
+    for (std::size_t t = 0; t < r.x.rows; ++t) {
+      for (std::size_t i = 0; i < obs.size(); ++i) {
+        obs[i] = r.x(t, i % r.x.cols) * (i % 5 == 0 ? -1.0 : 1.0);
+      }
+      p.run(obs.data(), a.data(), nullptr);
+      fast.run(obs.data(), b.data());
+      ASSERT_EQ(std::memcmp(a.data(), b.data(), a.size() * sizeof(double)), 0);
+    }
+  }
+}
+
 TEST(FastScoring, CopiedDetectorsContinueIndependently)
 {
   const auto a = to_stream(simulate_session(710, 500).recording, synthetic_policy());
