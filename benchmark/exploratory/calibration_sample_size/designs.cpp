@@ -5,6 +5,7 @@
 #include <cmath>
 #include <map>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -250,7 +251,6 @@ Tables compare_designs(const std::vector<World> & worlds, std::size_t campaigns,
       for (double v : gain) {
         native_gain += v / static_cast<double>(gain.size());
       }
-      // Rates from the first 4000 transfers while solving, from all in the end.
       const auto rate = [&](double shift, std::size_t n) {
           double e = 0.0;
           for (std::size_t i = 0; i < n; ++i) {
@@ -293,16 +293,10 @@ Tables compare_designs(const std::vector<World> & worlds, std::size_t campaigns,
       for (double lambda : kLambda) {
         double lo = -8.0;
         double hi = 4.0;
-        const std::size_t n = std::min<std::size_t>(4000, transfers.size());
         const bool possible = rate(lo, transfers.size()) < 0.97 * lambda;
-        for (int i = 0; possible && i < 14; ++i) {
+        for (int i = 0; possible && i < 18; ++i) {
           const double mid = 0.5 * (lo + hi);
-          (rate(mid, n) < lambda ? lo : hi) = mid;
-        }
-        for (int i = 0; possible && i < 4; ++i) {  // finish on all transfers
-          const double r = rate(0.5 * (lo + hi), transfers.size());
-          const double step = 0.03 / (1 << i);
-          lo = hi = 0.5 * (lo + hi) + (r < lambda ? step : -step);
+          (rate(mid, transfers.size()) < lambda ? lo : hi) = mid;
         }
         const double shift = 0.5 * (lo + hi);
         for (double delta : kDelta) {
@@ -481,22 +475,25 @@ Rejection simulate_rejection(
       }
       return e * 3600.0 / (static_cast<double>(n) * 20.0 * 59.0);
     };
+  // On all transfers: a detector at another rate would be another detector.
   double lo = -8.0;
   double hi = 4.0;
-  for (int i = 0; i < 13; ++i) {
+  for (int i = 0; i < 18; ++i) {
     const double mid = 0.5 * (lo + hi);
-    (rate(mid, std::min<std::size_t>(4000, transfers.size())) < kGoodLambda ? lo : hi) = mid;
+    (rate(mid, transfers.size()) < kGoodLambda ? lo : hi) = mid;
   }
-  double shift = 0.5 * (lo + hi);
-  for (double step : {0.04, 0.02, 0.01, 0.005}) {
-    shift += rate(shift, transfers.size()) < kGoodLambda ? step : -step;
-  }
+  const double below = rate(lo, transfers.size());
+  const double above = rate(hi, transfers.size());
+  const double shift = above - kGoodLambda < kGoodLambda - below ? hi : lo;
   Rejection r;
   r.lambda = rate(shift, transfers.size());
   for (double v : gain) {
     r.gain_sd += (v - mean_gain) * (v - mean_gain) / static_cast<double>(pairs);
   }
   r.gain_sd = std::sqrt(r.gain_sd);
+  if (campaigns >= 2000 && std::abs(r.lambda - kGoodLambda) > 0.05) {
+    throw std::runtime_error("decomposition: lambda is " + fixed(r.lambda, 3) + ", not 4");
+  }
   const double w = 1.0 / static_cast<double>(campaigns);
   for (std::size_t c = 0; c < campaigns; ++c) {
     std::vector<PairResult> five(d.pairs);

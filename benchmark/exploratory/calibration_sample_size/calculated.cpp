@@ -225,8 +225,10 @@ Tables calculate()
   }
   out["calculated_event_rate_walks.csv"] = w.str();
   std::ostringstream n;
-  n << "events_per_hour,recording_s,alarm_probability,walks_on_average,walks_90_percent,"
-    "walks_95_percent,minutes_95_percent\n";
+  // Alarms per recording only. The rate in the first column is what each alarm
+  // probability would be if events were Poisson; see calculated_event_rate.csv.
+  n << "poisson_rate_behind_the_probability,recording_s,alarm_probability_per_recording,"
+    "recordings_on_average,recordings_90_percent,recordings_95_percent,minutes_95_percent\n";
   for (double rate : {6.0, 12.0}) {
     for (double s : {10.0, 20.0, 30.0, 60.0, 120.0}) {
       const double p = alarm_probability(rate, s - 1.0);

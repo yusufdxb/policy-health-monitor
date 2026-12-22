@@ -184,3 +184,6 @@ unswitched case. 8 pairs of days with 12x3 (rule carried over) are added to the 
 bootstrap samples of the worlds, because the bank is itself a sample; this is
 the interval that counts. A design is called above or below 0.20 only if this interval excludes 0.20;
 otherwise it cannot be told apart.
+
+A first run of this section was discarded: its solver left lambda between 3.5 and 4.3 instead of 4, which favoured the switched cases. The
+solver now uses all transfers, and a cell whose lambda is more than 0.05 off stops the run. Definitions and cells are unchanged.
