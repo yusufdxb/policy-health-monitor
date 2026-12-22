@@ -1,0 +1,84 @@
+# Exploratory: a different pass/fail test for January? Comparison criteria
+
+**Exploratory and a proposal only.** The registered protocol ([JANUARY_VALIDATION.md](../../../docs/JANUARY_VALIDATION.md)), its amendments,
+thresholds and results stay as they are. Nothing here replaces the primary criteria unless the owner decides so. Only stage 1 is
+authorised, for preparation. This file is committed before the comparison is run.
+
+## Known beforehand
+
+- The earlier studies on the same simulator ([calibration_sample_size](../calibration_sample_size/README.md)): the registered rule
+  rejects a good detector (4 false alarms per hour, gain 0.10) in about 0.2 of campaigns, 12 threshold recordings give the simulated detector about 8 per
+  hour, and a t bound over five pairs accepts a rate of 12 per hour in 0.23.
+- The published aggregates of the 11 test recordings of 2026-10-20. **The files stay closed**; only those aggregates are used here.
+
+## Truth
+
+The object under test is the detector together with the way it gets its thresholds.
+
+- *lambda*: long-run false-alarm events per hour, merged within 1 s, on days that did not calibrate.
+- *delta*: long-run mean detection minus that of the simple limits.
+
+**Limits from use, not from the detector.** PHM is advisory: every alarm costs the operator a look. A recording day holds about 20 minutes of policy time. 6 per
+hour is 2 false alarms in such a day, one in ten minutes; 12 per hour is 4, one in five minutes. The registered plan calls the
+first acceptable and the second a reason to abandon. Both are kept. Whether they are the right numbers is the owner's question, not one
+that data can answer.
+
+- **Bad**: lambda of 12 or more, or delta of 0 or less. Accepting it is a *false acceptance*.
+- **Good**: lambda of 4 or less and delta of 0.10 or more. Not accepting it is a *false rejection*.
+- Between them neither verdict is counted as an error, but every curve shows the whole range.
+
+## Part 1: why the registered rule rejects
+
+The simulated detector as it is, five pairs without any shift, the registered stops and decision, existing detectors silent and included. One thing
+removed at a time, everything else unchanged; the detector's own rate is reported next to each, because some removals change it:
+
+1. *variance of the threshold*: every day gets the threshold with the exact nominal level 1/13 of its world;
+2. *few recordings*: 48 threshold recordings, and the other way round 1 and 2;
+3. *few hours*: the decision sees each transfer's true rate for its threshold instead of a count in 0.33 h;
+4. *clustering in a recording*: one event per alarmed recording;
+5. *clustering by day*: every test recording gets a threshold of its own instead of one per transfer;
+6. *conjunction*: each criterion alone, and all but one.
+
+## Part 2: designs
+
+All use the frozen detectors. Days have 8 fitting recordings and 20 test recordings of 60 s unless stated. "Gain" is a one-sided 5 percent t test over pairs or days that delta
+is above 0, except in R.
+
+| | Threshold | Accept if | Test data |
+|---|---|---|---|
+| **R** registered | largest of 12, 3 restarts | the registered rule | 5 pairs |
+| **A** rate test | as R | events at or under a critical count, and gain | 5 pairs |
+| **B** quantile | second largest of 24, 6 restarts | as A | 5 pairs |
+| **C** pooled days | level 1/13 of the threshold recordings of all earlier days, from day 3 on | as A | 10 days, 8 tested |
+| **D** by mode | largest of 12 while standing, and while moving | as A | 5 pairs |
+| **E** sequential | as R | as A at looks after 3, 5 and 8 pairs, error split 0.01, 0.015, 0.025; stop to reject above 12 per hour | up to 8 pairs |
+| **F** paired | as R | candidate minus simple limits: 95 percent t bound under 3 per hour, and gain | 5 pairs |
+
+- **Critical counts** of A to E: the largest count for which a detector at lambda 12 is accepted with probability at most 0.05 in the worst of four
+  scenarios, sd of log2 score for restart / day: 0/0, 0.25/0, 0/0.25, 0.25/0.25. They are set on one half of the simulated worlds and evaluated on the other.
+- **Margin of F**: 3 per hour, one more false alarm in a recording day than the simple limits. The rate of the simple limits is held at 6, and at
+  12 to show what a paired test cannot see.
+
+## Part 3: operating characteristics
+
+- lambda 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 24 at delta 0.10; delta -0.05, 0, 0.02, 0.05, 0.10, 0.15, 0.20 at lambda 4. A lambda is reached by one constant on
+  the log2 score, a delta by moving the mean gain.
+- Scenarios: restart / day sd 0/0, 0.25/0, 0/0.25, 0.25/0.25, 0.5/0, 0/0.5, and a **shift**: +0.25 on every test day, on top of 0.25/0.25. With a recording sd near 0.25 an
+  sd of 0.25 is a correlation of 0.5 within a restart or day. Three days of data cannot fix these values.
+- 4000 campaigns per cell, Monte Carlo standard error at most 0.008. At the good and at the bad point also a 95 percent interval over worlds.
+- **Own state**: lambda, delta and acceptance of the simulated detector as each design would run it, nothing adjusted.
+- Cost: 4.9 minutes per recording, 30 per day of setup, 5 per restart beyond 3, 10 per battery change, one per 12 recordings after the first 12. The last
+  three are assumptions.
+- **Testable limit**: for 3, 5, 8, 12 and 20 pairs, the smallest limit that a test like A can show at 0.05 for a detector at lambda 4 with probability 0.8.
+
+## Part 4: if the simulator is wrong
+
+- Other generators with the same critical counts: normal and heavy-tailed (GEV 0.2) log scores, 1, 1.3 and 2.5 events per alarmed recording, recording sd 0.15 and 0.5.
+- The published split sensitivity of the 11 recordings (alarmed 0 to 8, median 1, 90 percent 5) against development-shaped worlds with restart and day sd from 0 to 1:
+  which values can produce it. This says which part of the scenario range is plausible, no more.
+
+## What counts as adequate, fixed now
+
+A design is **adequate** if, in the first four scenarios, false acceptance is at most 0.05 at lambda 12 and at delta 0, and false rejection at most 0.20 at lambda 4, delta 0.10.
+The upper end of the interval over worlds decides. Among adequate designs the one with the fewest robot hours is recommended. If none is adequate this is said, with
+what January can do instead. A design that is easier to pass than the registered rule is named as such, with the reason.
