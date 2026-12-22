@@ -185,8 +185,11 @@ bootstrap samples of the worlds, because the bank is itself a sample; this is
 the interval that counts. A design is called above or below 0.20 only if this interval excludes 0.20;
 otherwise it cannot be told apart.
 
-A first run of this section was discarded: its solver left lambda between 3.5 and 4.3 instead of 4, which favoured the switched cases. The
-solver now uses all transfers, and a cell whose lambda is more than 0.05 off stops the run. Definitions and cells are unchanged.
+**Discarded runs of this section.** (1) The first complete run: its solver left lambda between 3.5 and 4.3 instead of 4, which favoured the switched
+cases. (2) A second run stopped itself without a table, at lambda 3.54 in an oracle cell, because the rate jumps where many scores share a limit; each world's
+oracle now mixes two neighbouring limits. (3) A third stopped the same way at 4.07; transfers are now split between the two sides of such
+a jump. An earlier attempt was lost to a crash before it wrote anything. Definitions and cells are the same in all of them, and the final run holds lambda within 0.005 of 4
+in every cell.
 
 ## 9. Command changes (definitions before running)
 

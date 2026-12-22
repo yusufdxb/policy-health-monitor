@@ -8,8 +8,10 @@ that contains walking.
 ## Short answer
 
 - **Borderline; none clearly passes.** The registered rule rejects a good detector (4 false alarms per hour, detection gain 0.10) in 0.19 to
-  0.22 of simulated campaigns, in every design tried. The bar set beforehand was 0.20. With the choice of simulated worlds in the interval, no design can be told
-  apart from 0.20.
+  0.22 of simulated campaigns in the five designs of the breakdown. The bar set beforehand was 0.20. With the choice of simulated worlds in the interval, none of the
+  five can be told apart from 0.20.
+- **Two more designs were tried and are not in the breakdown**; they did worse under the earlier detection metric (one onset on 10 recordings): the adopted
+  schedule with 3 pairs of days 0.27 without and 0.25 with a restart effect, 120 s threshold recordings 0.33 and 0.31.
 - **What rejects it is the pooled limit of 19 events**: it fails in 0.17 of campaigns and is the only reason in 0.09. The main source is
   **calibration uncertainty**; clustering of events is second; the five-of-five detection requirement matters least.
 - **The adopted three power cycles are not a mistake.** If restarts matter (assumed sd 0.25 in log2 score) they halve the
@@ -130,7 +132,7 @@ another question, needs the whole campaign, and cannot rescue stage 1.
 - **Weak**: these ranges are wide, the recorded side is 16 recordings, and nothing recorded lasts 60 s, turns, or follows a restart. Restart and day effects are
   multipliers on the score, not changes of the robot. The simulator and the detectors have the same author. Two banks of the same
   worlds put "keep" limits at 12 recordings at 0.26 and 0.40, so differences below about 0.15 between tables mean nothing.
-- Two first runs of the breakdown were discarded because lambda was not held at 4. It is within 0.005 in every cell now.
+- Runs of the breakdown before the final one were discarded because lambda was not held at 4 ([PROTOCOL.md](PROTOCOL.md), section 8). It is within 0.005 in every cell now.
 
 ## Separate future study, not evaluated here
 
