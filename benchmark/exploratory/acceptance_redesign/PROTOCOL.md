@@ -92,3 +92,51 @@ The runs above were made once, with 60 worlds, and none was discarded. Their res
   difference; it lowers the detector's own rate, so it is checked on new worlds.
 - **A trade-off table**: the false rejection when the count is set for a false acceptance of 0.05 in each scenario *as if the scenario were known*, the reverse,
   and up to 40 pairs. Reason: the counts of A to E protect against the worst of four scenarios, which could by itself explain that no design is adequate.
+
+## Second round, after the statistical review. Written before it is run
+
+**Not blind.** The review of the first round reports, from its own simulation on both banks: thresholds from the nine other days at level 1/13, passing at up to
+16 events, accept a detector at 4 per hour in 0.78 to 0.86 and one at 12 in 0.01 to 0.04; the largest of the 108 brings the rate to about 1 per hour, with less detection and gain;
+and with a day sd of 1.5 (true rate 14) it still passes in 0.33 at up to 4 events.
+
+### Design G: leave one day out
+
+Ten days as in R, no extra robot time. The threshold for day d comes from the 108 threshold recordings of the nine other days, day d is tested with all 20 recordings, all ten days are tested.
+
+- **G1**: level 1/13, the 101st smallest of 108, as in the registered secondary analysis. **G2**: the largest of 108.
+- Accept if the total is at most the critical count and the gain test passes, one-sided 5 percent t test over the ten days.
+- The critical count comes from the same rule as for A to E: false acceptance at most 0.05 at 12 per hour in the worst of the four scenarios, set on half the worlds, judged on the other.
+  The count of 16 from the review is shown next to it as **G1-16** and marked as not chosen by this rule.
+
+### Dependence
+
+- Every day is a test day and also a threshold day for nine others. Its day effect, restart effects and recordings are drawn **once per campaign** and used in both roles, so a loud day
+  raises its own count and lowers the counts of the others.
+- One detector per campaign, fitted once. In the registered analysis the fits of two test days share eight of nine days, so one fit is nearer to it than ten independent ones.
+- **A campaign uses 200 recordings, which was the whole test pool of a world.** Campaigns of one world would then differ only in their order, and the spread of the total would be too small. This also affects C in the
+  first round (160 of 200). So a **third bank** is made: 80 new worlds with 1000 test recordings each, 40 to set counts and 40 to judge. *All* designs are run again on it.
+
+### Truth for designs that follow one detector (C, G)
+
+- *Average*: one constant for all worlds, so the average detector has the stated rate; single detectors lie above and below. As in the first round.
+- *Per detector*: each world gets its own constant, and its own mean gain is moved to delta. A campaign of C or G judges one detector, so this is the question it answers.
+
+Critical counts use *average*, the harder one. False acceptance for lambda and false rejection must meet the bar under **both**. For delta 0 only *per detector* counts: on average zero gain, some detectors do have a gain, and accepting those is no error.
+
+### Two kinds of bad detector
+
+1. **Constant**: as before, every score raised by one constant.
+2. **Day spread**: the constant that gives 4 per hour without any effects stays, and the day sd is raised until the long-run rate *of that design* is 8, 12, 18 or 24. For every design,
+   acceptance and the day sd needed. If a rate is not reached at an sd of 4 this is said.
+
+Also the detector as it is, at day sd 0, 0.25, 0.5, 1, 1.5, 2: rate, detection, gain, acceptance.
+
+The bar of the first round used kind 1 only and stays as it is. A design that meets it is called **adequate against a constant shift**. It is called adequate without
+qualification only if it also keeps acceptance at 0.05 or less at 12 per hour of kind 2. Expected beforehand: none does, because a detector that is loud on one day in ten shows no loud day in ten with probability 0.35.
+
+### Also
+
+- Tradeoff with the scenario known, for G1 at 10, 16, 24 and 40 days, and the acceptance of kind 2 at the same count.
+- A good detector at 1, 2 and 4 per hour for every design. The bar stays at 4.
+- 0.061 against 0.070: share of test recordings above the largest of 12, for all three banks, against the share when both are drawn from the same recordings; difference with its standard error over worlds.
+- Settings: 4000 campaigns per cell, intervals over worlds from 200 resamples of 500 campaigns, seeds in the code.
