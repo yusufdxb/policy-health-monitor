@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "phm_core/format.hpp"
 #include "phm_core/npy.hpp"
 #include "phm_core/numpy_random.hpp"
 
@@ -30,8 +31,6 @@ using phm_core::Matrix;
 namespace
 {
 
-// Existing latent limit as deployed on the robot (docs/JANUARY_VALIDATION.md).
-constexpr double kDeployedLatentLimit = 0.008572065182597335;
 constexpr double kMaxTiltDeg = 25.0;
 constexpr double kMaxMissing = 0.01;
 
@@ -89,8 +88,8 @@ void write_plan(const std::string & root, const Plan & p)
     throw std::runtime_error("plan.csv exists; the plan is fixed before the first recording");
   }
   std::ofstream f(path);
-  f << "seconds,fit_cycle_1,fit_cycle_2,limit_cycle\n" << p.seconds << ',' << p.cycles[0] << ',' <<
-    p.cycles[1] << ',' << p.cycles[2] << '\n';
+  f << "seconds,fit_cycle_1,fit_cycle_2,limit_cycle,latent_limit\n" << p.seconds << ',' << p.cycles[0] << ',' <<
+    p.cycles[1] << ',' << p.cycles[2] << ',' << phm_core::fmt::repr(p.latent_limit) << '\n';
   if (!f) {
     throw std::runtime_error("cannot write " + path);
   }
@@ -103,8 +102,10 @@ Plan read_plan(const std::string & root)
   Plan p;
   char c = 0;
   if (!std::getline(f, header) ||
-    !(f >> p.seconds >> c >> p.cycles[0] >> c >> p.cycles[1] >> c >> p.cycles[2]) ||
-    !(p.seconds > 0.0) || p.cycles[0] < 1 || p.cycles[1] < 1 || p.cycles[2] < 1)
+    !(f >> p.seconds >> c >> p.cycles[0] >> c >> p.cycles[1] >> c >> p.cycles[2] >> c >>
+    p.latent_limit) ||
+    !(p.seconds > 0.0) || p.cycles[0] < 1 || p.cycles[1] < 1 || p.cycles[2] < 1 ||
+    !(p.latent_limit >= 0.0))
   {
     throw std::runtime_error(root + "/plan.csv: missing or not a plan");
   }
@@ -431,7 +432,9 @@ Transfer read_transfer(const phm_bench::EvalOutput & o)
     for (std::string x; std::getline(s, x, ','); ) {
       f.push_back(x);
     }
-    if (f.at(0) == candidate) {
+    if (f.at(0) == "existing_combined") {
+      t.existing_events = std::stoi(f.at(6));
+    } else if (f.at(0) == candidate) {
       t.candidate_events = std::stoi(f.at(6));
       t.hours = std::stod(f.at(4));
       ++found;
@@ -512,15 +515,18 @@ phm_bench::EvalOutput run_transfer(
   phm_bench::EvalConfig cfg;
   cfg.horizon = 100;
   cfg.alpha = 1.0 / (static_cast<double>(p.cycles[2]) + 1.0);
-  cfg.ood_threshold = kDeployedLatentLimit;
+  cfg.ood_threshold = p.latent_limit;
   cfg.threads = threads;
   cfg.bootstrap = 200;  // intervals are not part of the rule
   return phm_bench::evaluate_recordings(phm_bench::load_dataset(root, manifest), cfg);
 }
 
 // ---------------------------------------------------------------------------
-void write_rehearsal(const Plan & p, const std::string & root)
+void write_rehearsal(Plan p, const std::string & root)
 {
+  // The deployed limit belongs to the latent of the robot's policy. On another
+  // policy it alarms all the time, so the rehearsal derives its own.
+  p.latent_limit = 0.0;
   fs::create_directories(root);
   write_plan(root, p);
   phm_bench::save_policy(root + "/policy_mlp.npz", phm_bench::synthetic_policy());

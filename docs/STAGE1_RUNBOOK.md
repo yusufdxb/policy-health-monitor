@@ -12,15 +12,16 @@ files and contacts no robot.
 
 ## Open before day 1
 
-Each needs an answer in writing before the first recording. **Without the first two, stage 1 cannot
+Each needs an answer in writing before the first recording. **Without the first three, stage 1 cannot
 start.**
 
 | Question | How to answer it without spending a day |
 |---|---|
 | Can the controller run the 60 s command sequence? | The walking runs so far used fixed presets of 2 to 4 s straight ahead. `phm_stage1 profile --out profile.csv` writes the sequence this runbook assumes (standing, 0.2, 0.3 and 0.5 m/s, two half turns, an arc). It has to be added to the controller's own reviewed presets, limits and stop paths, in the controller's repository, and pass its own gates. |
 | Does the controller's log export to the recording format? | One `.npz` per recording: `t` [T] in seconds, `gyro`, `gravity`, `cmd` [T,3], `q`, `dq`, `action` [T,12], 50 Hz, policy joint order, as the policy read them. Export any old log and run `phm_stage1 check` on it: only the length and command lines may complain. |
+| Is it the policy the deployed latent limit was set on? | The existing latent limit (0.008572) belongs to one policy's latent, and the existing detectors are part of both the candidate and the comparator. On any other policy they can alarm all the time and stop the stage by themselves: in the first synthetic rehearsal they raised all 151 false alarms of both (`benchmark/stage1/rehearsal/stop_rule_wrong_latent_limit.csv`). Compare the policy hash with the one of the October walking runs. `stop_rule.csv` lists the existing detectors' alarms on their own line. |
 | Does the room allow it? | `phm_stage1 profile` prints the area the body centre covers if the robot follows exactly: 2.1 m x 0.4 m. The policy drifts, and the robot is about 0.7 m long, so this runbook asks for a clear 5 m x 4 m: about 1.5 m on every side. That margin is a judgement, not a measurement. Measure the floor with a tape, mark the box and the start pose. If it does not fit, see "If 60 s does not fit". |
-| Does the battery last? | On 2026-10-17 it fell from 63 to 50 percent in 34 minutes with 11 short runs. That is 0.4 percent per minute, or about 40 percent for the 98 minutes of 20 recordings, with far less walking than planned here. Measure it: on a separate day make two 60 s recordings 4.9 minutes apart and note the charge before and after. With d percent for the two, a cycle of n recordings needs n x d / 2 percent above the 20 percent floor. The longest cycle has 12. A battery may be changed at a power cycle, not within one. |
+| Does the battery last? | On 2026-10-17 it fell from 63 to 50 percent in 34 minutes with 11 short runs (private session logs). That is 0.4 percent per minute, or about 40 percent for the 98 minutes of 20 recordings, with far less walking than planned here. Measure it: on a separate day make two 60 s recordings 4.9 minutes apart and note the charge before and after. With d percent for the two, a cycle of n recordings needs n x d / 2 percent above the 20 percent floor. The longest cycle has 12. A battery may be changed at a power cycle, not within one. |
 
 If a rehearsal recording is made for these answers, it is not part of the study: keep it outside
 the campaign directory and do not score it.
@@ -28,9 +29,13 @@ the campaign directory and do not score it.
 ## Once, before day 1
 
 ```bash
-phm_stage1 rehearse --root REHEARSAL && phm_stage1 seal --root REHEARSAL --day p1A   # practice
+# practice, on synthetic days
+phm_stage1 rehearse --root REHEARSAL
+phm_stage1 seal --root REHEARSAL --day p1A
+phm_stage1 seal --root REHEARSAL --day p1B --reference p1A
+phm_stage1 stop-rule --root REHEARSAL
 mkdir -p CAMPAIGN/p1A CAMPAIGN/p1B
-phm_stage1 plan --root CAMPAIGN            # 60 s; power cycles of 4, 4 and 12; written once
+phm_stage1 plan --root CAMPAIGN   # 60 s; power cycles of 4, 4, 12; deployed latent limit; written once
 cp policy_mlp.npz CAMPAIGN/                # weights of the policy in control
 ```
 
@@ -112,6 +117,11 @@ limits of the existing detectors and level 1/13. It stops if either holds:
 The output is `stage1_results/stop_rule.csv` and the full tables per transfer. "Continue" is not a
 result: no stage before the last can end in "keep". A stop is final and goes through the decision steps of
 the protocol. Either way the pair is reported.
+
+**Rehearsed** at full size on two synthetic days (2 x 20 recordings of 60 s, `phm_stage1 rehearse`): check,
+seal, refusal before both seals, and the rule, 10 minutes on 3 desktop threads. The real policy network is
+larger, so expect longer. The rehearsal's numbers (`benchmark/stage1/rehearsal/stop_rule.csv`: 7 false alarms,
+"continue") say that the path works and nothing about the robot.
 
 ## If 60 s does not fit
 

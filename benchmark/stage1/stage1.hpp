@@ -21,6 +21,9 @@ struct Plan
 {
   double seconds = 60.0;
   std::array<std::size_t, 3> cycles{4, 4, 12};  // recordings per power cycle; the last sets the limits
+  // Limit of the existing latent detector as deployed, valid for the policy it was set on. 0, in the
+  // rehearsal only: the 1st percentile of the fitting data.
+  double latent_limit = 0.008572065182597335;
   std::size_t recordings() const {return cycles[0] + cycles[1] + cycles[2];}
 };
 void write_plan(const std::string & root, const Plan & p);  // refuses to overwrite
@@ -72,6 +75,7 @@ struct Transfer
   double candidate_detection = 0.0;   // mean over non-exact fault and severity cells
   double comparator_detection = 0.0;
   int comparator_events = 0;
+  int existing_events = 0;            // of the existing detectors alone, part of both
 };
 // Reads the published CSVs of phm_bench::evaluate_recordings. Detection is
 // recomputed from the counts, so a tie in the third decimal is not a tie here.
@@ -95,7 +99,7 @@ phm_bench::EvalOutput run_transfer(
   int threads);
 
 // Two synthetic days in the campaign format, for the rehearsal.
-void write_rehearsal(const Plan & p, const std::string & root);
+void write_rehearsal(Plan p, const std::string & root);
 
 }  // namespace phm_stage1
 

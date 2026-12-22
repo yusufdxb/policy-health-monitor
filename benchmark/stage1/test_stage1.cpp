@@ -77,6 +77,10 @@ TEST_F(Stage1, NamesAndCyclesFollowThePlan)
   EXPECT_EQ(phm_stage1::recording_name(full, "p1B", 20), "p1B_c3_r20.npz");
   EXPECT_THROW(phm_stage1::recording_name(full, "p1B", 21), std::invalid_argument);
   EXPECT_THROW(phm_stage1::write_plan(root, full), std::runtime_error);  // fixed once
+  EXPECT_EQ(phm_stage1::read_plan(root).latent_limit, 0.0);  // the rehearsal derives its own
+  std::filesystem::create_directories(root + "/real");
+  phm_stage1::write_plan(root + "/real", full);
+  EXPECT_DOUBLE_EQ(phm_stage1::read_plan(root + "/real").latent_limit, 0.008572065182597335);
 }
 
 TEST_F(Stage1, IntegrityCheckFindsWhatItShould)
@@ -192,7 +196,7 @@ TEST(Profile, KeepsToThePlanAndClosesItsPath)
 
 TEST_F(Stage1, TransferCountsMatchThePublishedSummary)
 {
-  const auto o = phm_stage1::run_transfer(plan, root, "p1A", "p1B", 2);
+  const auto o = phm_stage1::run_transfer(phm_stage1::read_plan(root), root, "p1A", "p1B", 2);
   const auto t = phm_stage1::read_transfer(o);
   EXPECT_NEAR(t.hours, 4 * 23.0 / 3600.0, 1e-4);
   // summary.csv holds the same mean, rounded to three decimals.

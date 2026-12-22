@@ -88,6 +88,9 @@ int stop_rule(const std::string & root, int threads)
   s += "comparator_false_alarms," + std::to_string(t1.comparator_events) + "," +
     std::to_string(t2.comparator_events) + "," +
     std::to_string(t1.comparator_events + t2.comparator_events) + "\n";
+  s += "existing_detectors_false_alarms," + std::to_string(t1.existing_events) + "," +
+    std::to_string(t2.existing_events) + "," +
+    std::to_string(t1.existing_events + t2.existing_events) + "\n";
   s += "healthy_hours," + fixed(t1.hours, 4) + "," + fixed(t2.hours, 4) + "," +
     fixed(t1.hours + t2.hours, 4) + "\n";
   s += "candidate_detection," + fixed(t1.candidate_detection, 6) + "," +
