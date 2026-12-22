@@ -74,7 +74,9 @@ rates per hour are only for comparison):
 - length and day: all 10 s stands are from 10-06;
 - turns, other speeds and other policies: none recorded. Motor temperature is not in the converted data;
 - whether there is a day shift at all. No sign of one is not absence: with one walk setting the limit, a
-  held-out walk alarms half of the time either way. January is the first data that can show it.
+  held-out walk alarms half of the time either way. Two days, as in January stage 1, cannot show it either;
+- restarts: all recordings of 10-17 come from one boot of the onboard computer, so "session" here never means a
+  power cycle, and nothing in this data says how much a restart changes.
 
 ## Methods
 
@@ -140,7 +142,8 @@ missing in the first place.
 
 ## What January can test
 
-**Under the fixed rules a candidate that transfers perfectly fails "keep" more often than it passes.** With 20
+**Under the fixed rules a candidate whose calibration transfers without any shift misses the false-alarm limits of
+"keep" more often than it meets them.** This is about transfer only; it says nothing on how well the candidate detects. With 20
 mixed recordings per day, 12 walks set the limit instead of one or two. That is better, not enough. Simulated:
 100 day pairs without any shift, the full stop rules and decision, campaigns of five pairs drawn from them
 (`results/january`; 95 percent intervals over the simulated pairs):
@@ -170,10 +173,11 @@ mixed recordings per day, 12 walks set the limit instead of one or two. That is 
 Two secondary analyses, **outside the primary criteria, with no decision attached**,
 run only after `stop_rule.csv` or the stage decision is written. They cannot rescue a stopped candidate:
 
-1. **Is there a day shift?** With 12 threshold and 20 test recordings that are exchangeable, 1.5 of 20
-   alarm on average, and 6 or more with probability 0.043 (product of (20-i)/(32-i), i = 0 to 5). More than
-   that in several transfers would be the first evidence of a shift; the threshold recordings share one power
-   cycle, so a shift between power cycles would look the same.
+1. **Do more recordings alarm than chance allows?** With 12 threshold and 20 test recordings that are exchangeable, 1.5 of 20
+   alarm on average, and 6 or more with probability 0.043 (product of (20-i)/(32-i), i = 0 to 5). More would speak
+   against exchangeability, not for a day effect: restarts and days are not separated by one pair of days. The
+   amendment of 2026-12-21 to the January plan spreads the threshold recordings over three power cycles and
+   fixes a restart summary for this reason.
 2. **Robust scaling, one method, no variants**: per transfer, false alarms per hour and mean detection at its
    own limit against `fusion_all`. Supported if detection is higher in 5 of 5 pairs and pooled false alarms
    are no higher; anything else ends it.

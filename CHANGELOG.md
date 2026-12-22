@@ -18,6 +18,15 @@ All notable changes to this project are documented here. Format loosely follows
 - `docs/JANUARY_VALIDATION.md`: fixed criteria for the planned hardware recordings.
 - `docs/STAGE1_RUNBOOK.md` and `phm_stage1`: operator runbook, recording and day checks, sealing and the
   stage 1 stop rule of that plan. Rehearsed on synthetic recordings only.
+- `docs/JANUARY_VALIDATION.md`, amendment of 2026-12-21 before any data: threshold recordings over three power
+  cycles, a restart summary and a pooled secondary analysis. No criterion changed. `phm_stage1` enforces the schedule,
+  checks restarts from the log and binds policy, latent limit, sequence and format before the robot moves.
+- `phm_stage1` logs stopped trials, natural events and repeated days, refuses to repeat a completed trial, and checks signs
+  and units of a recording against physics.
+- `phm_fault_eval` and `phm_stage1` score each fault from a saved detector state. Same output to the last byte, about
+  15 times less CPU time. `StreamDetector::clone()` and `OodCore::copy_state_from()` are new.
+- `docs/RECORDING_FORMAT.md`: `phm-recording/1`. `scripts/rehearse_stage1.sh`: stage 1 from acquisition to verdict, with
+  failures.
 - `benchmark/exploratory/calibration_transfer`: exploratory diagnosis of the calibration instability on
   development data. The candidate, its thresholds and the January criteria are unchanged.
 - `test_detectors_node` and `test_recovery_node` no longer depend on host load.

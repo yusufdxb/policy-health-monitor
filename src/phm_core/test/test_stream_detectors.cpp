@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <functional>
 #include <limits>
 #include <stdexcept>
@@ -99,6 +101,47 @@ void drift(StreamRecording & r, double rate, bool consistent)
     r.x(t, 1) += rate * 0.02 * static_cast<double>(t - 300);
     r.x(t, 3) += consistent ? rate : 0.0;
   }
+}
+
+// Scores of the two Mahalanobis detectors on data made with integer arithmetic
+// only, hashed bit by bit. The values are those of the first implementation,
+// which solved the triangular system row by row; faster code must keep them.
+TEST(Mahalanobis, ScoresAreBitForBitThoseOfTheFirstImplementation)
+{
+  uint64_t state = 12345;
+  const auto next = [&state]() {
+      state = state * 6364136223846793005ull + 1442695040888963407ull;
+      return static_cast<double>(static_cast<int64_t>(state >> 40) - (1 << 23)) / 4194304.0;
+    };
+  std::vector<StreamRecording> recs(3);
+  for (std::size_t k = 0; k < recs.size(); ++k) {
+    recs[k].group = std::to_string(k);
+    recs[k].x = Matrix(400, 27);
+    recs[k].a = Matrix(400, 12);
+    recs[k].z = Matrix(400, 96);
+    double slow = 0.0;
+    for (std::size_t t = 0; t < 400; ++t) {
+      slow = 0.96875 * slow + 0.125 * next();
+      for (std::size_t j = 0; j < 27; ++j) {
+        recs[k].x(t, j) = next() + (j % 3 == 0 ? slow : 0.0);
+      }
+      for (std::size_t j = 0; j < 96; ++j) {
+        recs[k].z(t, j) = 0.5 * next() + recs[k].x(t, j % 27);
+      }
+    }
+  }
+  const auto hash = [&](const phm_core::DetectorPtr & d) {
+      d->fit({&recs[0], &recs[1]});
+      uint64_t h = 1469598103934665603ull;
+      for (double v : d->score(recs[2])) {
+        uint64_t bits;
+        std::memcpy(&bits, &v, sizeof(bits));
+        h = (h ^ bits) * 1099511628211ull;
+      }
+      return h;
+    };
+  EXPECT_EQ(hash(phm_core::make_mahalanobis_sensor()), 2500727339547720890ull);
+  EXPECT_EQ(hash(phm_core::make_mahalanobis_latent()), 1898037711868639784ull);
 }
 
 }  // namespace
