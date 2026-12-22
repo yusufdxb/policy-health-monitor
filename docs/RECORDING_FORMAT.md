@@ -69,6 +69,14 @@ together (within 120 s).
 `<day>_<cycle>_r<number>.npz`, for example `p1A_c3_r09.npz`: pair 1, day A, power cycle 3, ninth recording of the day. Cycles c1 and c2
 are the fitting cycles, c3, c4 and c5 the threshold cycles, 4 recordings each; numbers run from 01 to 20 through the day.
 
+## Physical checks
+
+`phm_stage1 check` refuses a recording in which a sign, unit or column is wrong: joint speed must be the change of joint position
+(least-squares factor 0.7 to 1.4 over all joints, 0.4 to 1.6 for each joint while a command is given), gravity must turn with the body
+rate about x and y (0.7 to 1.4), a commanded turn must show in the gyro with its sign, and gravity must point down while the robot stands.
+The 16 development recordings of October lie at 0.91 to 0.97, 0.74 to 0.97, 1.00 to 1.14 and 0.999; the four walks are the only ones
+with a command, and none has a turn.
+
 ## Checks an exporter can run on itself
 
 - all arrays have T rows and are finite;

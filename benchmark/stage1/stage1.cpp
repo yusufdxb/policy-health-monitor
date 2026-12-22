@@ -37,6 +37,13 @@ namespace
 
 constexpr double kMaxTiltDeg = 25.0;
 constexpr double kMaxMissing = 0.01;
+// Physics that a wrong sign, unit or column breaks. The factors are least-squares
+// slopes, 1 when right. In brackets: the 16 development recordings of October.
+constexpr double kSlopeLow = 0.7;          // joint speed 0.91 to 0.97, body rate 1.00 to 1.14
+constexpr double kSlopeHigh = 1.4;
+constexpr double kJointSlopeLow = 0.4;     // one joint while a command is given: 0.74 to 0.97
+constexpr double kJointSlopeHigh = 1.6;
+constexpr double kMinUpright = 0.95;       // -gravity z while standing: 0.999
 constexpr double kMaxClockError = 1.0;     // s, between uptime, robot tick and `t`
 // The robot and its onboard computer get power together. A robot that has been
 // up much longer than the computer was not switched off.
@@ -448,6 +455,94 @@ Footprint footprint(const Matrix & c)
 }
 
 // ---------------------------------------------------------------------------
+// Joint speed against the change of joint position, the change of gravity against
+// the body rate, the sense of a commanded turn, and gravity while standing.
+std::vector<std::string> check_physics(
+  const std::vector<double> & t, std::map<std::string, std::vector<double>> & v)
+{
+  struct Slope
+  {
+    double cross = 0.0;
+    double power = 0.0;
+    void add(double measured, double expected)
+    {
+      cross += measured * expected;
+      power += expected * expected;
+    }
+    // A signal that never moved cannot be judged and is not healthy either.
+    bool within(double low, double high) const
+    {
+      return power > 0.0 && cross / power >= low && cross / power <= high;
+    }
+    double value() const {return power > 0.0 ? cross / power : 0.0;}
+  };
+  std::array<Slope, kJoints> joint;
+  Slope joints;
+  std::array<Slope, 2> body;
+  double turning = 0.0;
+  double upright = 0.0;
+  double standing = 0.0;
+  const auto & cmd = v["cmd"];
+  for (std::size_t i = 1; i < t.size(); ++i) {
+    const double dt = t[i] - t[i - 1];
+    const auto mid = [&](const char * name, std::size_t cols, std::size_t k) {
+        return 0.5 * (v[name][cols * i + k] + v[name][cols * (i - 1) + k]);
+      };
+    const auto rate = [&](const char * name, std::size_t cols, std::size_t k) {
+        return (v[name][cols * i + k] - v[name][cols * (i - 1) + k]) / dt;
+      };
+    const bool moving = cmd[3 * i] != 0.0 || cmd[3 * i + 1] != 0.0 || cmd[3 * i + 2] != 0.0;
+    if (dt < 1.5 * kTick) {  // not over a missing tick
+      for (std::size_t m = 0; m < kJoints; ++m) {
+        joints.add(rate("q", kJoints, m), mid("dq", kJoints, m));
+        if (moving) {
+          joint[m].add(rate("q", kJoints, m), mid("dq", kJoints, m));
+        }
+      }
+      // d(gravity)/dt = -(body rate) x gravity, first two components.
+      const double wx = mid("gyro", 3, 0);
+      const double wy = mid("gyro", 3, 1);
+      const double wz = mid("gyro", 3, 2);
+      const double gx = mid("gravity", 3, 0);
+      const double gy = mid("gravity", 3, 1);
+      const double gz = mid("gravity", 3, 2);
+      body[1].add(rate("gravity", 3, 0) - wz * gy, -wy * gz);
+      body[0].add(rate("gravity", 3, 1) + wz * gx, wx * gz);
+    }
+    turning += cmd[3 * i + 2] * v["gyro"][3 * i + 2];
+    if (!moving) {
+      upright -= v["gravity"][3 * i + 2];
+      standing += 1.0;
+    }
+  }
+  std::vector<std::string> bad;
+  if (!joints.within(kSlopeLow, kSlopeHigh)) {
+    bad.push_back(text("dq is not the speed of q: wrong sign or unit (factor %.2f, expected 1)", joints.value()));
+  } else {
+    for (std::size_t m = 0; m < kJoints; ++m) {
+      if (!joint[m].within(kJointSlopeLow, kJointSlopeHigh)) {
+        bad.push_back(
+          "dq of joint " + std::to_string(m) + " is not the speed of its q" +
+          text(" (factor %.2f, expected 1)", joint[m].value()));
+      }
+    }
+  }
+  for (std::size_t k = 0; k < 2; ++k) {
+    if (!body[k].within(kSlopeLow, kSlopeHigh)) {
+      bad.push_back(
+        std::string("gravity does not turn with the gyro about ") + "xy"[k] +
+        text(": wrong sign, unit or axis (factor %.2f, expected 1)", body[k].value()));
+    }
+  }
+  if (!(turning > 0.0)) {
+    bad.push_back("the gyro shows no turn, or one against the command");
+  }
+  if (!(standing > 0.0) || upright / standing < kMinUpright) {
+    bad.push_back("gravity does not point down while the robot stands");
+  }
+  return bad;
+}
+
 std::vector<std::string> check_recording(const Plan & p, const std::string & path)
 {
   std::vector<std::string> bad;
@@ -566,6 +661,8 @@ std::vector<std::string> check_recording(const Plan & p, const std::string & pat
   if (tilt > kMaxTiltDeg) {
     bad.push_back(text("tilt reached %.0f degrees: a stopped trial, not a healthy recording", tilt));
   }
+  const auto physics = check_physics(t, v);
+  bad.insert(bad.end(), physics.begin(), physics.end());
   return bad;
 }
 
@@ -1812,6 +1909,15 @@ void break_rehearsal(const Plan & p, const std::string & root, const std::string
             own[name] = a;
           }
         }
+      });
+  } else if (kind == "sign") {  // joint speeds with the wrong sign
+    rewrite(
+      file("p1B", 4), [](auto & z, Meta &) {
+        auto v = z.at("dq").as_doubles();
+        for (double & x : v) {
+          x = -x;
+        }
+        z["dq"] = npy::Array::from_doubles(v, z.at("dq").shape);
       });
   } else if (kind == "format") {
     rewrite(file("p1B", 1), [](auto &, Meta & m) {m["format"] = "phm-recording/2";});

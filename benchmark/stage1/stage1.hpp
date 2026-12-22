@@ -235,7 +235,7 @@ phm_bench::EvalOutput run_transfer(
 // Two synthetic days in the campaign format, for the rehearsal.
 void write_rehearsal(Plan p, const std::string & root);
 // Breaks day p1B of a rehearsal: missing, policy, restart, warm-reboot,
-// truncated, duplicate, format, schedule. Refuses a campaign with a real policy.
+// truncated, duplicate, sign, format, schedule. Refuses a campaign with a real policy.
 void break_rehearsal(const Plan & p, const std::string & root, const std::string & kind);
 
 }  // namespace phm_stage1

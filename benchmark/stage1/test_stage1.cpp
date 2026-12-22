@@ -159,7 +159,7 @@ TEST_F(Stage1, EveryBrokenDayIsRefused)
   const std::map<std::string, std::string> expected = {
     {"missing", "missing"}, {"policy", "planned policy"}, {"restart", "no restart since"},
     {"warm-reboot", "not a power cycle"}, {"truncated", "length"}, {"duplicate", "repeats data of p1A"},
-    {"format", "recording format"}, {"schedule", "no restart since"}};
+    {"sign", "dq is not the speed of q"}, {"format", "recording format"}, {"schedule", "no restart since"}};
   const std::string good = root + "/good";
   fs::copy(root + "/p1B", good);
   for (const auto & [kind, message] : expected) {
@@ -500,6 +500,48 @@ TEST_F(Stage1, CommandsLengthAndTiltAreChecked)
   longer.seconds = 60.0;
   EXPECT_NE(
     phm_stage1::check_recording(longer, file("p1A", 3)).front().find("ticks_planned"), std::string::npos);
+}
+
+TEST_F(Stage1, WrongSignsUnitsAndColumnsAreRefused)
+{
+  const std::string f = file("p1A", 1);
+  const std::string good = root + "/good.npz";
+  fs::copy_file(f, good);
+  struct Case
+  {
+    const char * array;
+    std::size_t column;   // of `width`, or `width` for all of them
+    std::size_t width;
+    double factor;
+    const char * words;
+  };
+  const std::vector<Case> cases = {
+    {"dq", 12, 12, -1.0, "dq is not the speed of q"},
+    {"dq", 12, 12, 57.3, "dq is not the speed of q"},
+    {"dq", 7, 12, -1.0, "dq of joint 7"},
+    {"q", 3, 12, -1.0, "dq of joint 3"},
+    {"gravity", 0, 3, -1.0, "gravity does not turn with the gyro about y"},
+    {"gravity", 1, 3, -1.0, "gravity does not turn with the gyro about x"},
+    {"gravity", 3, 3, -1.0, "gravity does not point down"},
+    {"gyro", 0, 3, -1.0, "gravity does not turn with the gyro about x"},
+    {"gyro", 2, 3, -1.0, "against the command"}};
+  for (const auto & c : cases) {
+    fs::copy_file(good, f, fs::copy_options::overwrite_existing);
+    edit(
+      f, [&c](auto & v, std::size_t &) {
+        auto & x = v[c.array];
+        for (std::size_t i = 0; i < x.size(); ++i) {
+          x[i] *= c.column == c.width || i % c.width == c.column ? c.factor : 1.0;
+        }
+      });
+    std::string all;
+    for (const auto & b : phm_stage1::check_recording(plan, f)) {
+      all += b + "\n";
+    }
+    EXPECT_NE(all.find(c.words), std::string::npos) << c.array << " " << c.column << ": " << all;
+  }
+  fs::copy_file(good, f, fs::copy_options::overwrite_existing);
+  EXPECT_TRUE(phm_stage1::check_recording(plan, f).empty());
 }
 
 TEST_F(Stage1, IncompleteOrChangedDaysAreNotSealedOrScored)
