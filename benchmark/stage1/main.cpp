@@ -1,10 +1,14 @@
 // Copyright 2026 Yusuf Guenena. MIT License.
 // phm_stage1: see docs/STAGE1_RUNBOOK.md. Reads and writes files only.
 //
-//   phm_stage1 plan --root DIR --sequence SHA256 [--seconds 60] [--per-cycle 4]
+//   phm_stage1 plan --root DIR --sequence SHA256
 //   phm_stage1 footprint --sequence FILE
 //   phm_stage1 preflight --root DIR --day p1A --number N --identity FILE
 //   phm_stage1 check --root DIR --day p1A --number N
+//   phm_stage1 stopped --root DIR --day p1A --number N --reason R --note TEXT --files A[,B...]
+//   phm_stage1 resolved --root DIR --day p1A --number N --note TEXT
+//   phm_stage1 natural --root DIR --day p1A --number N --reason KIND --note TEXT
+//   phm_stage1 repeat-day --root DIR --day p1A --note TEXT
 //   phm_stage1 seal --root DIR --day p1A [--reference p1A]
 //   phm_stage1 stop-rule --root DIR [--threads 3]
 //   phm_stage1 rehearse --root DIR [--seconds 60] [--per-cycle 4]
@@ -16,6 +20,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -53,7 +58,8 @@ int report(const std::string & what, const std::vector<std::string> & bad)
 }
 
 int preflight(
-  const std::string & root, const std::string & day, std::size_t number, const std::string & file)
+  const std::string & root, const std::string & day, std::size_t number, const std::string & file,
+  const std::string & now)
 {
   const auto p = phm_stage1::read_plan(root);
   std::ifstream f(file);
@@ -63,7 +69,7 @@ int preflight(
   const std::string text((std::istreambuf_iterator<char>(f)), {});
   const std::string name = phm_stage1::recording_name(p, day, number);
   if (report(
-      name, phm_stage1::preflight(p, root, day, number, phm_stage1::parse_meta(text))) != 0)
+      name, phm_stage1::start_trial(p, root, day, number, phm_stage1::parse_meta(text), now)) != 0)
   {
     std::printf("Do not record.\n");
     return 1;
@@ -73,11 +79,12 @@ int preflight(
   return 0;
 }
 
-int check(const std::string & root, const std::string & day, std::size_t number)
+int check(
+  const std::string & root, const std::string & day, std::size_t number, const std::string & now)
 {
   const auto p = phm_stage1::read_plan(root);
   const std::string name = phm_stage1::recording_name(p, day, number);
-  if (report(name, phm_stage1::check_new(p, root, day, number)) != 0) {
+  if (report(name, phm_stage1::accept_trial(p, root, day, number, now)) != 0) {
     return 1;
   }
   std::printf("OK %s, %zu of %zu", name.c_str(), number, p.recordings());
@@ -100,6 +107,9 @@ int stop_rule(const std::string & root, int threads)
   if (std::filesystem::exists(out)) {
     throw std::runtime_error("stage1_results exists: the stage was scored already");
   }
+  // Which trials and days were left out, and when: all of it before this line.
+  const std::string excluded =
+    phm_stage1::exclusion_order(root, {"p1A", "p1B"}, phm_stage1::utc_now());
   const auto ab = phm_stage1::run_transfer(p, root, "p1A", "p1B", threads);
   const auto ba = phm_stage1::run_transfer(p, root, "p1B", "p1A", threads);
   const auto t1 = phm_stage1::read_transfer(ab);
@@ -109,6 +119,7 @@ int stop_rule(const std::string & root, int threads)
   std::string s = "quantity,A_calibrates_B,B_calibrates_A,pair\n";
   // 0: derived from the fitting data, simulator policy only.
   s += "existing_latent_limit,,," + phm_core::fmt::repr(p.latent_limit) + "\n";
+  s += std::string("purpose,,,") + (p.rehearsal ? "rehearsal" : "campaign") + "\n";
   s += "policy,,," + std::to_string(p.policy) + "\n";
   s += "candidate_false_alarms," + std::to_string(t1.candidate_events) + "," +
     std::to_string(t2.candidate_events) + "," + std::to_string(v.events) + "\n";
@@ -140,6 +151,7 @@ int stop_rule(const std::string & root, int threads)
   }
   write(out + "/stop_rule.csv", s);
   write(out + "/restart_variability.csv", restarts);
+  write(out + "/exclusions.csv", excluded);
   std::printf("%s\n", s.c_str());
   std::printf(
     v.stop ?
@@ -147,6 +159,9 @@ int stop_rule(const std::string & root, int threads)
     "cannot end in keep. It does not say whether restarts, chance or the day caused it.\n" :
     "CONTINUE is allowed: no futility rule was met on this pair. This is not a result, does not show that\n"
     "the calibration holds from day to day, and commits nobody to stage 2.\n");
+  if (p.rehearsal) {
+    std::printf("REHEARSAL: nothing above is about the robot.\n");
+  }
   std::printf("Two days do not establish day-to-day effects.\n\n%s", restarts.c_str());
   return 0;
 }
@@ -158,16 +173,20 @@ int main(int argc, char ** argv)
   const std::string mode = argc > 1 ? argv[1] : "";
   std::map<std::string, std::string> opt = {
     {"--root", ""}, {"--day", ""}, {"--reference", ""}, {"--number", ""}, {"--seconds", "60"},
-    {"--per-cycle", "4"}, {"--sequence", ""}, {"--identity", ""}, {"--kind", ""}, {"--threads", "3"}};
+    {"--per-cycle", "4"}, {"--sequence", ""}, {"--identity", ""}, {"--kind", ""}, {"--reason", ""},
+    {"--note", ""}, {"--files", ""}, {"--rehearsal", "0"}, {"--now", ""}, {"--threads", "3"}};
   bool ok = mode == "plan" || mode == "footprint" || mode == "check" || mode == "seal" ||
-    mode == "stop-rule" || mode == "rehearse" || mode == "preflight" || mode == "break";
+    mode == "stop-rule" || mode == "rehearse" || mode == "preflight" || mode == "break" ||
+    mode == "stopped" || mode == "resolved" || mode == "natural" || mode == "repeat-day";
   for (int i = 2; ok && i < argc; i += 2) {
     ok = i + 1 < argc && opt.count(argv[i]) > 0;
     if (ok) {
       opt[argv[i]] = argv[i + 1];
     }
   }
-  ok = ok && (mode == "footprint" || !opt["--root"].empty()) &&
+  const bool trial = mode == "stopped" || mode == "resolved" || mode == "natural";
+  ok = ok && (!trial || (!opt["--day"].empty() && !opt["--number"].empty())) &&
+    (mode != "repeat-day" || !opt["--day"].empty()) && (mode == "footprint" || !opt["--root"].empty()) &&
     ((mode != "check" && mode != "seal" && mode != "preflight") || !opt["--day"].empty()) &&
     ((mode != "check" && mode != "preflight") || !opt["--number"].empty()) &&
     (mode != "preflight" || !opt["--identity"].empty()) &&
@@ -175,21 +194,34 @@ int main(int argc, char ** argv)
   if (!ok) {
     std::fprintf(
       stderr,
-      "usage: phm_stage1 plan --root DIR --sequence SHA256 [--seconds 60] [--per-cycle 4]\n"
+      "usage: phm_stage1 plan --root DIR --sequence SHA256 [--rehearsal 1]\n"
       "       phm_stage1 rehearse --root DIR [--seconds 60] [--per-cycle 4]\n"
       "       phm_stage1 break --root DIR --kind KIND      (a rehearsal only)\n"
       "       phm_stage1 preflight --root DIR --day p1A --number N --identity FILE\n"
       "       phm_stage1 footprint --sequence FILE\n"
       "       phm_stage1 check --root DIR --day p1A --number N\n"
+      "       phm_stage1 stopped --root DIR --day p1A --number N --reason R --note TEXT --files A[,B]\n"
+      "       phm_stage1 resolved --root DIR --day p1A --number N --note TEXT\n"
+      "       phm_stage1 natural --root DIR --day p1A --number N --reason KIND --note TEXT\n"
+      "       phm_stage1 repeat-day --root DIR --day p1A --note TEXT\n"
       "       phm_stage1 seal --root DIR --day p1B [--reference p1A]\n"
       "       phm_stage1 stop-rule --root DIR [--threads 3]\n");
     return 2;
   }
   const std::string root = opt["--root"];
   try {
+    // Only a rehearsal may say what time it is.
+    std::string now = phm_stage1::utc_now();
+    if (!opt["--now"].empty()) {
+      if (!phm_stage1::read_plan(root).rehearsal) {
+        throw std::runtime_error("--now is for rehearsals; a campaign uses this computer's clock");
+      }
+      now = opt["--now"];
+    }
     if (mode == "plan") {
       auto p = plan_from(opt);
       p.sequence = opt["--sequence"];
+      p.rehearsal = opt["--rehearsal"] == "1";
       phm_stage1::write_plan(root, p);
       p = phm_stage1::read_plan(root);
       std::printf(
@@ -198,12 +230,36 @@ int main(int argc, char ** argv)
         phm_core::fmt::repr(p.latent_limit).c_str(), p.format.c_str());
     } else if (mode == "break") {
       phm_stage1::break_rehearsal(phm_stage1::read_plan(root), root, opt["--kind"]);
+    } else if (mode == "stopped") {
+      std::vector<std::string> files;
+      std::istringstream list(opt["--files"]);
+      for (std::string f; std::getline(list, f, ','); ) {
+        files.push_back(f);
+      }
+      phm_stage1::stop_trial(
+        phm_stage1::read_plan(root), root, opt["--day"], std::stoul(opt["--number"]),
+        opt["--reason"], opt["--note"], files, now);
+      std::printf("Logged, original files kept. The second stopped trial ends the day.\n");
+    } else if (mode == "resolved") {
+      phm_stage1::resolve_stop(
+        phm_stage1::read_plan(root), root, opt["--day"], std::stoul(opt["--number"]), opt["--note"],
+        now);
+      std::printf("Logged. Run the whole preflight again before the repeat.\n");
+    } else if (mode == "natural") {
+      phm_stage1::natural_event(
+        phm_stage1::read_plan(root), root, opt["--day"], std::stoul(opt["--number"]),
+        opt["--reason"], opt["--note"], now);
+      std::printf("Logged. The day is over: repeat-day keeps it and starts it again.\n");
+    } else if (mode == "repeat-day") {
+      std::printf(
+        "%s\n", phm_stage1::repeat_day(
+          phm_stage1::read_plan(root), root, opt["--day"], opt["--note"], now).c_str());
     } else if (mode == "preflight") {
-      return preflight(root, opt["--day"], std::stoul(opt["--number"]), opt["--identity"]);
+      return preflight(root, opt["--day"], std::stoul(opt["--number"]), opt["--identity"], now);
     } else if (mode == "rehearse") {
       phm_stage1::write_rehearsal(plan_from(opt), root);
     } else if (mode == "check") {
-      return check(root, opt["--day"], std::stoul(opt["--number"]));
+      return check(root, opt["--day"], std::stoul(opt["--number"]), now);
     } else if (mode == "seal") {
       const auto p = phm_stage1::read_plan(root);
       if (opt["--day"] != "p1A" && opt["--reference"].empty()) {

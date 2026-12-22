@@ -31,6 +31,13 @@ refused() {  # $1 = expected words, rest = command that must fail with them
   echo "refused as it should be: $words"
 }
 
+# The identity the robot side would write: the start values of the same log. Its time is taken as
+# the present, which the tool allows in a rehearsal only.
+identity() {
+  unzip -p "$1" meta.npy | tail -c +129 | grep -a = >"$work/identity.txt"
+  now="$(sed -n 's/^utc_start=//p' "$work/identity.txt")"
+}
+
 if [ -n "${RECORDINGS:-}" ]; then
   cp -r "$RECORDINGS" "$source"
 else
@@ -43,25 +50,52 @@ cp "$source/plan.csv" "$source/policy_mlp.npz" "$root/"
 for day in p1A p1B; do
   mkdir -p "$root/$day"
   number=0
+  first="$(cd "$source/$day" && printf '%s\n' *.npz | sort -t r -k 2 | head -n 1)"
+  identity "$source/$day/$first"
+  refused "day.csv" "$exe" preflight --root "$root" --day "$day" --number 1 \
+    --identity "$work/identity.txt" --now "$now"
+  cp "$source/$day/day.csv" "$root/$day/"
   for file in $(cd "$source/$day" && printf '%s\n' *.npz | sort -t r -k 2); do
     number=$((number + 1))
-    # The identity the robot side would write: the start values of the same log.
-    unzip -p "$source/$day/$file" meta.npy | tail -c +129 | grep -a = >"$work/identity.txt"
-    "$exe" preflight --root "$root" --day "$day" --number "$number" --identity "$work/identity.txt" \
-      >>"$log" 2>&1 || fail "preflight of $file"
+    identity "$source/$day/$file"
+    begin() {
+      "$exe" preflight --root "$root" --day "$day" --number "$number" \
+        --identity "$work/identity.txt" --now "$now" >>"$log" 2>&1 || fail "preflight of $file"
+    }
+    begin
+    if [ "$day$number" = p1A2 ]; then  # a trial is stopped, kept and repeated
+      echo '{"outcome": "stopped"}' >"$work/stopped_run.jsonl"
+      stop=("$exe" stopped --root "$root" --day "$day" --number "$number" --note rehearsal --now "$now")
+      refused "not a reason" "${stop[@]}" --reason bad_score --files "$work/stopped_run.jsonl"
+      refused "ran to its end" "${stop[@]}" --reason battery_warning --files "$source/$day/$file"
+      "${stop[@]}" --reason battery_warning --files "$work/stopped_run.jsonl" >>"$log" 2>&1 ||
+        fail "logging a stopped trial"
+      refused "cause was resolved" "$exe" preflight --root "$root" --day "$day" \
+        --number "$number" --identity "$work/identity.txt" --now "$now"
+      "$exe" resolved --root "$root" --day "$day" --number "$number" --note changed \
+        --now "$now" >>"$log" 2>&1 ||
+        fail "resolving a stopped trial"
+      begin
+    elif [ "$day$number" = p1B1 ] && [ ! -e "$root/repeated" ]; then  # a natural event repeats the day
+      "$exe" natural --root "$root" --day "$day" --number 1 --reason stumble --note rehearsal \
+        --now "$now" >>"$log" 2>&1 || fail "logging a natural event"
+      refused "whole day is repeated" "$exe" preflight --root "$root" --day "$day" --number 1 \
+        --identity "$work/identity.txt" --now "$now"
+      "$exe" repeat-day --root "$root" --day "$day" --note rehearsal --now "$now" >>"$log" 2>&1 ||
+        fail "repeating a day"
+      cp "$source/$day/day.csv" "$root/$day/"
+      begin
+    fi
     cp "$source/$day/$file" "$root/$day/"
-    "$exe" check --root "$root" --day "$day" --number "$number" >>"$log" 2>&1 || fail "check of $file"
+    "$exe" check --root "$root" --day "$day" --number "$number" --now "$now" >>"$log" 2>&1 || fail "check of $file"
   done
   if [ "$day" = p1A ]; then
-    refused "day.csv" "$exe" seal --root "$root" --day p1A
-    cp "$source/$day/day.csv" "$root/$day/"
     "$exe" seal --root "$root" --day p1A >>"$log" 2>&1 || fail "sealing p1A"
     refused "not sealed" "$exe" stop-rule --root "$root"
-  else
-    cp "$source/$day/day.csv" "$root/$day/"
   fi
 done
 echo "acquired: $number recordings per day"
+refused "is complete" "$exe" repeat-day --root "$root" --day p1B --note "wanted another one"
 
 # --- Failures on day B, each on a fresh copy ---
 if [ -z "${RECORDINGS:-}" ]; then
@@ -90,4 +124,7 @@ fi
 refused "scored already" "$exe" stop-rule --root "$root"
 grep -E "^verdict" "$root/stage1_results/stop_rule.csv"
 [ "$(wc -l <"$root/stage1_results/restart_variability.csv")" -eq 3 ] || fail "restart summary"
+for word in battery_warning stumble day_repeated scoring_started; do
+  grep -q "$word" "$root/stage1_results/exclusions.csv" || fail "exclusions.csv lacks $word"
+done
 echo "Stage 1 rehearsal passed ($work)"

@@ -35,6 +35,9 @@ struct Plan
   double seconds = 60.0;
   std::size_t per_cycle = 4;
   std::string sequence;       // sha256 of the command sequence file
+  // A rehearsal may use another length and size and a given time. A campaign
+  // may not: 60 s and 4 per power cycle, as registered.
+  bool rehearsal = false;
   // Set from policy_mlp.npz when the plan is written, checked whenever it is
   // read. A latent limit is only valid for the policy it was derived on.
   uint64_t policy = 0;
@@ -87,7 +90,7 @@ std::string check_policy(const phm_bench::PolicyMlp & policy, const std::string 
 // What the comparisons between recordings need, read once.
 struct Indexed
 {
-  std::string day;
+  std::string day;                // directory below the campaign, "p1A/stopped" included
   std::string name;
   Meta meta;
   std::vector<uint64_t> samples;  // one hash per sensor sample
@@ -105,7 +108,8 @@ std::vector<std::string> check_power_cycle(
   const std::string & name);
 // Before recording `number`: check_identity(), and the boot against the
 // recordings already there, so that a missing restart is found before the
-// robot moves. Days after the first also need the first to be sealed.
+// robot moves. So are another controller or configuration, a missing day.csv, and for day B
+// another firmware, too early a date or an unsealed day A.
 std::vector<std::string> preflight(
   const Plan & p, const std::string & root, const std::string & day, std::size_t number,
   const Meta & identity);
@@ -117,6 +121,61 @@ std::vector<std::string> check_new(
 std::vector<std::string> check_day(
   const Plan & p, const std::string & root, const std::string & day, const std::string & reference);
 Meta read_day_file(const std::string & path);
+std::string utc_now();  // YYYY-MM-DDTHH:MM:SSZ
+
+// --- Trial ledger -----------------------------------------------------------
+// trials.csv of a day: every preflight, accepted recording, stopped trial and
+// natural event, appended with a UTC time and the hash of the line before, so
+// that a changed or removed line is noticed. Written by the tool only.
+struct Entry
+{
+  std::string utc;
+  std::string event;      // preflight, recorded, stopped, resolved, natural
+  std::size_t number = 0;
+  std::string reason;
+  std::string note;
+  std::string kept;       // directory with the original files, or content hash
+};
+std::vector<Entry> read_ledger(const std::string & root, const std::string & day);
+// Reasons for which a stopped trial may be repeated, and kinds of natural
+// event, which repeat the day. Both lists are fixed.
+const std::vector<std::string> & stop_reasons();
+const std::vector<std::string> & natural_kinds();
+// Before a recording: preflight(), and the ledger allows it. Logged when fine.
+// `now` is this computer's time, which every logged step carries. All
+// recordings of a day start within 12 h by this clock, whatever the calendar says, and the
+// robot's clock has to agree with it within an hour before the robot moves.
+std::vector<std::string> start_trial(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const Meta & identity, const std::string & now = utc_now());
+// After it: check_new(), logged as accepted when fine. An accepted recording is final.
+std::vector<std::string> accept_trial(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & now = utc_now());
+// A trial that was stopped: `files` (its original log) are kept under
+// <day>/stopped. Refused for a reason that is not on the list, for a trial that ran to its end, after
+// it was accepted, and once anything was scored.
+void stop_trial(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & reason, const std::string & note, const std::vector<std::string> & files,
+  const std::string & now = utc_now());
+// The cause is resolved; the next preflight of that number may pass again.
+void resolve_stop(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & note, const std::string & now = utc_now());
+void natural_event(
+  const Plan & p, const std::string & root, const std::string & day, std::size_t number,
+  const std::string & kind, const std::string & note, const std::string & now = utc_now());
+// Moves the whole day to <root>/repeated/<day>_<n>. Only for a natural event,
+// two stopped trials or an incomplete day, never for a complete one.
+std::string repeat_day(
+  const Plan & p, const std::string & root, const std::string & day, const std::string & note,
+  const std::string & now = utc_now());
+// Every exclusion with its time, next to the times of sealing and scoring.
+// Throws unless all exclusions come before the seals and the seals before `scored_utc`.
+std::string exclusion_order(
+  const std::string & root, const std::vector<std::string> & days, const std::string & scored_utc);
+
 // Content hashes of a finished day. seal() refuses an incomplete day and an existing seal.
 void seal_day(const Plan & p, const std::string & root, const std::string & day,
   const std::string & reference);

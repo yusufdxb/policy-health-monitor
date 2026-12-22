@@ -209,5 +209,6 @@ sealed:
 - Reported: false alarms per hour and detection per day and pooled, next to the primary numbers.
 - It needs more than two days: with one pair, leaving one day out *is* the primary transfer. So it is not computed in stage 1. It is
   computed once, after the last day of the campaign, on all complete days, and only if there are at least six.
+  It is not coded yet.
 - It answers another question, whether limits from many days hold on a new day. **It can never override, soften or
   replace the primary verdict**, turn a stop into a continuation, or be a reason to change a threshold.
