@@ -127,6 +127,52 @@ std::vector<int> solve(const Campaigns & c, double lambda, bool simple, uint64_t
   return events;
 }
 
+// One campaign: each day is tested with thresholds from all other days, so a
+// day's effects and recordings are drawn once and used in both roles.
+void leave_one_day_out(
+  Campaigns * out, const Worlds & worlds, const Scenario & s, Generator & g, bool with_gain)
+{
+  const std::size_t days = out->days;
+  const World * w = worlds[pick(g, worlds.size())];
+  std::vector<std::size_t> recs;
+  if (days <= 10) {
+    recs = without_replacement(g, w->test.size(), 20 * days);
+  } else {  // the pool is too small: no repeats within a day only
+    for (std::size_t day = 0; day < days; ++day) {
+      const auto r = without_replacement(g, w->test.size(), 20);
+      recs.insert(recs.end(), r.begin(), r.end());
+    }
+  }
+  std::vector<DayEffects> effects;
+  for (std::size_t day = 0; day < days; ++day) {
+    effects.push_back(draw_day(s, 3, g));
+  }
+  const std::size_t n = 12 * (days - 1);
+  const std::size_t rank = out->design == kLeaveOutMax ? 1 :
+    n + 1 - static_cast<std::size_t>(std::ceil((static_cast<double>(n) + 1.0) * 12.0 / 13.0 - 1e-9));
+  for (std::size_t day = 0; day < days; ++day) {
+    std::vector<double> all;
+    std::vector<double> simple;
+    for (std::size_t other = 0; other < days; ++other) {
+      for (std::size_t i = 8; other != day && i < 20; ++i) {
+        const Recording & r = w->test[recs[20 * other + i]];
+        all.push_back(r.top + effects[other].test(i));
+        simple.push_back(r.simple + effects[other].test(i));
+      }
+    }
+    Transfer t;
+    t.world = w;
+    t.stand = t.move = largest(all, rank);
+    t.simple = largest(simple, rank);
+    for (std::size_t i = 0; i < 20; ++i) {
+      t.test[i] = static_cast<uint16_t>(recs[20 * day + i]);
+      t.effect[i] = static_cast<float>(effects[day].test(i) + s.shift);
+    }
+    out->gain.push_back(with_gain ? gain_of(t, g, &out->detection) : 0.0);
+    out->transfers.push_back(t);
+  }
+}
+
 std::size_t tested_days(Design d)
 {
   return d == kSequential ? 16 : d == kPooledDays ? 8 : 10;
@@ -162,7 +208,7 @@ double t_quantile(std::size_t df, double level)
 {
   static const std::map<std::pair<std::size_t, int>, double> t = {
     {{4, 50}, 2.131847}, {{7, 50}, 1.894579}, {{2, 10}, 6.964557}, {{4, 15}, 3.297630},
-    {{7, 25}, 2.364624}};
+    {{7, 25}, 2.364624}, {{9, 50}, 1.833113}};
   const auto it = t.find({df, static_cast<int>(std::lround(level * 1000.0))});
   if (it == t.end()) {
     throw std::invalid_argument("t quantile: not tabulated");
@@ -186,7 +232,7 @@ bool mean_above(const std::vector<double> & x, double null, double level)
 
 // Detection of the candidate minus that of the simple limits, over 20 of the
 // faulted recordings, as the mean over fault cells.
-double gain_of(const Transfer & t, Generator & g)
+double gain_of(const Transfer & t, Generator & g, double * detection)
 {
   if (t.world->faults.empty()) {
     return kFixedGainSd * std::sqrt(2.0) * g.standard_normal();
@@ -207,11 +253,16 @@ double gain_of(const Transfer & t, Generator & g)
   }
   double sum = 0.0;
   double cells = 0.0;
+  double found = 0.0;
   for (std::size_t c = 0; c < kCells; ++c) {
     if (n[c] > 0) {
       sum += static_cast<double>(mine[c] - theirs[c]) / n[c];
+      found += static_cast<double>(mine[c]) / n[c];
       cells += 1.0;
     }
+  }
+  if (detection != nullptr) {
+    *detection += found / cells;
   }
   return sum / cells;
 }
@@ -238,13 +289,17 @@ int simple_events(const Transfer & t, double shift, Curve curve)
 
 Campaigns draw_campaigns(
   Design d, const Worlds & worlds, const Scenario & s, std::size_t campaigns, uint64_t seed,
-  std::size_t days)
+  std::size_t days, bool with_gain)
 {
   Generator g(seed);
   Campaigns out;
   out.design = d;
   out.days = days > 0 ? days : tested_days(d);
   for (std::size_t c = 0; c < campaigns; ++c) {
+    if (d == kLeaveOut || d == kLeaveOutMax) {
+      leave_one_day_out(&out, worlds, s, g, with_gain);
+      continue;
+    }
     if (d == kPooledDays) {
       // One detector and ten days of 20 recordings; from day 3 on a day is
       // tested with the threshold recordings of all days before it.
@@ -263,10 +318,10 @@ Campaigns draw_campaigns(
           t.stand = t.move = largest(all, std::max<std::size_t>(1, rank));
           t.simple = largest(simple, std::max<std::size_t>(1, rank));
           for (std::size_t i = 0; i < 20; ++i) {
-            t.test[i] = static_cast<uint8_t>(recs[20 * day + i]);
+            t.test[i] = static_cast<uint16_t>(recs[20 * day + i]);
             t.effect[i] = static_cast<float>(e.test(i) + s.shift);
           }
-          out.gain.push_back(gain_of(t, g));
+          out.gain.push_back(with_gain ? gain_of(t, g, &out.detection) : 0.0);
           out.transfers.push_back(t);
         }
         for (std::size_t i = 8; i < 20; ++i) {
@@ -288,15 +343,16 @@ Campaigns draw_campaigns(
         set_limits(&t, day[k], 4 * restarts, d == kQuantile ? 2 : 1, g);
         const auto recs = without_replacement(g, t.world->test.size(), 20);
         for (std::size_t i = 0; i < 20; ++i) {
-          t.test[i] = static_cast<uint8_t>(recs[i]);
+          t.test[i] = static_cast<uint16_t>(recs[i]);
           t.effect[i] = static_cast<float>(day[1 - k].test(i) + s.shift);
         }
-        gain += 0.5 * gain_of(t, g);
+        gain += with_gain ? 0.5 * gain_of(t, g, &out.detection) : 0.0;
         out.transfers.push_back(t);
       }
       out.gain.push_back(gain);
     }
   }
+  out.detection /= static_cast<double>(out.transfers.size());
   return out;
 }
 
@@ -374,20 +430,22 @@ CriticalCounts critical_counts(Design d, const Worlds & worlds, std::size_t camp
 
 Verdicts judge(
   const Campaigns & c, const std::vector<int> & events, const std::vector<int> & simple,
-  double delta, const CriticalCounts & critical)
+  double delta, const CriticalCounts & critical,
+  const std::map<const World *, double> * own_gain)
 {
   double mean_gain = 0.0;
   for (double v : c.gain) {
     mean_gain += v / static_cast<double>(c.gain.size());
   }
-  const std::size_t gains = c.design == kPooledDays ? c.days : c.days / 2;
+  const std::size_t gains = one_detector(c.design) ? c.days : c.days / 2;
   const std::size_t campaigns = c.transfers.size() / c.days;
   const double w = 1.0 / static_cast<double>(campaigns);
   Verdicts v;
   for (std::size_t k = 0; k < campaigns; ++k) {
+    const double centre = own_gain == nullptr ? mean_gain : own_gain->at(c.transfers[k * c.days].world);
     std::vector<double> gain;
     for (std::size_t p = 0; p < gains; ++p) {
-      gain.push_back(c.gain[k * gains + p] - mean_gain + delta);
+      gain.push_back(c.gain[k * gains + p] - centre + delta);
     }
     const std::size_t first = k * c.days;
     bool events_ok = false;
@@ -462,7 +520,7 @@ const char * design_name(Design d)
 {
   static const std::array<const char *, kDesigns> n = {
     "R registered", "A rate test", "B quantile of 24", "C pooled days", "D by mode",
-    "E sequential", "F paired"};
+    "E sequential", "F paired", "G1 leave one day out", "G2 leave one day out, largest"};
   return n[d];
 }
 

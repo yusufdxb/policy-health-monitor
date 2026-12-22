@@ -287,13 +287,13 @@ Tables compare(const Worlds & worlds, int threads)
   const std::vector<double> deltas = {-0.05, 0.0, 0.02, 0.05, 0.10, 0.15, 0.20};
   constexpr std::size_t kCampaigns = 4000;
 
-  std::vector<CriticalCounts> critical(kDesigns);
+  std::vector<CriticalCounts> critical(kFirstRound);
   parallel_for(
-    kDesigns, threads, [&](std::size_t d) {
+    kFirstRound, threads, [&](std::size_t d) {
       critical[d] = critical_counts(static_cast<Design>(d), setting, 10000);
     });
   std::string counts = "design,hours_tested,critical_count,look_3_pairs,look_5_pairs,look_8_pairs\n";
-  for (std::size_t d = 0; d < kDesigns; ++d) {
+  for (std::size_t d = 0; d < kFirstRound; ++d) {
     const auto & c = critical[d];
     const double days = d == kSequential ? 16.0 : d == kPooledDays ? 8.0 : 10.0;
     counts += std::string(design_name(static_cast<Design>(d))) + "," + fixed(days * kHoursPerTransfer, 2) +
@@ -302,7 +302,7 @@ Tables compare(const Worlds & worlds, int threads)
       std::to_string(c.looks[2]) : ",,") + "\n";
   }
 
-  const std::size_t jobs = kDesigns * scenarios.size();
+  const std::size_t jobs = kFirstRound * scenarios.size();
   std::vector<std::string> curve(jobs);
   std::vector<std::string> points(jobs);
   std::vector<std::string> own(jobs);
@@ -391,7 +391,7 @@ Tables compare(const Worlds & worlds, int threads)
     });
 
   std::string price = "design,days,recordings_per_day,restarts_per_day,battery_changes_per_day,hours_per_day,hours\n";
-  for (std::size_t d = 0; d < kDesigns; ++d) {
+  for (std::size_t d = 0; d < kFirstRound; ++d) {
     const Cost m = cost(static_cast<Design>(d));
     price += std::string(design_name(static_cast<Design>(d))) + "," + std::to_string(m.days) + "," +
       std::to_string(m.recordings_per_day) + "," + std::to_string(m.restarts_per_day) + "," +

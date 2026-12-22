@@ -98,6 +98,43 @@ TEST(Designs, AcceptanceFallsWithTheRateAndRisesWithTheGain)
   }
 }
 
+TEST(LeaveOneDayOut, EveryDayIsTestAndThreshold)
+{
+  const auto w = parametric(1);
+  const Scenario loud = {0.0, 3.0, 0.0};
+  const auto c = draw_campaigns(kLeaveOutMax, refs(w), loud, 50, 4);
+  ASSERT_EQ(c.transfers.size(), 500u);
+  for (std::size_t k = 0; k < 50; ++k) {
+    std::vector<int> used(w[0].test.size(), 0);
+    for (std::size_t d = 0; d < 10; ++d) {
+      const auto & t = c.transfers[10 * k + d];
+      // Rebuild the limit from the other nine days: their recordings 8 to 19
+      // with the effects those days have as test days.
+      double most = -1e9;
+      for (std::size_t o = 0; o < 10; ++o) {
+        for (std::size_t i = 8; o != d && i < 20; ++i) {
+          const auto & x = c.transfers[10 * k + o];
+          most = std::max<double>(most, x.world->test[x.test[i]].top + x.effect[i]);
+        }
+      }
+      EXPECT_NEAR(t.stand, most, 1e-5);
+      for (const auto i : t.test) {
+        ++used[i];
+      }
+    }
+    EXPECT_EQ(*std::max_element(used.begin(), used.end()), 1);  // none is used twice
+  }
+}
+
+TEST(LeaveOneDayOut, HasItsNominalLevelWithoutEffects)
+{
+  const auto w = parametric(24, 0.25, 1.0);  // one event per alarm, no ties
+  const auto c = draw_campaigns(kLeaveOut, refs(w), Scenario(), 1000, 4, 0, false);
+  EXPECT_NEAR(rate(c, 0.0) * kHoursPerTransfer / 20.0, 8.0 / 109.0, 0.008);
+  const auto most = draw_campaigns(kLeaveOutMax, refs(w), Scenario(), 1000, 4, 0, false);
+  EXPECT_NEAR(rate(most, 0.0) * kHoursPerTransfer / 20.0, 1.0 / 109.0, 0.004);
+}
+
 TEST(Tests, StudentTBound)
 {
   // Mean 2, sd 1, n 5: the lower 95 percent bound is 2 - 2.1318 / sqrt(5) = 1.047.

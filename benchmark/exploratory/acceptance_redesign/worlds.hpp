@@ -18,6 +18,7 @@ constexpr double kStep = 0.005;
 constexpr double kLow = -3.0;
 constexpr std::size_t kLimitPool = 80;
 constexpr std::size_t kTestPool = 200;
+constexpr std::size_t kLargePool = 1000;  // second round: a campaign of one detector uses 200
 constexpr std::size_t kFaulted = 24;
 constexpr std::size_t kCells = 60;
 
@@ -52,9 +53,10 @@ struct World
   std::vector<std::vector<Episode>> faults;  // of kFaulted other recordings
 };
 
-World simulate_world(uint64_t seed);
+World simulate_world(uint64_t seed, std::size_t test_pool = kTestPool);
 // Reads `<dir>/world_<index>.bin`, or simulates and writes it.
-World cached_world(const std::string & dir, std::size_t index);
+World cached_world(
+  const std::string & dir, std::size_t index, std::size_t test_pool = kTestPool);
 void write_world(const std::string & path, const World & w);
 World read_world(const std::string & path);
 

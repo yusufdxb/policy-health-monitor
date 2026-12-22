@@ -112,7 +112,7 @@ int Recording::at(Curve c, double log2_limit) const
   return events[c * kGrid + static_cast<std::size_t>(std::max(0, std::min(kGrid - 1, g)))];
 }
 
-World simulate_world(uint64_t seed)
+World simulate_world(uint64_t seed, std::size_t test_pool)
 {
   const auto policy = phm_bench::synthetic_policy();
   const auto draw = [&seed]() {return phm_bench::simulate_session(seed++, kTicks).recording;};
@@ -125,7 +125,7 @@ World simulate_world(uint64_t seed)
   phm_bench::DetectorBank bank(
     fit, {phm_bench::to_stream(draw(), policy)}, phm_bench::EvalConfig());
   World w;
-  for (std::size_t i = 0; i < kLimitPool + kTestPool; ++i) {
+  for (std::size_t i = 0; i < kLimitPool + test_pool; ++i) {
     const auto s = phm_bench::to_stream(draw(), policy);
     (i < kLimitPool ? w.limit : w.test).push_back(keep(bank.run(s), s.mode, i >= kLimitPool));
   }
@@ -242,13 +242,17 @@ World read_world(const std::string & path)
   return w;
 }
 
-World cached_world(const std::string & dir, std::size_t index)
+World cached_world(const std::string & dir, std::size_t index, std::size_t test_pool)
 {
   const std::string path = dir + "/world_" + std::to_string(index) + ".bin";
   if (!std::filesystem::exists(path)) {
-    write_world(path, simulate_world(700000000ull + 1000ull * index));
+    write_world(path, simulate_world(700000000ull + 1000ull * index, test_pool));
   }
-  return read_world(path);
+  World w = read_world(path);
+  if (w.test.size() != test_pool) {
+    throw std::runtime_error(path + ": another number of test recordings");
+  }
+  return w;
 }
 
 World parametric_world(uint64_t seed, double sd, double tail, double events_per_alarm)
