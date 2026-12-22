@@ -70,9 +70,11 @@ shadow mode: it read the robot's live `/lowstate` at 50 Hz, computed actions tha
 never sent, and published its 384-D hidden-layer latent for PHM to score. The robot stood
 still under its own controller (Unitree sport mode). Two
 faults were then induced in software, 5 trials each: `freeze_obs` feeds the
-policy a stale observation snapshot, and `stop` makes the policy process go silent.
+policy a stale observation snapshot, and `stop` makes the policy node stop publishing (its process stays up).
 
 ![Rolling spread of the live policy latent around each freeze_obs fault, with the calibrated threshold and the /phm/health state of each trial](go2/go2_freeze_fault.svg)
+
+Per-trial values: [go2/trials_2026-10-06.csv](go2/README.md); the raw logs are private.
 
 - **Nominal, no fault, 300 s**: 0 non-OK of 6,001 `/phm/health` messages; 0 violating of 15,000 OOD verdicts
 - **`freeze_obs` fault**: `STOP` in 5 of 5 trials; first violating OOD verdict at median 0.38 s; `STOP` at median 0.57 s, max 0.60 s
