@@ -108,6 +108,9 @@ Tables why_rejected(const Worlds & worlds, int threads);
 Tables compare(const Worlds & worlds, int threads);
 Tables robustness(const Worlds & worlds, int threads);
 Tables published_splits(int threads);
+// Added after the first results, see PROTOCOL.md: no choice of the critical
+// count and no realistic number of days separates the good from the bad rate.
+Tables tradeoff(const Worlds & worlds, int threads);
 
 }  // namespace phm_redesign
 

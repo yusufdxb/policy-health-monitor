@@ -82,3 +82,13 @@ is above 0, except in R.
 A design is **adequate** if, in the first four scenarios, false acceptance is at most 0.05 at lambda 12 and at delta 0, and false rejection at most 0.20 at lambda 4, delta 0.10.
 The upper end of the interval over worlds decides. Among adequate designs the one with the fewest robot hours is recommended. If none is adequate this is said, with
 what January can do instead. A design that is easier to pass than the registered rule is named as such, with the reason.
+
+## Added after the first results, before the README
+
+The runs above were made once, with 60 worlds, and none was discarded. Their results stay the primary ones. After seeing them:
+
+- **A second bank** of 60 worlds with other seeds, all studies repeated. Reason: in the first bank a test recording exceeds the largest of 12 in 0.061, where
+  exchanging the roles of the recordings gives 0.078 and drawing both from the same recordings 0.070. (The nominal 1/13 = 0.077 is not reached because 0.39 of the largest scores are tied.) Nothing in the code or the seeds explains the
+  difference; it lowers the detector's own rate, so it is checked on new worlds.
+- **A trade-off table**: the false rejection when the count is set for a false acceptance of 0.05 in each scenario *as if the scenario were known*, the reverse,
+  and up to 40 pairs. Reason: the counts of A to E protect against the worst of four scenarios, which could by itself explain that no design is adequate.

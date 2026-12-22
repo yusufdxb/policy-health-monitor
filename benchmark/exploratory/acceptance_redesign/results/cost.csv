@@ -1,0 +1,8 @@
+design,days,recordings_per_day,restarts_per_day,battery_changes_per_day,hours_per_day,hours
+R registered,10,20,5,1,2.47,24.7
+A rate test,10,20,5,1,2.47,24.7
+B quantile of 24,10,32,8,2,3.86,38.6
+C pooled days,10,20,5,1,2.47,24.7
+D by mode,10,20,5,1,2.47,24.7
+E sequential,16,20,5,1,2.47,39.5
+F paired,10,20,5,1,2.47,24.7

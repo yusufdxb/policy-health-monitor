@@ -528,6 +528,61 @@ Tables robustness(const Worlds & worlds, int threads)
   return out;
 }
 
+Tables tradeoff(const Worlds & worlds, int threads)
+{
+  constexpr std::size_t kRuns = 2000;
+  const std::vector<std::size_t> pairs = {5, 8, 12, 20, 30, 40};
+  std::vector<std::string> rows(assumed().size());
+  parallel_for(
+    assumed().size(), threads, [&](std::size_t s) {
+      const Campaigns c = draw_campaigns(kRate, worlds, assumed()[s], kRuns, 8500 + s, 80);
+      const auto good = events_at_rate(c, 4.0, 86);
+      const auto bad = events_at_rate(c, 12.0, 87);
+      std::ostringstream o;
+      for (std::size_t k : pairs) {
+        const auto totals = [&](const std::vector<int> & events) {
+            std::vector<int> v;
+            for (std::size_t r = 0; r < kRuns; ++r) {
+              int n = 0;
+              for (std::size_t t = 0; t < 2 * k; ++t) {
+                n += events[80 * r + t];
+              }
+              v.push_back(n);
+            }
+            std::sort(v.begin(), v.end());
+            return v;
+          };
+        const auto g = totals(good);
+        const auto b = totals(bad);
+        const auto at_most = [&](const std::vector<int> & v, int n) {
+            return static_cast<double>(std::upper_bound(v.begin(), v.end(), n) - v.begin()) /
+                   static_cast<double>(kRuns);
+          };
+        const int strict = b[kRuns / 20] - 1;          // false acceptance at most 0.05
+        const int lenient = g[kRuns * 4 / 5 - 1];      // false rejection at most 0.20
+        const double hours = 2.0 * static_cast<double>(k) * kHoursPerTransfer;
+        o << k << ',' << fixed(hours, 2) << ',' <<
+          fixed(2.0 * static_cast<double>(k) * cost(kRate).hours_per_day, 0) << ',' << scenario(assumed()[s]) <<
+          ',' << strict << ',' << fixed(1.0 - at_most(g, strict), 3) << ',' << lenient << ',' <<
+          fixed(at_most(b, lenient), 3);
+        for (const auto * v : {&g, &b}) {
+          o << ',' << fixed((*v)[kRuns / 20] / hours, 1) << ',' << fixed((*v)[kRuns * 19 / 20] / hours, 1);
+        }
+        o << '\n';
+      }
+      rows[s] = o.str();
+    });
+  Tables out;
+  std::string & t = out["tradeoff.csv"];
+  t = "pairs,hours_judged,robot_hours,restart_sd,day_sd,shift,count_for_false_acceptance_0.05,"
+    "false_rejection_there,count_for_false_rejection_0.20,false_acceptance_there,"
+    "observed_rate_at_4_p05,p95,observed_rate_at_12_p05,p95\n";
+  for (const auto & r : rows) {
+    t += r;
+  }
+  return out;
+}
+
 Tables published_splits(int threads)
 {
   constexpr std::size_t kWorlds = 40;
