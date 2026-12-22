@@ -1,46 +1,51 @@
 # Policy Health Monitor (PHM)
 
-A C++ runtime watchdog for learned robot policies. It reads the policy's own internal embeddings and raises `OK`, `DEGRADED`, `INTERVENE` or `STOP`, each with a reason and a recommended action, when the policy's internal state freezes or collapses. On the Unitree GO2 it runs as an advisory monitor next to the policy: its verdicts are published and recorded, and nothing in it commands the robot.
+A C++ runtime watchdog for learned robot policies. It reads a policy's internal embedding and the robot's health signals and publishes one status, `OK`, `DEGRADED`, `INTERVENE` or `STOP`, with a reason. It is advisory: on the Unitree GO2 its verdicts are published and recorded, and nothing in it commands the robot.
 
 **On a standing GO2, 10 of 10 software-induced faults reached a STOP verdict: five frozen policy latents and five policies that stopped publishing. 0 of 6,001 health messages were non-OK without a fault.**
 
-Both faults are easy, and simpler checks can catch them: a repeated-value check for the frozen latent, a message timeout for the silent policy. In these trials the silent policy was in fact caught by PHM's own topic-rate check, not by the latent detector. The policy ran in shadow mode and commanded nothing. Per-trial values: [docs/go2/trials_2026-10-06.csv](docs/go2/README.md).
+Both faults are easy, and simpler checks can catch them: a repeated-value check for the frozen latent, a message timeout for the silent policy. In these trials the silent policy was in fact caught by PHM's own topic-rate check, not by the latent detector. The policy ran in shadow mode, so its actions were never sent. Not shown: detection of a natural failure, or any effect on the robot's behavior.
 
-## What it does
+## Results on the robot
 
-- Taps a policy's hidden state and tracks the trace of its rolling covariance, so a frozen or collapsed internal state shows up as a variance drop.
-- Runs detectors for out-of-distribution embeddings, dead or slow topics, stale sensor inputs and host load.
-- Fuses detector verdicts, node health and sensor health with a worst-wins arbiter and hysteresis, so one noisy frame does not raise a stop.
-- Provides an optional recovery layer that holds or zeroes velocity; it is off by default and is not connected to the robot.
-- Offline, scores sensor, action and latent streams for drift, clipping, spikes, noisy holds and command-tracking errors (`phm_core/stream_detectors.hpp`). These detectors are evaluated on recordings and simulation only and are not yet in a ROS node.
-- Builds as plain C++ (no ROS) or as ROS 2 Humble packages.
-
-## Results
-
-**On the robot** (one GO2, PHM advisory)
+One GO2, PHM advisory. Per-trial values: [docs/go2](docs/go2/README.md). Every trial with its scope: [docs/RESULTS.md](docs/RESULTS.md).
 
 | Measure | Value | Conditions |
 |---|---|---|
-| Frozen observation, latent constant | 5 of 5 reach STOP, median 0.57 s | Standing, shadow mode, fault induced in software |
-| Policy stops publishing | 5 of 5 reach STOP, median 2.10 s | Same session; caught by the topic-rate check |
+| Frozen observation, latent constant | 5 of 5 reach STOP, median 0.57 s | Standing, shadow mode, software fault |
+| Policy stops publishing | 5 of 5 reach STOP, median 2.10 s | Same session, topic-rate check |
 | Non-OK health messages, no fault | 0 of 6,001 | Same session, 300 s |
-| Latent-detector violations, policy in control | 0 of 2,445 | 1 stand, 4 short walks |
-| Policy forward pass p50 | 0.079 ms | Onboard CPU, shadow mode |
+| Non-OK health messages, walking | 0 of 7,045 | Scripted walking, shadow mode, 352 s |
+| Latent-detector violations, policy in control | 0 of 2,445 | 1 stand, 4 walks of 2 s |
+| Policy forward pass, p50 | 0.079 ms | Onboard CPU, shadow mode |
 
-**Replay: faults injected offline into GO2 recordings**
+## What the monitor cannot see
 
-| Measure | Value | Conditions |
+The two detectors that run on the robot look for one thing: a latent or an input that stops changing. Faults replayed offline into recordings of the walking policy show the limit:
+
+| Fault, replayed offline | Latent detector | Stale-input check |
 |---|---|---|
-| Drift, clipping, spikes, holds, delay: mean detection | 0.41 all new detectors fused, 0.39 simple limits plus existing detectors, 0.06 existing detectors | 11 recordings, one calibration |
-| False alarms of the new fusion | 0 of 11 healthy recordings (70 s); 0 to 8 of 11 over 160 calibration splits; 4 of 16 with the days swapped | Why it is a candidate, not a recommendation |
+| Whole observation frozen | detected in 0.3 to 0.6 s | detected in 0.12 s |
+| Gyro stuck at one value | detected late, 0.4 to 6 s | detected in 0.12 s |
+| One joint encoder stuck | never | detected in 0.26 s |
+| Drift, clipping, spikes | 0 of 195 episodes | 0 of 195 |
+| Value held with noise | 2 of 78 episodes | 0 of 78 |
 
-**Synthetic streams, no robot data**
+## Stronger detectors: a candidate, not a recommendation
 
-| Measure | Value | Conditions |
+New per-channel detectors target drift, clipping, spikes, noisy holds and delay. They exist as a library and offline tools, not in a ROS node.
+
+| Mean detection, injected faults | GO2 recordings (replay) | Synthetic robot |
 |---|---|---|
-| Collapse benchmark AUROC | 1.000 | Synthetic policy streams |
-| Mean detection, as in the replay table | 0.60, 0.30, 0.06 | Synthetic robot; new fusion 0.5 false alarms per hour over 9.75 h |
-| Fault to zero velocity | 0.48 to 0.49 s | Synthetic chain, desktop |
+| Existing detectors | 0.06 | 0.06 |
+| Existing detectors plus three simple limits | 0.39 | 0.30 |
+| New detectors, fused | 0.41 | 0.60 |
+
+On robot data the gain over simple limits is small, and the false alarms depend on which sessions set the thresholds: 0 of 11 healthy recordings (70 s) with the chosen calibration, 0 to 8 of 11 over all 160 valid splits, 4 of 16 with the days swapped. Details: [benchmark/fault_eval](benchmark/fault_eval/README.md).
+
+## Calibration
+
+The new detectors take their threshold from the largest score in a set of healthy recordings, and only one or two of those were walks. That is few enough to explain the varying false alarms without any other cause, although other causes are not excluded ([study](benchmark/exploratory/calibration_transfer/README.md)). A hardware test with criteria fixed in advance is [planned for January](docs/JANUARY_VALIDATION.md); no data has been collected.
 
 ## Quick start
 
@@ -52,37 +57,32 @@ cmake --build build/standalone -j
 ctest --test-dir build/standalone --output-on-failure
 ```
 
-This builds the ROS-independent library, the benchmark and the tests (needs a C++17 compiler, CMake 3.16 or newer, zlib, Eigen 3 and GoogleTest). The ROS 2 Humble build, the launch files and a worked example are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/RESULTS.md](docs/RESULTS.md).
+This builds the library, benchmarks and tests without ROS or a robot (C++17, CMake 3.16 or newer, zlib, Eigen 3, GoogleTest). The ROS 2 Humble build is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-## Architecture
+## How it works
 
-![PHM signal flow, from policy internals through the OOD detectors and worst-wins arbiter to the recovery layer](docs/architecture.png)
+```mermaid
+flowchart TD
+    P["Policy latent"] --> L["Latent detector: rolling spread too low"]
+    S["Robot sensor topics"] --> C["Stale-input, topic-rate and dead-topic checks"]
+    H["Host CPU, memory, GPU temperature"] --> C
+    L --> A["Arbiter: worst verdict wins"]
+    C --> A
+    A --> O["/phm/health: status, reason, recommended action"]
+    O -.-> R["Recovery layer: off by default, not connected to the robot"]
+```
 
-Ten C++ packages: messages, the ROS-independent core, offline tools (`phm_tools`), detectors, two OOD nodes, the arbiter, the recovery layer, a synthetic stream publisher and the GO2 integration (`integrations/go2/`, which runs a shadow-mode policy and a fault-injection trial runner).
-
-## Validation
-
-| Component | Evidence | Environment |
-|---|---|---|
-| ROS 2 tests | 300 tests in 10 packages, 0 failures | Desktop, Humble |
-| Standalone tests | 26 CTest entries, 0 failures | Desktop, plain CMake |
-| Onboard build | 10 of 10 packages build; 160 + 35 tests pass | GO2 onboard computer |
-| Shadow-mode faults | 10 of 10 reach STOP; 0 false alarms in 6,001 | GO2, standing |
-| Walking, shadow mode | 7,045 of 7,045 health messages OK | GO2, scripted walking |
-| Policy in control | 0 false alarms; faults replayed offline | GO2, 1 stand, 4 walks |
-| Benchmark, collapse | AUROC 1.000; best baseline 0.419 | Synthetic streams |
+Hysteresis keeps one noisy frame from raising a stop. The watched policy comes from [go2-phoenix](https://github.com/yusufdxb/go2-phoenix); [integrations/go2](integrations/go2/README.md) runs PHM beside it.
 
 ## Limitations
 
-- Advisory only: PHM publishes and records verdicts and does not command the robot. The recovery output was exercised only in an isolated synthetic graph.
-- The on-robot faults were induced in software or replayed offline, on one GO2, standing or on short scripted walks.
-- The two detectors that run on the robot look for inputs or latents that stop changing exactly. In offline replay on the walking policy's runs, drift, clipping and spikes went undetected at every tested severity, and noisy holds were detected in 2 of 39 episodes.
-- Of the 10 faults, 5 are an exactly frozen latent, the easiest case for this detector, and 5 are a policy that stopped publishing (the process stayed up) caught by the topic-rate check; the threshold was calibrated on the standing state.
-- The new stream detectors are a candidate, not recommended yet. On robot data their gain over simple per-channel limits is +0.07 with one calibration (+0.055 when both run next to the existing detectors), they are worse on 4 of 12 faults, and their false alarms change with the calibration sessions. No natural failure has been recorded; see [benchmark/fault_eval/README.md](benchmark/fault_eval/README.md).
-- The collapse and shift benchmark numbers come from synthetic policy streams.
+- One GO2, standing or on short walks at 0.3 m/s or less. Every fault was induced in software or replayed offline.
+- The recovery output was exercised only in an isolated synthetic graph (fault to zero velocity 0.48 to 0.49 s on a desktop).
+- The collapse benchmark (AUROC 1.000, best baseline 0.419) uses synthetic policy streams ([benchmark/RESULTS.md](benchmark/RESULTS.md)).
+- The raw robot recordings are private, so readers cannot recompute the robot numbers.
 
 ## Documentation
 
-Start with [docs/RESULTS.md](docs/RESULTS.md) (every on-robot trial with its scope) and [docs/VALIDATION.md](docs/VALIDATION.md) (evidence per component). [docs/README.md](docs/README.md) lists the rest: benchmarks, development, and separately the plans and calibration studies. [CHANGELOG.md](CHANGELOG.md): release history.
+[docs/README.md](docs/README.md) lists results first, then development, then plans and calibration studies. [docs/VALIDATION.md](docs/VALIDATION.md): evidence and tests per component. [CHANGELOG.md](CHANGELOG.md): release history.
 
 MIT license, see [LICENSE](LICENSE).
