@@ -1,0 +1,65 @@
+data,option,existing_detectors,cycle_sd_log2,day_scale_sd_log2,keep_alarm_limits_met,lo,hi,detection,lo,hi,comparator_detection,extra_minutes_per_day,extra_hours_per_pair
+synthetic,frozen,included,0.00,0.00,0.21,0.06,0.44,0.471,0.450,0.489,0.252,0,0.0
+synthetic,frozen,silent,0.00,0.00,0.40,0.26,0.60,0.471,0.449,0.489,0.203,0,0.0
+synthetic,frozen,included,0.25,0.00,0.01,0.00,0.04,0.471,0.450,0.489,0.252,0,0.0
+synthetic,frozen,silent,0.25,0.00,0.02,0.01,0.06,0.471,0.449,0.489,0.203,0,0.0
+synthetic,frozen,included,0.50,0.00,0.00,0.00,0.00,0.471,0.450,0.489,0.252,0,0.0
+synthetic,frozen,silent,0.50,0.00,0.00,0.00,0.01,0.471,0.449,0.489,0.203,0,0.0
+synthetic,frozen,included,0.00,0.25,0.03,0.00,0.07,0.471,0.450,0.489,0.252,0,0.0
+synthetic,frozen,silent,0.00,0.25,0.05,0.02,0.09,0.471,0.449,0.489,0.203,0,0.0
+synthetic,B,included,0.00,0.00,0.20,0.07,0.41,0.471,0.450,0.489,0.252,10,0.3
+synthetic,B,silent,0.00,0.00,0.39,0.25,0.60,0.471,0.449,0.489,0.203,10,0.3
+synthetic,B,included,0.25,0.00,0.04,0.01,0.12,0.471,0.450,0.489,0.252,10,0.3
+synthetic,B,silent,0.25,0.00,0.09,0.05,0.17,0.471,0.449,0.489,0.203,10,0.3
+synthetic,B,included,0.50,0.00,0.01,0.00,0.02,0.471,0.450,0.489,0.252,10,0.3
+synthetic,B,silent,0.50,0.00,0.01,0.00,0.03,0.471,0.449,0.489,0.203,10,0.3
+synthetic,B,included,0.00,0.25,0.03,0.00,0.08,0.471,0.450,0.489,0.252,10,0.3
+synthetic,B,silent,0.00,0.25,0.04,0.02,0.10,0.471,0.449,0.489,0.203,10,0.3
+synthetic,C,included,0.00,0.00,0.61,0.25,0.92,0.445,0.421,0.466,0.235,84,2.8
+synthetic,C,silent,0.00,0.00,0.89,0.75,0.98,0.445,0.420,0.465,0.185,84,2.8
+synthetic,C,included,0.25,0.00,0.36,0.14,0.61,0.445,0.421,0.466,0.235,84,2.8
+synthetic,C,silent,0.25,0.00,0.58,0.45,0.71,0.445,0.420,0.465,0.185,84,2.8
+synthetic,C,included,0.50,0.00,0.13,0.05,0.25,0.445,0.421,0.466,0.235,84,2.8
+synthetic,C,silent,0.50,0.00,0.22,0.14,0.31,0.445,0.420,0.465,0.185,84,2.8
+synthetic,C,included,0.00,0.25,0.14,0.04,0.31,0.445,0.421,0.466,0.235,84,2.8
+synthetic,C,silent,0.00,0.25,0.24,0.15,0.38,0.445,0.420,0.465,0.185,84,2.8
+synthetic,D,included,0.00,0.00,0.70,0.31,0.97,0.436,0.411,0.457,0.229,133,4.4
+synthetic,D,silent,0.00,0.00,0.95,0.85,1.00,0.435,0.409,0.456,0.178,133,4.4
+synthetic,D,included,0.25,0.00,0.54,0.22,0.82,0.436,0.411,0.457,0.229,133,4.4
+synthetic,D,silent,0.25,0.00,0.77,0.67,0.88,0.435,0.409,0.456,0.178,133,4.4
+synthetic,D,included,0.50,0.00,0.25,0.11,0.43,0.436,0.411,0.457,0.229,133,4.4
+synthetic,D,silent,0.50,0.00,0.38,0.29,0.51,0.435,0.409,0.456,0.178,133,4.4
+synthetic,D,included,0.00,0.25,0.22,0.08,0.43,0.436,0.411,0.457,0.229,133,4.4
+synthetic,D,silent,0.00,0.25,0.37,0.23,0.51,0.435,0.409,0.456,0.178,133,4.4
+synthetic,B120,included,0.00,0.00,0.76,0.37,0.98,0.416,0.385,0.442,0.217,22,0.7
+synthetic,B120,silent,0.00,0.00,0.96,0.86,1.00,0.414,0.380,0.441,0.166,22,0.7
+synthetic,B120,included,0.25,0.00,0.43,0.18,0.70,0.416,0.385,0.442,0.217,22,0.7
+synthetic,B120,silent,0.25,0.00,0.64,0.46,0.80,0.414,0.380,0.441,0.166,22,0.7
+synthetic,B120,included,0.50,0.00,0.11,0.04,0.23,0.416,0.385,0.442,0.217,22,0.7
+synthetic,B120,silent,0.50,0.00,0.17,0.10,0.27,0.414,0.380,0.441,0.166,22,0.7
+synthetic,B120,included,0.00,0.25,0.30,0.12,0.53,0.416,0.385,0.442,0.217,22,0.7
+synthetic,B120,silent,0.00,0.25,0.45,0.28,0.62,0.414,0.380,0.441,0.166,22,0.7
+synthetic,frozen + pooled days, largest,included,0.00,0.00,0.91,0.78,1.00,0.378,0.350,0.403,0.195,0,0.0
+synthetic,frozen + pooled days, largest,silent,0.00,0.00,1.00,0.99,1.00,0.375,0.344,0.402,0.143,0,0.0
+synthetic,frozen + pooled days, largest,included,0.25,0.00,0.91,0.77,0.99,0.378,0.350,0.403,0.195,0,0.0
+synthetic,frozen + pooled days, largest,silent,0.25,0.00,0.99,0.97,1.00,0.375,0.344,0.402,0.143,0,0.0
+synthetic,frozen + pooled days, largest,included,0.50,0.00,0.79,0.66,0.89,0.378,0.350,0.403,0.195,0,0.0
+synthetic,frozen + pooled days, largest,silent,0.50,0.00,0.87,0.81,0.91,0.375,0.344,0.402,0.143,0,0.0
+synthetic,frozen + pooled days, largest,included,0.00,0.25,0.90,0.77,0.99,0.378,0.350,0.403,0.195,0,0.0
+synthetic,frozen + pooled days, largest,silent,0.00,0.25,0.99,0.97,1.00,0.375,0.344,0.402,0.143,0,0.0
+synthetic,B + pooled days, largest,included,0.00,0.00,0.91,0.78,1.00,0.378,0.350,0.403,0.195,10,0.3
+synthetic,B + pooled days, largest,silent,0.00,0.00,1.00,0.99,1.00,0.375,0.344,0.402,0.143,10,0.3
+synthetic,B + pooled days, largest,included,0.25,0.00,0.92,0.77,1.00,0.378,0.350,0.403,0.195,10,0.3
+synthetic,B + pooled days, largest,silent,0.25,0.00,0.99,0.98,1.00,0.375,0.344,0.402,0.143,10,0.3
+synthetic,B + pooled days, largest,included,0.50,0.00,0.86,0.71,0.94,0.378,0.350,0.403,0.195,10,0.3
+synthetic,B + pooled days, largest,silent,0.50,0.00,0.93,0.90,0.97,0.375,0.344,0.402,0.143,10,0.3
+synthetic,B + pooled days, largest,included,0.00,0.25,0.90,0.76,0.99,0.378,0.350,0.403,0.195,10,0.3
+synthetic,B + pooled days, largest,silent,0.00,0.25,0.99,0.97,1.00,0.375,0.344,0.402,0.143,10,0.3
+synthetic,B + pooled days, level 1/13,included,0.00,0.00,0.37,0.22,0.53,0.482,0.461,0.499,0.261,10,0.3
+synthetic,B + pooled days, level 1/13,silent,0.00,0.00,0.53,0.32,0.68,0.482,0.461,0.499,0.212,10,0.3
+synthetic,B + pooled days, level 1/13,included,0.25,0.00,0.22,0.15,0.33,0.482,0.461,0.499,0.261,10,0.3
+synthetic,B + pooled days, level 1/13,silent,0.25,0.00,0.33,0.22,0.44,0.482,0.461,0.499,0.212,10,0.3
+synthetic,B + pooled days, level 1/13,included,0.50,0.00,0.09,0.04,0.15,0.482,0.461,0.499,0.261,10,0.3
+synthetic,B + pooled days, level 1/13,silent,0.50,0.00,0.13,0.07,0.21,0.482,0.461,0.499,0.212,10,0.3
+synthetic,B + pooled days, level 1/13,included,0.00,0.25,0.19,0.11,0.28,0.482,0.461,0.499,0.261,10,0.3
+synthetic,B + pooled days, level 1/13,silent,0.00,0.25,0.27,0.17,0.38,0.482,0.461,0.499,0.212,10,0.3

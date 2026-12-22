@@ -1,0 +1,7 @@
+data,walks_fitted,walks_setting_limit,allowed_by_frozen_rule,configurations,tested_walks,distinct_limit_sets,mean_jaccard_of_limit_sets,alarm_share,one_over_n_plus_1,events_per_hour,detection,detection_lowest_walk,detection_highest_walk
+recorded,2,1,yes,12,4,4,0.00,0.500,0.500,270,0.457,0.269,0.571
+recorded,1,1,no,24,4,4,0.00,0.500,0.500,210,0.201,0.137,0.273
+recorded,1,2,no,12,4,6,0.27,0.333,0.333,150,0.181,0.117,0.234
+recorded,0,1,no,12,4,4,0.00,0.500,0.500,180,0.128,0.095,0.154
+recorded,0,2,no,12,4,6,0.27,0.333,0.333,120,0.135,0.091,0.175
+recorded,0,3,no,4,4,4,0.50,0.250,0.250,90,0.135,0.089,0.164

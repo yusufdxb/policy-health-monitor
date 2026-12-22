@@ -1,0 +1,6 @@
+data,events_per_alarmed_recording,walks_95_percent_at_most_6_per_hour,walks_95_percent_at_most_12_per_hour,walks_both_january_limits_80_percent,walks_both_january_limits_95_percent
+calculated,1.00,29,14,13,18
+calculated,1.29,38,19,18,26
+calculated,1.50,45,22,22,33
+calculated,1.77,53,26,27,42
+calculated,2.50,75,37,41,70

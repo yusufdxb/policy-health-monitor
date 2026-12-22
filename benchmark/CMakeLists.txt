@@ -48,6 +48,15 @@ target_link_libraries(phm_explore PUBLIC phm_bench)
 target_compile_options(phm_explore PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
 add_executable(phm_calibration_transfer ${explore_dir}/main.cpp)
 target_link_libraries(phm_calibration_transfer phm_explore)
+set(size_dir ${CMAKE_CURRENT_SOURCE_DIR}/exploratory/calibration_sample_size)
+add_library(phm_sample_size_lib STATIC
+  ${size_dir}/bank.cpp ${size_dir}/calculated.cpp ${size_dir}/commands.cpp ${size_dir}/designs.cpp ${size_dir}/recorded.cpp
+  ${size_dir}/synthetic.cpp)
+target_include_directories(phm_sample_size_lib PUBLIC ${size_dir})
+target_link_libraries(phm_sample_size_lib PUBLIC phm_explore)
+target_compile_options(phm_sample_size_lib PRIVATE -Wall -Wextra -Wpedantic)
+add_executable(phm_sample_size ${size_dir}/main.cpp)
+target_link_libraries(phm_sample_size phm_sample_size_lib phm_stage1_lib)
 
 # Tooling for docs/STAGE1_RUNBOOK.md.
 add_library(phm_stage1_lib STATIC stage1/stage1.cpp)
@@ -69,6 +78,10 @@ if(BUILD_TESTING)
   add_executable(bench_test_calibration_transfer ${explore_dir}/test_calibration_transfer.cpp)
   target_link_libraries(bench_test_calibration_transfer phm_explore GTest::gtest GTest::gtest_main)
   add_test(NAME phm_benchmark.test_calibration_transfer COMMAND bench_test_calibration_transfer)
+  add_executable(bench_test_sample_size ${size_dir}/test_sample_size.cpp)
+  target_link_libraries(bench_test_sample_size phm_sample_size_lib phm_stage1_lib GTest::gtest
+    GTest::gtest_main)
+  add_test(NAME phm_benchmark.test_sample_size COMMAND bench_test_sample_size)
   add_executable(bench_test_stage1 stage1/test_stage1.cpp)
   target_link_libraries(bench_test_stage1 phm_stage1_lib GTest::gtest GTest::gtest_main)
   add_test(NAME phm_benchmark.test_stage1 COMMAND bench_test_stage1)

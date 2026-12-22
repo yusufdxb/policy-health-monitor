@@ -1,0 +1,6 @@
+data,quantity,recordings,estimate,lo,hi
+recorded,standing: sd between recordings of one session (log2),5,0.31,0.19,0.89
+recorded,standing: sd between sessions of one day (log2),12,0.00,0.00,0.57
+recorded,standing: correlation within a session,12,0.00,0.00,0.83
+recorded,standing: 10-06 minus 10-17, day and session together (log2),12,0.17,-0.54,0.87
+recorded,walking: total sd, recording and session together (log2),4,0.20,0.11,0.76

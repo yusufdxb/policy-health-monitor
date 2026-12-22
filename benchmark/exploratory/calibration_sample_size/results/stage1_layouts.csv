@@ -1,0 +1,5 @@
+layout,limit_walks,limit_cycles,extra_minutes_per_day,extra_hours_per_pair
+frozen: one cycle of 12,12,1,0,0.0
+B: three cycles of 4,12,3,10,0.3
+C: six cycles of 4,24,6,84,2.8
+D: eight cycles of 4,32,8,133,4.4

@@ -106,6 +106,11 @@ void check_no_leakage(const std::vector<RobotRecording> & recordings);
 // 1 (moving) while a velocity is commanded and for kSettle ticks after, else 0.
 constexpr std::size_t kSettle = 50;
 phm_core::StreamRecording to_stream(const RobotRecording & r, const PolicyMlp & p);
+// The same for `bad`, a copy of a recording changed from tick `from` on, given the stream of the
+// original: only the latent after that tick is computed.
+phm_core::StreamRecording to_stream_after(
+  const RobotRecording & bad, const PolicyMlp & policy, const phm_core::StreamRecording & clean,
+  std::size_t from);
 
 // ---------------------------------------------------------------------------
 // Faults

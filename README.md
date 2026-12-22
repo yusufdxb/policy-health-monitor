@@ -54,7 +54,7 @@ Ten C++ packages: messages, the ROS-independent core, offline tools (`phm_tools`
 | Component | Evidence | Environment |
 |---|---|---|
 | ROS 2 tests | 300 tests in 10 packages, 0 failures | Desktop, Humble |
-| Standalone tests | 25 CTest entries, 0 failures | Desktop, plain CMake |
+| Standalone tests | 26 CTest entries, 0 failures | Desktop, plain CMake |
 | Onboard build | 10 of 10 packages build; 160 + 35 tests pass | GO2 onboard computer |
 | Shadow-mode faults | 10 of 10 reach STOP; 0 false alarms in 6,001 | GO2, standing |
 | Walking, shadow mode | 7,045 of 7,045 health messages OK | GO2, scripted walking |
@@ -77,7 +77,7 @@ Ten C++ packages: messages, the ROS-independent core, offline tools (`phm_tools`
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): packages, installation, running the OOD detector, development checks, roadmap.
 - [integrations/go2/README.md](integrations/go2/README.md): reproducing the GO2 trials.
 - [benchmark/fault_eval/README.md](benchmark/fault_eval/README.md): fault detection compared with simple limits; [docs/JANUARY_VALIDATION.md](docs/JANUARY_VALIDATION.md): the planned hardware test, amended before any data, with its [stage 1 runbook](docs/STAGE1_RUNBOOK.md) and [recording format](docs/RECORDING_FORMAT.md).
-- [benchmark/exploratory/calibration_transfer](benchmark/exploratory/calibration_transfer/README.md): exploratory, why the calibration of the new detectors changes with the sessions.
+- [benchmark/exploratory/calibration_transfer](benchmark/exploratory/calibration_transfer/README.md): exploratory, why the calibration of the new detectors changes with the sessions, and [how many recordings](benchmark/exploratory/calibration_sample_size/README.md) must set their limit.
 - [benchmark/RESULTS.md](benchmark/RESULTS.md): full benchmark numbers. [CHANGELOG.md](CHANGELOG.md): release history.
 
 MIT license, see [LICENSE](LICENSE).

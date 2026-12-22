@@ -1,0 +1,9 @@
+transfer,quantity,phm_stage1,simulator,same
+p1A_to_p1B,candidate events,2.0,2.0,yes
+p1A_to_p1B,comparator events,3.0,3.0,yes
+p1A_to_p1B,candidate detection,0.99304298642534,0.99304298642534,yes
+p1A_to_p1B,comparator detection,0.8166855203619904,0.8166855203619904,yes
+p1B_to_p1A,candidate events,3.0,3.0,yes
+p1B_to_p1A,comparator events,0.0,0.0,yes
+p1B_to_p1A,candidate detection,0.9868778280542994,0.9868778280542994,yes
+p1B_to_p1A,comparator detection,0.8205882352941178,0.8205882352941178,yes

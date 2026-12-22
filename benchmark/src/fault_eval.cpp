@@ -997,32 +997,6 @@ EvalOutput report(
   return out;
 }
 
-// The latent up to tick `from` is that of the clean recording: only later
-// samples were changed.
-StreamRecording to_stream_after(
-  const RobotRecording & bad, const PolicyMlp & policy, const StreamRecording & clean,
-  std::size_t from)
-{
-  RobotRecording tail;  // starts one tick early, for the last action
-  const std::size_t begin = from > 0 ? from - 1 : 0;
-  tail.session = bad.session;
-  tail.x = bad.x.slice_rows(begin, bad.x.rows);
-  tail.gravity = bad.gravity.slice_rows(begin, bad.x.rows);
-  tail.cmd = bad.cmd.slice_rows(begin, bad.x.rows);
-  tail.action = bad.action.slice_rows(begin, bad.x.rows);
-  const StreamRecording late = to_stream(tail, policy);
-  StreamRecording s;
-  s.group = bad.session;
-  s.x = bad.x;
-  s.a = bad.action;
-  s.z = Matrix(bad.x.rows, clean.z.cols);
-  std::copy(clean.z.row(0), clean.z.row(0) + from * clean.z.cols, s.z.row(0));
-  std::copy(
-    late.z.row(from - begin), late.z.row(0) + late.z.data.size(), s.z.row(0) + from * s.z.cols);
-  s.mode.assign(clean.mode.begin(), clean.mode.begin() + static_cast<std::ptrdiff_t>(bad.x.rows));
-  return s;
-}
-
 uint64_t fault_seed(std::size_t recording, std::size_t fault)
 {
   return 1000003ull * (recording + 1) + 7919ull * (fault + 1);
@@ -1089,6 +1063,32 @@ RobotRecording corrupted(
 }
 
 }  // namespace
+
+// The latent up to tick `from` is that of the clean recording: only later
+// samples were changed.
+StreamRecording to_stream_after(
+  const RobotRecording & bad, const PolicyMlp & policy, const StreamRecording & clean,
+  std::size_t from)
+{
+  RobotRecording tail;  // starts one tick early, for the last action
+  const std::size_t begin = from > 0 ? from - 1 : 0;
+  tail.session = bad.session;
+  tail.x = bad.x.slice_rows(begin, bad.x.rows);
+  tail.gravity = bad.gravity.slice_rows(begin, bad.x.rows);
+  tail.cmd = bad.cmd.slice_rows(begin, bad.x.rows);
+  tail.action = bad.action.slice_rows(begin, bad.x.rows);
+  const StreamRecording late = to_stream(tail, policy);
+  StreamRecording s;
+  s.group = bad.session;
+  s.x = bad.x;
+  s.a = bad.action;
+  s.z = Matrix(bad.x.rows, clean.z.cols);
+  std::copy(clean.z.row(0), clean.z.row(0) + from * clean.z.cols, s.z.row(0));
+  std::copy(
+    late.z.row(from - begin), late.z.row(0) + late.z.data.size(), s.z.row(0) + from * s.z.cols);
+  s.mode.assign(clean.mode.begin(), clean.mode.begin() + static_cast<std::ptrdiff_t>(bad.x.rows));
+  return s;
+}
 
 EvalOutput evaluate_recordings(const Dataset & data, const EvalConfig & cfg)
 {

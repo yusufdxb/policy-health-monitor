@@ -1,0 +1,5 @@
+data,quantity,worlds,lo,median,hi
+synthetic,walks_alarmed,40,0.217,0.359,0.500
+synthetic,stands_alarmed,40,0.000,0.094,0.281
+synthetic,events_per_alarmed_recording,40,1.065,1.323,1.837
+synthetic,recordings_where_the_limit_grid_changes_the_count,24,,0.0192,

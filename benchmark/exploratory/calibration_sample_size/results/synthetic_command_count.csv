@@ -1,0 +1,4 @@
+data,third,recordings,changes_per_recording,events_per_hour,lo,hi
+synthetic,fewest changes,320,8.8,4.6,2.9,6.5
+synthetic,middle,320,10.6,5.1,2.7,8.4
+synthetic,most changes,320,12.4,3.6,1.7,6.1

@@ -1,0 +1,5 @@
+data,when,mode,seconds,events,events_per_hour
+recorded walks, per split,elsewhere,standing,25.6,0.88,123.1
+recorded walks, per split,elsewhere,command given,1.6,0.00,0.0
+recorded walks, per split,within 1 s after a change,standing,4.1,0.00,0.0
+recorded walks, per split,within 1 s after a change,command given,8.8,0.62,256.3
