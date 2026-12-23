@@ -43,7 +43,7 @@ Measuring instead of passing or failing is **not a relaxed test**. It gives up a
 
 1. **Run only the two authorised Stage 1 days first?** We recommend yes, knowing that the present rule can end the campaign there.
 2. **What comes later, if Stage 1 does not stop it?** Eight more days of measuring, without a verdict, or at least 16 to 60 days for a real pass or fail test.
-3. **How many false alarms per hour do you accept in use, 1 or 4?** At 1, a test can be much shorter, but the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
+3. **How many false alarms per hour do you accept in use, 1 or 4?** At 1, ten days could be enough for the false-alarm part, instead of 16 to 60; the gain test would still have to be replaced. But the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
 
 ---
 
