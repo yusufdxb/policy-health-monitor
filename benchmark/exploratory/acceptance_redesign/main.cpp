@@ -7,6 +7,7 @@
 // Second round:
 //   phm_redesign large   --cache DIR                   80 worlds, 1000 test recordings, resumable
 //   phm_redesign second  --cache DIR --out DIR
+//   phm_redesign operational --cache DIR --out DIR     faults missed by alarm level, third bank
 //   phm_redesign exceed  --cache DIR --out DIR         all three banks, and 1200 new worlds
 #include <cstdio>
 #include <exception>
@@ -25,7 +26,8 @@ int main(int argc, char ** argv)
   std::map<std::string, std::string> opt = {
     {"--cache", ""}, {"--out", ""}, {"--worlds", "60"}, {"--first", "0"}, {"--threads", "3"}};
   bool ok = mode == "worlds" || mode == "why" || mode == "compare" || mode == "robustness" ||
-    mode == "tradeoff" || mode == "splits" || mode == "large" || mode == "second" || mode == "exceed";
+    mode == "tradeoff" || mode == "splits" || mode == "large" || mode == "second" || mode == "exceed" ||
+    mode == "operational";
   for (int i = 2; ok && i < argc; i += 2) {
     ok = i + 1 < argc && opt.count(argv[i]) > 0;
     if (ok) {
@@ -39,7 +41,7 @@ int main(int argc, char ** argv)
       "       phm_redesign why|compare|robustness|tradeoff --cache DIR --out DIR [--worlds 60] [--first 0]\n"
       "                    [--threads 3]\n"
       "       phm_redesign splits --out DIR [--threads 3]\n"
-      "       phm_redesign large|second|exceed --cache DIR [--out DIR] [--threads 3]\n");
+      "       phm_redesign large|second|exceed|operational --cache DIR [--out DIR] [--threads 3]\n");
     return 2;
   }
   try {
@@ -73,6 +75,9 @@ int main(int argc, char ** argv)
     } else if (mode == "second") {
       const auto w = load(kLargeFirst, kLargeWorlds, phm_redesign::kLargePool);
       out = phm_redesign::second_round(refer(w), threads);
+    } else if (mode == "operational") {
+      const auto w = load(kLargeFirst, kLargeWorlds, phm_redesign::kLargePool);
+      out = phm_redesign::operational(refer(w), kLargeFirst, threads);
     } else if (mode == "exceed") {
       std::string & s = out["exceedance.csv"];
       s = phm_redesign::exceedance_header();

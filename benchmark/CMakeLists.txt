@@ -60,7 +60,7 @@ target_link_libraries(phm_sample_size phm_sample_size_lib phm_stage1_lib)
 set(redesign_dir ${CMAKE_CURRENT_SOURCE_DIR}/exploratory/acceptance_redesign)
 add_library(phm_redesign_lib STATIC
   ${redesign_dir}/worlds.cpp ${redesign_dir}/designs.cpp ${redesign_dir}/study.cpp
-  ${redesign_dir}/second_round.cpp)
+  ${redesign_dir}/second_round.cpp ${redesign_dir}/operational.cpp)
 target_include_directories(phm_redesign_lib PUBLIC ${redesign_dir})
 target_link_libraries(phm_redesign_lib PUBLIC phm_sample_size_lib)
 target_compile_options(phm_redesign_lib PRIVATE -Wall -Wextra -Wpedantic)

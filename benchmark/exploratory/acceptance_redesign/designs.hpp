@@ -129,6 +129,9 @@ Tables tradeoff(const Worlds & worlds, int threads);
 
 // Second round, on worlds with kLargePool test recordings.
 Tables second_round(const Worlds & worlds, int threads);
+// Missed faults and time to detection by false-alarm level; `first` is the
+// index of the first world.
+Tables operational(const Worlds & worlds, std::size_t first, int threads);
 std::string exceedance_header();
 std::string exceedance(const std::string & bank, const Worlds & worlds, int threads);
 

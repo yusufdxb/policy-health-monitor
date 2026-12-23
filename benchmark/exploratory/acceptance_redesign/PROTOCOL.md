@@ -143,3 +143,7 @@ qualification only if it also keeps acceptance at 0.05 or less at 12 per hour of
 - **Added during the run:** the third bank shows the same difference again (0.0641 against 0.0706, 3 standard errors), so "chance" is not simply assumed. Before looking further: 200 new worlds, used for this question only,
   peaks only, same comparison, reported whatever it shows. The code draws both groups in the same way, from consecutive seeds.
 - **Added after the fourth bank** (0.0687 against 0.0708, difference -0.0021, standard error 0.0017): all four differences have the same sign, and together they are 4 standard errors from zero. One more bank of 1000 new worlds decides, whatever it shows. No further one follows.
+
+## Added after the owner's decision of 2026-12-22
+
+Missed faults and time to detection by false-alarm level, for [OPERATIONAL_TRADEOFF.md](OPERATIONAL_TRADEOFF.md), from the stored worlds of the third bank. Descriptive: no criterion, no design and no result above depends on it.

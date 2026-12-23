@@ -56,6 +56,18 @@ struct World
 // `peaks_only` leaves out event counts and faults.
 World simulate_world(
   uint64_t seed, std::size_t test_pool = kTestPool, bool peaks_only = false);
+// The stored faults of a world once more, with the time to the first score above
+// each limit in s, -1 if there is none within 2 s or without the fault too.
+// Throws if an episode is not the stored one. Exact holds are added.
+struct Timed
+{
+  std::size_t fault = 0;       // index in phm_bench::fault_specs()
+  std::size_t severity = 0;
+  std::vector<double> seconds;
+};
+std::vector<Timed> timed_faults(
+  uint64_t seed, const World & w, const std::vector<double> & log2_limits);
+constexpr uint64_t world_seed(std::size_t index) {return 700000000ull + 1000ull * index;}
 // Reads `<dir>/world_<index>.bin`, or simulates and writes it.
 World cached_world(
   const std::string & dir, std::size_t index, std::size_t test_pool = kTestPool);

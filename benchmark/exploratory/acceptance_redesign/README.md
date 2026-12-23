@@ -1,9 +1,20 @@
 # Exploratory: should January have a different pass/fail test?
 
-**A proposal for the owner. Nothing is decided and nothing is replaced.** The registered plan ([JANUARY_VALIDATION.md](../../../docs/JANUARY_VALIDATION.md)), its amendments,
+**A proposal. Nothing is replaced.** The registered plan ([JANUARY_VALIDATION.md](../../../docs/JANUARY_VALIDATION.md)), its amendments,
 thresholds and results are unchanged. Everything below is simulated unless it says otherwise. Criteria were [fixed and committed](PROTOCOL.md) before the runs.
 
 ## One page
+
+**Decided by the owner, 2026-12-22:** "Keep Stage 1 preparation only. Defer additional robot days until evidence justifies them. Keep the false-alarm requirement undecided until we assess its operational consequences alongside missed detections. Do not change registered criteria."
+
+| | State |
+|---|---|
+| Stage 1 | the only stage, in preparation |
+| More robot days | deferred |
+| False alarms per hour that are acceptable | open; the consequences are in [OPERATIONAL_TRADEOFF.md](OPERATIONAL_TRADEOFF.md) |
+| Registered criteria | unchanged |
+
+The rest of this page is the proposal as it was put to the owner.
 
 **None of the nine tests we tried meets both error limits in ten days.** A useful test should pass a bad detector (12 false alarms per hour, or no better than simple limits) at most 1 time
 in 20, and turn down a good one (4 per hour, clearly better) at most 1 time in 5. That is what we find for these tests and these two limits, not a proof that no test exists.
@@ -22,7 +33,7 @@ It also passes a bad one in 10 of 100 campaigns if days are alike and in about 3
 
 **How little ten days contain:** 3.3 hours of *recording*. The robot moves in only about half to two thirds of that; the rest is standing.
 
-**What we recommend: do Stage 1, then decide.** Stage 1 is two days and the only part authorised. It shows whether the procedure works, what a day really costs, a rough idea of how much restarts matter, and whether the detector is far too loud. It cannot show how much *days* differ.
+**What we recommend: do Stage 1, then decide.** Stage 1 is two days and the only part authorised, for preparation. It shows whether the procedure works, what a day really costs, a rough idea of how much restarts matter, and whether the detector is far too loud. It cannot show how much *days* differ.
 
 **Stage 1 can already end the campaign.** The [registered stop rule](../../../docs/JANUARY_VALIDATION.md#stopping-after-stage-1-or-2) applies there: 16 or more false alarms, or detection not higher than that of the simple limits, is a final stop, and "keep" is then no longer possible. Passing Stage 1 is not a "keep" either.
 
@@ -30,20 +41,20 @@ It also passes a bad one in 10 of 100 campaigns if days are alike and in about 3
 
 | Option | Robot days, two people | What you get |
 |---|---|---|
-| **Stage 1, then decide** (recommended) | 2, authorised | the above; either a final stop under the present rule, or no verdict yet |
+| **Stage 1, then decide** (recommended) | 2, in preparation | the above; either a final stop under the present rule, or no verdict yet |
 | (a) January as a measurement | 10, **8 more than authorised** | benefit over simple limits; false-alarm rate with its uncertainty; how much days differ, but only to within a factor of 0.7 to 1.8; no verdict |
 | (b) keep the registered rule | up to 10, also 8 more than authorised | a verdict with the error rates above |
 | (c) a real test later | at least 16 to 24 with thresholds from all other days; at least 16, 24 or 60 with the present thresholds (days alike, restarts differ, days differ) | a verdict against detectors that are too loud on every day; not against those that are loud on few days |
 
 The days in (c) are 40, 60 and 150 robot hours and are **lower bounds**: they assume we already know how much days differ.
 
-Measuring instead of passing or failing is **not a relaxed test**. It gives up a verdict that ten days cannot support. The registered plan stands until you decide.
+Measuring instead of passing or failing is **not a relaxed test**. It gives up a verdict that ten days cannot support. The registered plan stands.
 
-### Three decisions for Yusuf
+### The three questions that were asked
 
-1. **Run only the two authorised Stage 1 days first?** We recommend yes, knowing that the present rule can end the campaign there.
-2. **What comes later, if Stage 1 does not stop it?** Eight more days of measuring, without a verdict, or at least 16 to 60 days for a real pass or fail test.
-3. **How many false alarms per hour do you accept in use, 1 or 4?** At 1, ten days could be enough for the false-alarm part, instead of 16 to 60; the gain test would still have to be replaced. But the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
+1. Run only the two Stage 1 days first, knowing that the present rule can end the campaign there? **Stage 1 only, in preparation.**
+2. Later eight more days of measuring, or at least 16 to 60 days for a real pass or fail test? **Deferred until evidence justifies them.**
+3. How many false alarms per hour are acceptable in use, 1 or 4? **Open.** At 1, ten days could be enough for the false-alarm part, instead of 16 to 60; the gain test would still have to be replaced. But the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
 
 ---
 
@@ -239,5 +250,5 @@ $R worlds --cache cache --worlds 60 --threads 4      # 30 CPU seconds per world,
 for m in why compare robustness tradeoff; do $R $m --cache cache --out out --threads 4; done
 $R splits --out out --threads 4
 # second bank: add --first 1000 to every command but the last
-for m in large exceed second; do $R $m --cache cache --out out --threads 4; done   # round 2, about 1 h on 4 threads
+for m in large exceed second operational; do $R $m --cache cache --out out --threads 4; done   # round 2, about 1 h on 4 threads
 ```
