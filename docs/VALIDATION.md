@@ -34,3 +34,10 @@ Release 0.2.0 (2026-10-06): the C++ runtime and the first onboard GO2 trial; see
   holds were caught by the latent detector in 2 of 39 episodes (see docs/RESULTS.md). Both detectors target exact freezes and held values.
 - `phm_recovery` has run on the onboard computer in the isolated synthetic graph above;
   its `/phm/cmd_vel` output was observed there.
+
+## Limitations
+
+- One GO2, standing or on short walks at 0.3 m/s or less. Every fault was induced in software or replayed offline.
+- The recovery output was exercised only in an isolated synthetic graph (fault to zero velocity 0.48 to 0.49 s on a desktop).
+- The collapse benchmark (AUROC 1.000, best baseline 0.419) uses synthetic policy streams ([benchmark/RESULTS.md](../benchmark/RESULTS.md)).
+- The raw robot recordings are private, so readers cannot recompute the robot numbers.
