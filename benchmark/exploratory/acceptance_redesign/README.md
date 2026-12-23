@@ -9,11 +9,11 @@ thresholds and results are unchanged. Everything below is simulated unless it sa
 in 20, and turn down a good one (4 per hour, clearly better) at most 1 time in 5. That is what we find for these tests and these two limits, not a proof that no test exists.
 
 **The closest one takes the threshold for each day from all nine other days.** It costs no extra robot time and is already planned as a secondary analysis. It passes a bad detector in 1 to 3 of 100
-campaigns and turns down a good one in about 30 of 100. With a slightly milder count: 3 to 6 and about 21. It also copes better with days that differ. Two things are missing: its proof of a
+campaigns and turns down a good one in about 30 of 100. With a slightly milder count (16 alarms): 3 to 6 and about 21; the reviewer's own simulation gives 4 to 7 and 22. It also copes better with days that differ. Two things are missing: its proof of a
 *benefit* passes a useless detector too often (12 to 16 of 100), and see the next point.
 
 **There are two ways to be bad, and most of our numbers cover only one.** "Bad" above means: too many alarms on every day alike. A detector can also be fine on most days and very loud on a few, because days differ. Ten days may simply not contain
-such a day. At the same 12 per hour on average, that kind passes the closest test in 18 to 26 of 100 campaigns and the registered rule in 32. The tests that stop it (at most 2 of 100) also turn down 6 to 9 of 10 good detectors.
+such a day. At the same 12 per hour on average, that kind passes the closest test in 18 of 100 campaigns (26 with the milder count, 30 in the reviewer's simulation) and the registered rule in 32. The tests that stop it (at most 2 of 100) also turn down 6 to 9 of 10 good detectors.
 
 **What "good" means decides a lot.** If good is 1 false alarm per hour instead of 4, the sequential test passes it in 90 of 100 campaigns, and the closest test in 99. The simulated detector makes about 6.
 
@@ -24,16 +24,26 @@ It also passes a bad one in 10 of 100 campaigns if days are alike and in about 3
 
 **What we recommend: do Stage 1, then decide.** Stage 1 is two days and the only part authorised. It shows whether the procedure works, what a day really costs, a rough idea of how much restarts matter, and whether the detector is far too loud. It cannot show how much *days* differ.
 
+**Stage 1 can already end the campaign.** The [registered stop rule](../../../docs/JANUARY_VALIDATION.md#stopping-after-stage-1-or-2) applies there: 16 or more false alarms, or detection not higher than that of the simple limits, is a final stop, and "keep" is then no longer possible. Passing Stage 1 is not a "keep" either.
+
+**Stage 1 data cannot count towards a new test if the pass rule is changed after Stage 1.** The rule would then have been chosen with those data in view. They could still be used to plan and size the new test, which would need new days.
+
 | Option | Robot days, two people | What you get |
 |---|---|---|
-| **Stage 1, then decide** (recommended) | 2, authorised | the above; no verdict |
+| **Stage 1, then decide** (recommended) | 2, authorised | the above; either a final stop under the present rule, or no verdict yet |
 | (a) January as a measurement | 10, **8 more than authorised** | benefit over simple limits; false-alarm rate with its uncertainty; how much days differ, but only to within a factor of 0.7 to 1.8; no verdict |
 | (b) keep the registered rule | up to 10, also 8 more than authorised | a verdict with the error rates above |
 | (c) a real test later | at least 16 to 24 with thresholds from all other days; at least 16, 24 or 60 with the present thresholds (days alike, restarts differ, days differ) | a verdict against detectors that are too loud on every day; not against those that are loud on few days |
 
 The days in (c) are 40, 60 and 150 robot hours and are **lower bounds**: they assume we already know how much days differ.
 
-Not passing or failing in January is **not a relaxed test**. It gives up a verdict that ten days cannot support. The registered plan stands until you decide.
+Measuring instead of passing or failing is **not a relaxed test**. It gives up a verdict that ten days cannot support. The registered plan stands until you decide.
+
+### Three decisions for Yusuf
+
+1. **Run only the two authorised Stage 1 days first?** We recommend yes, knowing that the present rule can end the campaign there.
+2. **What comes later, if Stage 1 does not stop it?** Eight more days of measuring, without a verdict, or at least 16 to 60 days for a real pass or fail test.
+3. **How many false alarms per hour do you accept in use, 1 or 4?** At 1, a test can be much shorter, but the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
 
 ---
 
@@ -131,7 +141,7 @@ by at most 0.08 at 4 and 12 per hour, about what the choice of worlds explains; 
 - **No design meets the bar**, not even against a constant alone ([adequacy.csv](results/round2/adequacy.csv)). G1 misses it with its false rejection and its gain test.
 - **We expected no design to stop the second kind. That was wrong**: A, B, D, E and G2 do, because they accept hardly anything.
 - G1 needs a larger day sd (0.47) than R (0.20) to become this bad: with thresholds from many days, the same differences between days do less harm. It is then harder to notice.
-- The review found 0.78 to 0.86 and 0.01 to 0.04 for G1-16. We find 0.78 to 0.79 and 0.03 to 0.06. A campaign of G uses 200 recordings, the whole test pool of a round 1 world; round 2 worlds have 1000. This also replaces the values of C from round 1.
+- For G1-16 the review first found 0.78 to 0.86 at 4 per hour and 0.01 to 0.04 at 12, and corrected this to 0.78, 0.04 to 0.07, and 0.30 at 12 from day spread. We find 0.78 to 0.79, 0.03 to 0.06 and 0.26 [0.21, 0.32]. A campaign of G uses 200 recordings, the whole test pool of a round 1 world; round 2 worlds have 1000. This also replaces the values of C from round 1.
 - Judged per detector instead of for the average detector, G1 gives 0.29 to 0.33 and 0.00 to 0.02.
 - **The gain test of G and C is not valid.** All days share nearly the same thresholds, so their gains are not independent. A detector without gain passes that test alone in 0.18 to 0.31 (G1), 0.33 to 0.41 (G2) and 0.17 to 0.26 (C), not 0.05. It would have to be replaced before use.
 
