@@ -1,0 +1,169 @@
+design,restart_sd,day_sd,truth,error,share,monte_carlo_se,lo,hi,bar,verdict
+R registered,0.00,0.00,average,false rejection lambda 4,0.1880,0.0062,0.156,0.220,0.20,not shown
+R registered,0.00,0.00,average,false acceptance lambda 12,0.1045,0.0048,0.066,0.126,0.05,missed
+R registered,0.00,0.00,average,false acceptance delta 0,0.0250,0.0025,0.010,0.036,0.05,met
+R registered,0.25,0.00,average,false rejection lambda 4,0.2088,0.0064,0.176,0.224,0.20,missed
+R registered,0.25,0.00,average,false acceptance lambda 12,0.1958,0.0063,0.152,0.232,0.05,missed
+R registered,0.25,0.00,average,false acceptance delta 0,0.0258,0.0025,0.014,0.040,0.05,met
+R registered,0.00,0.25,average,false rejection lambda 4,0.1743,0.0060,0.150,0.212,0.20,not shown
+R registered,0.00,0.25,average,false acceptance lambda 12,0.4167,0.0078,0.342,0.454,0.05,missed
+R registered,0.00,0.25,average,false acceptance delta 0,0.0355,0.0029,0.022,0.056,0.05,not shown
+R registered,0.25,0.25,average,false rejection lambda 4,0.1945,0.0063,0.164,0.212,0.20,not shown
+R registered,0.25,0.25,average,false acceptance lambda 12,0.3877,0.0077,0.340,0.440,0.05,missed
+R registered,0.25,0.25,average,false acceptance delta 0,0.0423,0.0032,0.024,0.060,0.05,not shown
+A rate test,0.00,0.00,average,false rejection lambda 4,0.9382,0.0038,0.918,0.964,0.20,missed
+A rate test,0.00,0.00,average,false acceptance lambda 12,0.0005,0.0004,0.000,0.004,0.05,met
+A rate test,0.00,0.00,average,false acceptance delta 0,0.0005,0.0004,0.000,0.002,0.05,met
+A rate test,0.25,0.00,average,false rejection lambda 4,0.8695,0.0053,0.840,0.904,0.20,missed
+A rate test,0.25,0.00,average,false acceptance lambda 12,0.0043,0.0010,0.000,0.012,0.05,met
+A rate test,0.25,0.00,average,false acceptance delta 0,0.0028,0.0008,0.000,0.008,0.05,met
+A rate test,0.00,0.25,average,false rejection lambda 4,0.6900,0.0073,0.654,0.782,0.20,missed
+A rate test,0.00,0.25,average,false acceptance lambda 12,0.0365,0.0030,0.014,0.060,0.05,not shown
+A rate test,0.00,0.25,average,false acceptance delta 0,0.0185,0.0021,0.006,0.030,0.05,met
+A rate test,0.25,0.25,average,false rejection lambda 4,0.6820,0.0074,0.604,0.728,0.20,missed
+A rate test,0.25,0.25,average,false acceptance lambda 12,0.0435,0.0032,0.022,0.068,0.05,not shown
+A rate test,0.25,0.25,average,false acceptance delta 0,0.0238,0.0024,0.010,0.048,0.05,met
+B quantile of 24,0.00,0.00,average,false rejection lambda 4,0.9302,0.0040,0.912,0.954,0.20,missed
+B quantile of 24,0.00,0.00,average,false acceptance lambda 12,0.0000,0.0000,0.000,0.002,0.05,met
+B quantile of 24,0.00,0.00,average,false acceptance delta 0,0.0015,0.0006,0.000,0.006,0.05,met
+B quantile of 24,0.25,0.00,average,false rejection lambda 4,0.8752,0.0052,0.844,0.910,0.20,missed
+B quantile of 24,0.25,0.00,average,false acceptance lambda 12,0.0018,0.0007,0.000,0.004,0.05,met
+B quantile of 24,0.25,0.00,average,false acceptance delta 0,0.0025,0.0008,0.000,0.008,0.05,met
+B quantile of 24,0.00,0.25,average,false rejection lambda 4,0.6878,0.0073,0.598,0.750,0.20,missed
+B quantile of 24,0.00,0.25,average,false acceptance lambda 12,0.0233,0.0024,0.010,0.050,0.05,not shown
+B quantile of 24,0.00,0.25,average,false acceptance delta 0,0.0243,0.0024,0.010,0.038,0.05,met
+B quantile of 24,0.25,0.25,average,false rejection lambda 4,0.6508,0.0075,0.580,0.728,0.20,missed
+B quantile of 24,0.25,0.25,average,false acceptance lambda 12,0.0265,0.0025,0.012,0.050,0.05,not shown
+B quantile of 24,0.25,0.25,average,false acceptance delta 0,0.0255,0.0025,0.010,0.046,0.05,met
+C pooled days,0.00,0.00,average,false rejection lambda 4,0.9152,0.0044,0.882,0.950,0.20,missed
+C pooled days,0.00,0.00,average,false acceptance lambda 12,0.0015,0.0006,0.000,0.006,0.05,met
+C pooled days,0.00,0.00,average,false acceptance delta 0,0.0108,0.0016,0.004,0.030,0.05,not judged
+C pooled days,0.00,0.00,per detector,false rejection lambda 4,0.9465,0.0036,0.920,0.964,0.20,missed
+C pooled days,0.00,0.00,per detector,false acceptance lambda 12,0.0005,0.0004,0.000,0.004,0.05,met
+C pooled days,0.00,0.00,per detector,false acceptance delta 0,0.0035,0.0009,0.000,0.010,0.05,met
+C pooled days,0.25,0.00,average,false rejection lambda 4,0.8932,0.0049,0.850,0.918,0.20,missed
+C pooled days,0.25,0.00,average,false acceptance lambda 12,0.0048,0.0011,0.000,0.010,0.05,met
+C pooled days,0.25,0.00,average,false acceptance delta 0,0.0243,0.0024,0.008,0.036,0.05,not judged
+C pooled days,0.25,0.00,per detector,false rejection lambda 4,0.9002,0.0047,0.848,0.918,0.20,missed
+C pooled days,0.25,0.00,per detector,false acceptance lambda 12,0.0048,0.0011,0.000,0.012,0.05,met
+C pooled days,0.25,0.00,per detector,false acceptance delta 0,0.0038,0.0010,0.000,0.014,0.05,met
+C pooled days,0.00,0.25,average,false rejection lambda 4,0.7947,0.0064,0.750,0.844,0.20,missed
+C pooled days,0.00,0.25,average,false acceptance lambda 12,0.0313,0.0028,0.012,0.044,0.05,met
+C pooled days,0.00,0.25,average,false acceptance delta 0,0.0363,0.0030,0.014,0.052,0.05,not judged
+C pooled days,0.00,0.25,per detector,false rejection lambda 4,0.8045,0.0063,0.768,0.854,0.20,missed
+C pooled days,0.00,0.25,per detector,false acceptance lambda 12,0.0355,0.0029,0.014,0.048,0.05,met
+C pooled days,0.00,0.25,per detector,false acceptance delta 0,0.0103,0.0016,0.002,0.022,0.05,met
+C pooled days,0.25,0.25,average,false rejection lambda 4,0.7400,0.0069,0.706,0.808,0.20,missed
+C pooled days,0.25,0.25,average,false acceptance lambda 12,0.0410,0.0031,0.020,0.058,0.05,not shown
+C pooled days,0.25,0.25,average,false acceptance delta 0,0.0410,0.0031,0.018,0.058,0.05,not judged
+C pooled days,0.25,0.25,per detector,false rejection lambda 4,0.7580,0.0068,0.704,0.802,0.20,missed
+C pooled days,0.25,0.25,per detector,false acceptance lambda 12,0.0438,0.0032,0.022,0.064,0.05,not shown
+C pooled days,0.25,0.25,per detector,false acceptance delta 0,0.0133,0.0018,0.004,0.030,0.05,met
+D by mode,0.00,0.00,average,false rejection lambda 4,0.9612,0.0031,0.946,0.978,0.20,missed
+D by mode,0.00,0.00,average,false acceptance lambda 12,0.0000,0.0000,0.000,0.000,0.05,met
+D by mode,0.00,0.00,average,false acceptance delta 0,0.0023,0.0007,0.000,0.006,0.05,met
+D by mode,0.25,0.00,average,false rejection lambda 4,0.9022,0.0047,0.870,0.930,0.20,missed
+D by mode,0.25,0.00,average,false acceptance lambda 12,0.0013,0.0006,0.000,0.004,0.05,met
+D by mode,0.25,0.00,average,false acceptance delta 0,0.0063,0.0012,0.000,0.012,0.05,met
+D by mode,0.00,0.25,average,false rejection lambda 4,0.7295,0.0070,0.666,0.788,0.20,missed
+D by mode,0.00,0.25,average,false acceptance lambda 12,0.0278,0.0026,0.008,0.040,0.05,met
+D by mode,0.00,0.25,average,false acceptance delta 0,0.0313,0.0028,0.020,0.056,0.05,not shown
+D by mode,0.25,0.25,average,false rejection lambda 4,0.6860,0.0073,0.612,0.730,0.20,missed
+D by mode,0.25,0.25,average,false acceptance lambda 12,0.0355,0.0029,0.016,0.056,0.05,not shown
+D by mode,0.25,0.25,average,false acceptance delta 0,0.0408,0.0031,0.026,0.066,0.05,not shown
+E sequential,0.00,0.00,average,false rejection lambda 4,0.9325,0.0040,0.910,0.956,0.20,missed
+E sequential,0.00,0.00,average,false acceptance lambda 12,0.0000,0.0000,0.000,0.002,0.05,met
+E sequential,0.00,0.00,average,false acceptance delta 0,0.0000,0.0000,0.000,0.002,0.05,met
+E sequential,0.25,0.00,average,false rejection lambda 4,0.8527,0.0056,0.812,0.888,0.20,missed
+E sequential,0.25,0.00,average,false acceptance lambda 12,0.0013,0.0006,0.000,0.006,0.05,met
+E sequential,0.25,0.00,average,false acceptance delta 0,0.0008,0.0004,0.000,0.006,0.05,met
+E sequential,0.00,0.25,average,false rejection lambda 4,0.6368,0.0076,0.574,0.724,0.20,missed
+E sequential,0.00,0.25,average,false acceptance lambda 12,0.0265,0.0025,0.008,0.046,0.05,met
+E sequential,0.00,0.25,average,false acceptance delta 0,0.0133,0.0018,0.004,0.028,0.05,met
+E sequential,0.25,0.25,average,false rejection lambda 4,0.6128,0.0077,0.546,0.668,0.20,missed
+E sequential,0.25,0.25,average,false acceptance lambda 12,0.0305,0.0027,0.016,0.058,0.05,not shown
+E sequential,0.25,0.25,average,false acceptance delta 0,0.0180,0.0021,0.006,0.032,0.05,met
+F paired,0.00,0.00,average,false rejection lambda 4,0.3835,0.0077,0.316,0.460,0.20,missed
+F paired,0.00,0.00,average,false acceptance lambda 12,0.0415,0.0032,0.020,0.054,0.05,not shown
+F paired,0.00,0.00,average,false acceptance delta 0,0.0285,0.0026,0.014,0.042,0.05,met
+F paired,0.25,0.00,average,false rejection lambda 4,0.4650,0.0079,0.390,0.526,0.20,missed
+F paired,0.25,0.00,average,false acceptance lambda 12,0.0505,0.0035,0.030,0.074,0.05,missed
+F paired,0.25,0.00,average,false acceptance delta 0,0.0248,0.0025,0.014,0.042,0.05,met
+F paired,0.00,0.25,average,false rejection lambda 4,0.3745,0.0077,0.332,0.452,0.20,missed
+F paired,0.00,0.25,average,false acceptance lambda 12,0.1563,0.0057,0.104,0.204,0.05,missed
+F paired,0.00,0.25,average,false acceptance delta 0,0.0425,0.0032,0.028,0.062,0.05,not shown
+F paired,0.25,0.25,average,false rejection lambda 4,0.3988,0.0077,0.344,0.456,0.20,missed
+F paired,0.25,0.25,average,false acceptance lambda 12,0.1328,0.0054,0.098,0.184,0.05,missed
+F paired,0.25,0.25,average,false acceptance delta 0,0.0493,0.0034,0.030,0.066,0.05,not shown
+G1 leave one day out,0.00,0.00,average,false rejection lambda 4,0.3093,0.0073,0.276,0.358,0.20,missed
+G1 leave one day out,0.00,0.00,average,false acceptance lambda 12,0.0233,0.0024,0.008,0.050,0.05,not shown
+G1 leave one day out,0.00,0.00,average,false acceptance delta 0,0.2735,0.0070,0.216,0.336,0.05,not judged
+G1 leave one day out,0.00,0.00,per detector,false rejection lambda 4,0.3260,0.0074,0.292,0.368,0.20,missed
+G1 leave one day out,0.00,0.00,per detector,false acceptance lambda 12,0.0195,0.0022,0.004,0.042,0.05,met
+G1 leave one day out,0.00,0.00,per detector,false acceptance delta 0,0.1595,0.0058,0.128,0.200,0.05,missed
+G1 leave one day out,0.25,0.00,average,false rejection lambda 4,0.3033,0.0073,0.284,0.334,0.20,missed
+G1 leave one day out,0.25,0.00,average,false acceptance lambda 12,0.0145,0.0019,0.004,0.030,0.05,met
+G1 leave one day out,0.25,0.00,average,false acceptance delta 0,0.2440,0.0068,0.196,0.300,0.05,not judged
+G1 leave one day out,0.25,0.00,per detector,false rejection lambda 4,0.3103,0.0073,0.288,0.358,0.20,missed
+G1 leave one day out,0.25,0.00,per detector,false acceptance lambda 12,0.0040,0.0010,0.000,0.014,0.05,met
+G1 leave one day out,0.25,0.00,per detector,false acceptance delta 0,0.1620,0.0058,0.120,0.184,0.05,missed
+G1 leave one day out,0.00,0.25,average,false rejection lambda 4,0.2818,0.0071,0.252,0.326,0.20,missed
+G1 leave one day out,0.00,0.25,average,false acceptance lambda 12,0.0203,0.0022,0.010,0.040,0.05,met
+G1 leave one day out,0.00,0.25,average,false acceptance delta 0,0.2325,0.0067,0.170,0.276,0.05,not judged
+G1 leave one day out,0.00,0.25,per detector,false rejection lambda 4,0.2900,0.0072,0.258,0.332,0.20,missed
+G1 leave one day out,0.00,0.25,per detector,false acceptance lambda 12,0.0143,0.0019,0.004,0.028,0.05,met
+G1 leave one day out,0.00,0.25,per detector,false acceptance delta 0,0.1308,0.0053,0.102,0.162,0.05,missed
+G1 leave one day out,0.25,0.25,average,false rejection lambda 4,0.2885,0.0072,0.260,0.318,0.20,missed
+G1 leave one day out,0.25,0.25,average,false acceptance lambda 12,0.0278,0.0026,0.012,0.052,0.05,not shown
+G1 leave one day out,0.25,0.25,average,false acceptance delta 0,0.2178,0.0065,0.170,0.256,0.05,not judged
+G1 leave one day out,0.25,0.25,per detector,false rejection lambda 4,0.2975,0.0072,0.256,0.342,0.20,missed
+G1 leave one day out,0.25,0.25,per detector,false acceptance lambda 12,0.0230,0.0024,0.012,0.044,0.05,met
+G1 leave one day out,0.25,0.25,per detector,false acceptance delta 0,0.1208,0.0052,0.092,0.150,0.05,missed
+G2 largest of all other days,0.00,0.00,average,false rejection lambda 4,0.9522,0.0034,0.922,0.974,0.20,missed
+G2 largest of all other days,0.00,0.00,average,false acceptance lambda 12,0.0115,0.0017,0.002,0.024,0.05,met
+G2 largest of all other days,0.00,0.00,average,false acceptance delta 0,0.0030,0.0009,0.000,0.010,0.05,not judged
+G2 largest of all other days,0.00,0.00,per detector,false rejection lambda 4,0.9695,0.0027,0.954,0.984,0.20,missed
+G2 largest of all other days,0.00,0.00,per detector,false acceptance lambda 12,0.0050,0.0011,0.000,0.012,0.05,met
+G2 largest of all other days,0.00,0.00,per detector,false acceptance delta 0,0.0000,0.0000,0.000,0.002,0.05,met
+G2 largest of all other days,0.25,0.00,average,false rejection lambda 4,0.9405,0.0037,0.926,0.976,0.20,missed
+G2 largest of all other days,0.25,0.00,average,false acceptance lambda 12,0.0105,0.0016,0.002,0.018,0.05,met
+G2 largest of all other days,0.25,0.00,average,false acceptance delta 0,0.0048,0.0011,0.000,0.010,0.05,not judged
+G2 largest of all other days,0.25,0.00,per detector,false rejection lambda 4,0.9622,0.0030,0.946,0.982,0.20,missed
+G2 largest of all other days,0.25,0.00,per detector,false acceptance lambda 12,0.0070,0.0013,0.000,0.012,0.05,met
+G2 largest of all other days,0.25,0.00,per detector,false acceptance delta 0,0.0003,0.0002,0.000,0.002,0.05,met
+G2 largest of all other days,0.00,0.25,average,false rejection lambda 4,0.9487,0.0035,0.914,0.966,0.20,missed
+G2 largest of all other days,0.00,0.25,average,false acceptance lambda 12,0.0068,0.0013,0.002,0.024,0.05,met
+G2 largest of all other days,0.00,0.25,average,false acceptance delta 0,0.0035,0.0009,0.000,0.012,0.05,not judged
+G2 largest of all other days,0.00,0.25,per detector,false rejection lambda 4,0.9640,0.0029,0.942,0.980,0.20,missed
+G2 largest of all other days,0.00,0.25,per detector,false acceptance lambda 12,0.0040,0.0010,0.000,0.014,0.05,met
+G2 largest of all other days,0.00,0.25,per detector,false acceptance delta 0,0.0008,0.0004,0.000,0.004,0.05,met
+G2 largest of all other days,0.25,0.25,average,false rejection lambda 4,0.9382,0.0038,0.912,0.966,0.20,missed
+G2 largest of all other days,0.25,0.25,average,false acceptance lambda 12,0.0095,0.0015,0.000,0.020,0.05,met
+G2 largest of all other days,0.25,0.25,average,false acceptance delta 0,0.0035,0.0009,0.000,0.012,0.05,not judged
+G2 largest of all other days,0.25,0.25,per detector,false rejection lambda 4,0.9542,0.0033,0.926,0.972,0.20,missed
+G2 largest of all other days,0.25,0.25,per detector,false acceptance lambda 12,0.0065,0.0013,0.000,0.018,0.05,met
+G2 largest of all other days,0.25,0.25,per detector,false acceptance delta 0,0.0008,0.0004,0.000,0.006,0.05,met
+G1-16 count from a second simulation,0.00,0.00,average,false rejection lambda 4,0.2120,0.0065,0.182,0.248,0.20,missed
+G1-16 count from a second simulation,0.00,0.00,average,false acceptance lambda 12,0.0535,0.0036,0.026,0.098,0.05,missed
+G1-16 count from a second simulation,0.00,0.00,average,false acceptance delta 0,0.3130,0.0073,0.258,0.378,0.05,not judged
+G1-16 count from a second simulation,0.00,0.00,per detector,false rejection lambda 4,0.1843,0.0061,0.154,0.232,0.20,not shown
+G1-16 count from a second simulation,0.00,0.00,per detector,false acceptance lambda 12,0.0378,0.0030,0.012,0.066,0.05,not shown
+G1-16 count from a second simulation,0.00,0.00,per detector,false acceptance delta 0,0.2158,0.0065,0.174,0.260,0.05,missed
+G1-16 count from a second simulation,0.25,0.00,average,false rejection lambda 4,0.2123,0.0065,0.192,0.240,0.20,missed
+G1-16 count from a second simulation,0.25,0.00,average,false acceptance lambda 12,0.0343,0.0029,0.018,0.060,0.05,not shown
+G1-16 count from a second simulation,0.25,0.00,average,false acceptance delta 0,0.2825,0.0071,0.228,0.342,0.05,not judged
+G1-16 count from a second simulation,0.25,0.00,per detector,false rejection lambda 4,0.1950,0.0063,0.180,0.246,0.20,not shown
+G1-16 count from a second simulation,0.25,0.00,per detector,false acceptance lambda 12,0.0145,0.0019,0.004,0.026,0.05,met
+G1-16 count from a second simulation,0.25,0.00,per detector,false acceptance delta 0,0.1988,0.0063,0.156,0.224,0.05,missed
+G1-16 count from a second simulation,0.00,0.25,average,false rejection lambda 4,0.2155,0.0065,0.178,0.242,0.20,missed
+G1-16 count from a second simulation,0.00,0.25,average,false acceptance lambda 12,0.0475,0.0034,0.030,0.082,0.05,not shown
+G1-16 count from a second simulation,0.00,0.25,average,false acceptance delta 0,0.2530,0.0069,0.194,0.296,0.05,not judged
+G1-16 count from a second simulation,0.00,0.25,per detector,false rejection lambda 4,0.1948,0.0063,0.168,0.236,0.20,not shown
+G1-16 count from a second simulation,0.00,0.25,per detector,false acceptance lambda 12,0.0298,0.0027,0.014,0.048,0.05,met
+G1-16 count from a second simulation,0.00,0.25,per detector,false acceptance delta 0,0.1518,0.0057,0.124,0.188,0.05,missed
+G1-16 count from a second simulation,0.25,0.25,average,false rejection lambda 4,0.2213,0.0066,0.194,0.248,0.20,missed
+G1-16 count from a second simulation,0.25,0.25,average,false acceptance lambda 12,0.0613,0.0038,0.036,0.098,0.05,missed
+G1-16 count from a second simulation,0.25,0.25,average,false acceptance delta 0,0.2398,0.0068,0.186,0.282,0.05,not judged
+G1-16 count from a second simulation,0.25,0.25,per detector,false rejection lambda 4,0.2180,0.0065,0.178,0.254,0.20,missed
+G1-16 count from a second simulation,0.25,0.25,per detector,false acceptance lambda 12,0.0410,0.0031,0.024,0.068,0.05,not shown
+G1-16 count from a second simulation,0.25,0.25,per detector,false acceptance delta 0,0.1385,0.0055,0.106,0.172,0.05,missed

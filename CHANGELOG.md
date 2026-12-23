@@ -31,6 +31,8 @@ All notable changes to this project are documented here. Format loosely follows
   development data. The candidate, its thresholds and the January criteria are unchanged.
 - `benchmark/exploratory/calibration_sample_size`: exploratory, false-alarm events against the number of threshold
   recordings, and calibration designs under the registered January rule.
+- `benchmark/exploratory/acceptance_redesign`: exploratory proposal on the January pass/fail test, not adopted. The
+  registered plan is unchanged.
 - `docs/go2/trials_2026-10-06.csv` and `scripts/go2_trial_table.sh`: per-trial table of the 10-fault GO2 session, computed
   from the private recordings.
 - `test_detectors_node` and `test_recovery_node` no longer depend on host load.

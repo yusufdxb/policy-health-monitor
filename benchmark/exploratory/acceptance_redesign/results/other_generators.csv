@@ -1,0 +1,145 @@
+generator,design,restart_sd,day_sd,shift,false_rejection_lambda_4,false_acceptance_lambda_12,false_acceptance_delta_0
+normal; 1.3 events,R registered,0.00,0.00,0.00,0.1758,0.0315,0.0270
+normal; 1.3 events,R registered,0.25,0.00,0.00,0.2050,0.0298,0.0243
+normal; 1.3 events,R registered,0.00,0.25,0.00,0.2558,0.0963,0.0228
+normal; 1.3 events,R registered,0.25,0.25,0.00,0.2488,0.0683,0.0235
+normal; 1.3 events,A rate test,0.00,0.00,0.00,0.9497,0.0000,0.0015
+normal; 1.3 events,A rate test,0.25,0.00,0.00,0.9252,0.0000,0.0038
+normal; 1.3 events,A rate test,0.00,0.25,0.00,0.7635,0.0023,0.0118
+normal; 1.3 events,A rate test,0.25,0.25,0.00,0.8100,0.0003,0.0093
+normal; 1.3 events,B quantile of 24,0.00,0.00,0.00,0.9162,0.0000,0.0033
+normal; 1.3 events,B quantile of 24,0.25,0.00,0.00,0.8710,0.0000,0.0053
+normal; 1.3 events,B quantile of 24,0.00,0.25,0.00,0.6680,0.0025,0.0170
+normal; 1.3 events,B quantile of 24,0.25,0.25,0.00,0.7255,0.0015,0.0158
+normal; 1.3 events,C pooled days,0.00,0.00,0.00,0.9505,0.0000,0.0028
+normal; 1.3 events,C pooled days,0.25,0.00,0.00,0.8917,0.0015,0.0043
+normal; 1.3 events,C pooled days,0.00,0.25,0.00,0.7705,0.0245,0.0115
+normal; 1.3 events,C pooled days,0.25,0.25,0.00,0.7942,0.0178,0.0100
+normal; 1.3 events,E sequential,0.00,0.00,0.00,0.9310,0.0000,0.0023
+normal; 1.3 events,E sequential,0.25,0.00,0.00,0.8967,0.0000,0.0030
+normal; 1.3 events,E sequential,0.00,0.25,0.00,0.7118,0.0005,0.0098
+normal; 1.3 events,E sequential,0.25,0.25,0.00,0.7595,0.0000,0.0068
+normal; 1.3 events,F paired,0.00,0.00,0.00,0.5790,0.0155,0.0205
+normal; 1.3 events,F paired,0.25,0.00,0.00,0.5135,0.0128,0.0243
+normal; 1.3 events,F paired,0.00,0.25,0.00,0.4788,0.0150,0.0248
+normal; 1.3 events,F paired,0.25,0.25,0.00,0.4290,0.0120,0.0258
+heavy tail; 1.3 events,R registered,0.00,0.00,0.00,0.1768,0.0565,0.0250
+heavy tail; 1.3 events,R registered,0.25,0.00,0.00,0.1988,0.0573,0.0213
+heavy tail; 1.3 events,R registered,0.00,0.25,0.00,0.2313,0.1423,0.0220
+heavy tail; 1.3 events,R registered,0.25,0.25,0.00,0.2350,0.0955,0.0230
+heavy tail; 1.3 events,A rate test,0.00,0.00,0.00,0.9590,0.0005,0.0040
+heavy tail; 1.3 events,A rate test,0.25,0.00,0.00,0.9332,0.0000,0.0040
+heavy tail; 1.3 events,A rate test,0.00,0.25,0.00,0.8260,0.0055,0.0080
+heavy tail; 1.3 events,A rate test,0.25,0.25,0.00,0.8397,0.0008,0.0083
+heavy tail; 1.3 events,B quantile of 24,0.00,0.00,0.00,0.9252,0.0000,0.0045
+heavy tail; 1.3 events,B quantile of 24,0.25,0.00,0.00,0.8855,0.0000,0.0050
+heavy tail; 1.3 events,B quantile of 24,0.00,0.25,0.00,0.7195,0.0033,0.0165
+heavy tail; 1.3 events,B quantile of 24,0.25,0.25,0.00,0.7507,0.0020,0.0138
+heavy tail; 1.3 events,C pooled days,0.00,0.00,0.00,0.9547,0.0008,0.0023
+heavy tail; 1.3 events,C pooled days,0.25,0.00,0.00,0.9215,0.0008,0.0045
+heavy tail; 1.3 events,C pooled days,0.00,0.25,0.00,0.8582,0.0110,0.0070
+heavy tail; 1.3 events,C pooled days,0.25,0.25,0.00,0.8357,0.0115,0.0085
+heavy tail; 1.3 events,E sequential,0.00,0.00,0.00,0.9362,0.0000,0.0003
+heavy tail; 1.3 events,E sequential,0.25,0.00,0.00,0.8862,0.0003,0.0030
+heavy tail; 1.3 events,E sequential,0.00,0.25,0.00,0.7675,0.0010,0.0078
+heavy tail; 1.3 events,E sequential,0.25,0.25,0.00,0.7837,0.0010,0.0060
+heavy tail; 1.3 events,F paired,0.00,0.00,0.00,0.5575,0.0263,0.0210
+heavy tail; 1.3 events,F paired,0.25,0.00,0.00,0.5618,0.0195,0.0213
+heavy tail; 1.3 events,F paired,0.00,0.25,0.00,0.5845,0.0308,0.0180
+heavy tail; 1.3 events,F paired,0.25,0.25,0.00,0.5355,0.0188,0.0228
+normal; 1 event,R registered,0.00,0.00,0.00,0.1490,0.0110,0.0268
+normal; 1 event,R registered,0.25,0.00,0.00,0.1755,0.0123,0.0248
+normal; 1 event,R registered,0.00,0.25,0.00,0.2350,0.0443,0.0245
+normal; 1 event,R registered,0.25,0.25,0.00,0.2328,0.0293,0.0245
+normal; 1 event,A rate test,0.00,0.00,0.00,0.9682,0.0000,0.0025
+normal; 1 event,A rate test,0.25,0.00,0.00,0.9567,0.0000,0.0023
+normal; 1 event,A rate test,0.00,0.25,0.00,0.8317,0.0000,0.0075
+normal; 1 event,A rate test,0.25,0.25,0.00,0.8692,0.0000,0.0088
+normal; 1 event,B quantile of 24,0.00,0.00,0.00,0.9502,0.0000,0.0028
+normal; 1 event,B quantile of 24,0.25,0.00,0.00,0.9130,0.0000,0.0043
+normal; 1 event,B quantile of 24,0.00,0.25,0.00,0.7335,0.0005,0.0158
+normal; 1 event,B quantile of 24,0.25,0.25,0.00,0.7905,0.0000,0.0130
+normal; 1 event,C pooled days,0.00,0.00,0.00,0.9722,0.0000,0.0033
+normal; 1 event,C pooled days,0.25,0.00,0.00,0.9280,0.0000,0.0038
+normal; 1 event,C pooled days,0.00,0.25,0.00,0.8160,0.0168,0.0080
+normal; 1 event,C pooled days,0.25,0.25,0.00,0.8372,0.0088,0.0075
+normal; 1 event,E sequential,0.00,0.00,0.00,0.9577,0.0000,0.0010
+normal; 1 event,E sequential,0.25,0.00,0.00,0.9365,0.0000,0.0025
+normal; 1 event,E sequential,0.00,0.25,0.00,0.7845,0.0003,0.0050
+normal; 1 event,E sequential,0.25,0.25,0.00,0.8220,0.0000,0.0060
+normal; 1 event,F paired,0.00,0.00,0.00,0.5078,0.0098,0.0260
+normal; 1 event,F paired,0.25,0.00,0.00,0.3933,0.0100,0.0275
+normal; 1 event,F paired,0.00,0.25,0.00,0.3748,0.0098,0.0288
+normal; 1 event,F paired,0.25,0.25,0.00,0.3343,0.0073,0.0323
+normal; 2.5 events,R registered,0.00,0.00,0.00,0.2558,0.0798,0.0205
+normal; 2.5 events,R registered,0.25,0.00,0.00,0.2573,0.0998,0.0200
+normal; 2.5 events,R registered,0.00,0.25,0.00,0.2653,0.2318,0.0208
+normal; 2.5 events,R registered,0.25,0.25,0.00,0.2625,0.1910,0.0205
+normal; 2.5 events,A rate test,0.00,0.00,0.00,0.8587,0.0013,0.0063
+normal; 2.5 events,A rate test,0.25,0.00,0.00,0.8082,0.0015,0.0080
+normal; 2.5 events,A rate test,0.00,0.25,0.00,0.6410,0.0340,0.0173
+normal; 2.5 events,A rate test,0.25,0.25,0.00,0.6895,0.0173,0.0190
+normal; 2.5 events,B quantile of 24,0.00,0.00,0.00,0.7980,0.0003,0.0103
+normal; 2.5 events,B quantile of 24,0.25,0.00,0.00,0.7505,0.0018,0.0108
+normal; 2.5 events,B quantile of 24,0.00,0.25,0.00,0.5600,0.0473,0.0225
+normal; 2.5 events,B quantile of 24,0.25,0.25,0.00,0.6180,0.0273,0.0198
+normal; 2.5 events,C pooled days,0.00,0.00,0.00,0.8187,0.0013,0.0100
+normal; 2.5 events,C pooled days,0.25,0.00,0.00,0.7882,0.0095,0.0108
+normal; 2.5 events,C pooled days,0.00,0.25,0.00,0.6715,0.0623,0.0163
+normal; 2.5 events,C pooled days,0.25,0.25,0.00,0.6928,0.0478,0.0140
+normal; 2.5 events,E sequential,0.00,0.00,0.00,0.8167,0.0003,0.0048
+normal; 2.5 events,E sequential,0.25,0.00,0.00,0.7697,0.0010,0.0063
+normal; 2.5 events,E sequential,0.00,0.25,0.00,0.5788,0.0215,0.0118
+normal; 2.5 events,E sequential,0.25,0.25,0.00,0.6210,0.0138,0.0120
+normal; 2.5 events,F paired,0.00,0.00,0.00,0.6990,0.0218,0.0128
+normal; 2.5 events,F paired,0.25,0.00,0.00,0.6418,0.0223,0.0160
+normal; 2.5 events,F paired,0.00,0.25,0.00,0.5845,0.0555,0.0210
+normal; 2.5 events,F paired,0.25,0.25,0.00,0.5755,0.0360,0.0228
+normal; sd 0.15,R registered,0.00,0.00,0.00,0.1745,0.0255,0.0253
+normal; sd 0.15,R registered,0.25,0.00,0.00,0.2340,0.0310,0.0245
+normal; sd 0.15,R registered,0.00,0.25,0.00,0.2998,0.1628,0.0218
+normal; sd 0.15,R registered,0.25,0.25,0.00,0.2668,0.1010,0.0223
+normal; sd 0.15,A rate test,0.00,0.00,0.00,0.9470,0.0000,0.0028
+normal; sd 0.15,A rate test,0.25,0.00,0.00,0.8927,0.0003,0.0058
+normal; sd 0.15,A rate test,0.00,0.25,0.00,0.6445,0.0175,0.0168
+normal; sd 0.15,A rate test,0.25,0.25,0.00,0.7572,0.0018,0.0135
+normal; sd 0.15,B quantile of 24,0.00,0.00,0.00,0.9030,0.0003,0.0025
+normal; sd 0.15,B quantile of 24,0.25,0.00,0.00,0.8310,0.0000,0.0053
+normal; sd 0.15,B quantile of 24,0.00,0.25,0.00,0.5750,0.0350,0.0213
+normal; sd 0.15,B quantile of 24,0.25,0.25,0.00,0.6803,0.0060,0.0168
+normal; sd 0.15,C pooled days,0.00,0.00,0.00,0.9427,0.0000,0.0030
+normal; sd 0.15,C pooled days,0.25,0.00,0.00,0.8545,0.0033,0.0090
+normal; sd 0.15,C pooled days,0.00,0.25,0.00,0.6653,0.0700,0.0143
+normal; sd 0.15,C pooled days,0.25,0.25,0.00,0.7453,0.0350,0.0128
+normal; sd 0.15,E sequential,0.00,0.00,0.00,0.9255,0.0000,0.0020
+normal; sd 0.15,E sequential,0.25,0.00,0.00,0.8682,0.0000,0.0035
+normal; sd 0.15,E sequential,0.00,0.25,0.00,0.5910,0.0153,0.0110
+normal; sd 0.15,E sequential,0.25,0.25,0.00,0.6963,0.0003,0.0100
+normal; sd 0.15,F paired,0.00,0.00,0.00,0.5618,0.0128,0.0180
+normal; sd 0.15,F paired,0.25,0.00,0.00,0.3948,0.0098,0.0275
+normal; sd 0.15,F paired,0.00,0.25,0.00,0.3583,0.0400,0.0303
+normal; sd 0.15,F paired,0.25,0.25,0.00,0.2983,0.0153,0.0350
+normal; sd 0.50,R registered,0.00,0.00,0.00,0.1875,0.0300,0.0248
+normal; sd 0.50,R registered,0.25,0.00,0.00,0.1960,0.0308,0.0238
+normal; sd 0.50,R registered,0.00,0.25,0.00,0.2180,0.0398,0.0235
+normal; sd 0.50,R registered,0.25,0.25,0.00,0.2193,0.0390,0.0223
+normal; sd 0.50,A rate test,0.00,0.00,0.00,0.9457,0.0000,0.0028
+normal; sd 0.50,A rate test,0.25,0.00,0.00,0.9402,0.0000,0.0033
+normal; sd 0.50,A rate test,0.00,0.25,0.00,0.9025,0.0000,0.0030
+normal; sd 0.50,A rate test,0.25,0.25,0.00,0.9017,0.0000,0.0048
+normal; sd 0.50,B quantile of 24,0.00,0.00,0.00,0.9065,0.0000,0.0053
+normal; sd 0.50,B quantile of 24,0.25,0.00,0.00,0.8927,0.0000,0.0045
+normal; sd 0.50,B quantile of 24,0.00,0.25,0.00,0.8355,0.0000,0.0070
+normal; sd 0.50,B quantile of 24,0.25,0.25,0.00,0.8380,0.0003,0.0080
+normal; sd 0.50,C pooled days,0.00,0.00,0.00,0.9527,0.0000,0.0033
+normal; sd 0.50,C pooled days,0.25,0.00,0.00,0.9310,0.0000,0.0030
+normal; sd 0.50,C pooled days,0.00,0.25,0.00,0.8880,0.0010,0.0045
+normal; sd 0.50,C pooled days,0.25,0.25,0.00,0.8770,0.0028,0.0055
+normal; sd 0.50,E sequential,0.00,0.00,0.00,0.9282,0.0000,0.0030
+normal; sd 0.50,E sequential,0.25,0.00,0.00,0.9197,0.0000,0.0013
+normal; sd 0.50,E sequential,0.00,0.25,0.00,0.8762,0.0000,0.0053
+normal; sd 0.50,E sequential,0.25,0.25,0.00,0.8685,0.0000,0.0035
+normal; sd 0.50,F paired,0.00,0.00,0.00,0.5620,0.0118,0.0233
+normal; sd 0.50,F paired,0.25,0.00,0.00,0.5470,0.0140,0.0235
+normal; sd 0.50,F paired,0.00,0.25,0.00,0.5503,0.0143,0.0230
+normal; sd 0.50,F paired,0.25,0.25,0.00,0.5355,0.0128,0.0250

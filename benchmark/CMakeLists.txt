@@ -57,6 +57,15 @@ target_link_libraries(phm_sample_size_lib PUBLIC phm_explore)
 target_compile_options(phm_sample_size_lib PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(phm_sample_size ${size_dir}/main.cpp)
 target_link_libraries(phm_sample_size phm_sample_size_lib phm_stage1_lib)
+set(redesign_dir ${CMAKE_CURRENT_SOURCE_DIR}/exploratory/acceptance_redesign)
+add_library(phm_redesign_lib STATIC
+  ${redesign_dir}/worlds.cpp ${redesign_dir}/designs.cpp ${redesign_dir}/study.cpp
+  ${redesign_dir}/second_round.cpp ${redesign_dir}/operational.cpp)
+target_include_directories(phm_redesign_lib PUBLIC ${redesign_dir})
+target_link_libraries(phm_redesign_lib PUBLIC phm_sample_size_lib)
+target_compile_options(phm_redesign_lib PRIVATE -Wall -Wextra -Wpedantic)
+add_executable(phm_redesign ${redesign_dir}/main.cpp)
+target_link_libraries(phm_redesign phm_redesign_lib)
 
 # Tooling for docs/STAGE1_RUNBOOK.md.
 add_library(phm_stage1_lib STATIC stage1/stage1.cpp)
@@ -78,6 +87,9 @@ if(BUILD_TESTING)
   add_executable(bench_test_calibration_transfer ${explore_dir}/test_calibration_transfer.cpp)
   target_link_libraries(bench_test_calibration_transfer phm_explore GTest::gtest GTest::gtest_main)
   add_test(NAME phm_benchmark.test_calibration_transfer COMMAND bench_test_calibration_transfer)
+  add_executable(bench_test_redesign ${redesign_dir}/test_redesign.cpp)
+  target_link_libraries(bench_test_redesign phm_redesign_lib GTest::gtest GTest::gtest_main)
+  add_test(NAME phm_benchmark.test_redesign COMMAND bench_test_redesign)
   add_executable(bench_test_sample_size ${size_dir}/test_sample_size.cpp)
   target_link_libraries(bench_test_sample_size phm_sample_size_lib phm_stage1_lib GTest::gtest
     GTest::gtest_main)

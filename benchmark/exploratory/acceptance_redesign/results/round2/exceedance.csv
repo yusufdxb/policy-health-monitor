@@ -1,0 +1,6 @@
+bank,worlds,test_above_largest_of_12_limit_recordings,se,same_recordings_for_both,se,difference,se
+first,60,0.0612,0.0026,0.0698,0.0016,-0.0086,0.0026
+second,60,0.0666,0.0029,0.0676,0.0015,-0.0010,0.0026
+third,80,0.0641,0.0022,0.0706,0.0012,-0.0065,0.0020
+fourth (this question only),200,0.0687,0.0018,0.0708,0.0008,-0.0021,0.0017
+fifth (this question only),1000,0.0705,0.0008,0.0709,0.0003,-0.0004,0.0007
