@@ -5,26 +5,18 @@ thresholds and results are unchanged. Everything below is simulated unless it sa
 
 ## One page
 
-**Decided by the owner, 2026-12-22:** "Keep Stage 1 preparation only. Defer additional robot days until evidence justifies them. Keep the false-alarm requirement undecided until we assess its operational consequences alongside missed detections. Do not change registered criteria."
-
-| | State |
-|---|---|
-| Stage 1 | the only stage, in preparation |
-| More robot days | deferred |
-| False alarms per hour that are acceptable | open; the consequences are in [OPERATIONAL_TRADEOFF.md](OPERATIONAL_TRADEOFF.md) |
-| Registered criteria | unchanged |
-
-The rest of this page is the proposal as it was put to the owner.
+**Status, 22 December 2026:** only Stage 1 is prepared; further robot days are deferred until evidence justifies them; the false-alarm requirement stays open until its consequences are weighed against missed detections
+([OPERATIONAL_TRADEOFF.md](OPERATIONAL_TRADEOFF.md)); the registered criteria are unchanged.
 
 **None of the nine tests we tried meets both error limits in ten days.** A useful test should pass a bad detector (12 false alarms per hour, or no better than simple limits) at most 1 time
 in 20, and turn down a good one (4 per hour, clearly better) at most 1 time in 5. That is what we find for these tests and these two limits, not a proof that no test exists.
 
 **The closest one takes the threshold for each day from all nine other days.** It costs no extra robot time and is already planned as a secondary analysis. It passes a bad detector in 1 to 3 of 100
-campaigns and turns down a good one in about 30 of 100. With a slightly milder count (16 alarms): 3 to 6 and about 21; the reviewer's own simulation gives 4 to 7 and 22. It also copes better with days that differ. Two things are missing: its proof of a
+campaigns and turns down a good one in about 30 of 100. With a slightly milder count (16 alarms): 3 to 6 and about 21; an independent second simulation gives 4 to 7 and 22. It also copes better with days that differ. Two things are missing: its proof of a
 *benefit* passes a useless detector too often (12 to 16 of 100), and see the next point.
 
 **There are two ways to be bad, and most of our numbers cover only one.** "Bad" above means: too many alarms on every day alike. A detector can also be fine on most days and very loud on a few, because days differ. Ten days may simply not contain
-such a day. At the same 12 per hour on average, that kind passes the closest test in 18 of 100 campaigns (26 with the milder count, 30 in the reviewer's simulation) and the registered rule in 32. The tests that stop it (at most 2 of 100) also turn down 6 to 9 of 10 good detectors.
+such a day. At the same 12 per hour on average, that kind passes the closest test in 18 of 100 campaigns (26 with the milder count, 30 in the second simulation) and the registered rule in 32. The tests that stop it (at most 2 of 100) also turn down 6 to 9 of 10 good detectors.
 
 **What "good" means decides a lot.** If good is 1 false alarm per hour instead of 4, the sequential test passes it in 90 of 100 campaigns, and the closest test in 99. The simulated detector makes about 6.
 
@@ -33,7 +25,7 @@ It also passes a bad one in 10 of 100 campaigns if days are alike and in about 3
 
 **How little ten days contain:** 3.3 hours of *recording*. The robot moves in only about half to two thirds of that; the rest is standing.
 
-**What we recommend: do Stage 1, then decide.** Stage 1 is two days and the only part authorised, for preparation. It shows whether the procedure works, what a day really costs, a rough idea of how much restarts matter, and whether the detector is far too loud. It cannot show how much *days* differ.
+**Recommendation: Stage 1 first, then decide.** Stage 1 is two days and the only part authorised, for preparation. It shows whether the procedure works, what a day really costs, a rough idea of how much restarts matter, and whether the detector is far too loud. It cannot show how much *days* differ.
 
 **Stage 1 can already end the campaign.** The [registered stop rule](../../../docs/JANUARY_VALIDATION.md#stopping-after-stage-1-or-2) applies there: 16 or more false alarms, or detection not higher than that of the simple limits, is a final stop, and "keep" is then no longer possible. Passing Stage 1 is not a "keep" either.
 
@@ -50,18 +42,17 @@ The days in (c) are 40, 60 and 150 robot hours and are **lower bounds**: they as
 
 Measuring instead of passing or failing is **not a relaxed test**. It gives up a verdict that ten days cannot support. The registered plan stands.
 
-### The three questions that were asked
+### Open questions
 
-1. Run only the two Stage 1 days first, knowing that the present rule can end the campaign there? **Stage 1 only, in preparation.**
-2. Later eight more days of measuring, or at least 16 to 60 days for a real pass or fail test? **Deferred until evidence justifies them.**
-3. How many false alarms per hour are acceptable in use, 1 or 4? **Open.** At 1, ten days could be enough for the false-alarm part, instead of 16 to 60; the gain test would still have to be replaced. But the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
+1. What follows Stage 1? The present rule can end the campaign there. Otherwise eight more days of measuring, or at least 16 to 60 days for a real pass or fail test. Deferred until evidence justifies them.
+2. How many false alarms per hour are acceptable in use, 1 or 4? At 1, ten days could be enough for the false-alarm part, instead of 16 to 60; the gain test would still have to be replaced. But the simulated detector, at about 6, would have to become quieter and would then find fewer faults.
 
 ---
 
 ## Details
 
-There were two rounds. **Round 1**: designs R to F on two banks of 60 simulated worlds, written "first / second". **Round 2**, after a statistical review: designs G1 and G2, the second kind of bad detector, and all designs again on
-a third bank of 80 worlds with 1000 test recordings each ([results/round2](results/round2)). Its criteria were [committed before it ran](PROTOCOL.md), but the review's own numbers were known. Brackets are 95 percent intervals over worlds; Monte Carlo
+There were two rounds. **Round 1**: designs R to F on two banks of 60 simulated worlds, written "first / second". **Round 2**: designs G1 and G2, the second kind of bad detector, and all designs again on
+a third bank of 80 worlds with 1000 test recordings each ([results/round2](results/round2)). Its criteria were [committed before it ran](PROTOCOL.md), but the numbers of an independent second simulation of G were already known. Brackets are 95 percent intervals over worlds; Monte Carlo
 standard errors are at most 0.008 for the designs.
 
 ### 1. Why the registered rule rejects
@@ -98,7 +89,7 @@ Five day pairs, no shift, no day or restart effect, the detector as it is. One t
 | **E** sequential | largest of 12 | looks after 3, 5, 8 pairs | up to 39.5 | no |
 | **F** paired | largest of 12 | under 3 per hour more than the simple limits, and gain | 24.7 | **yes for a loud detector** if the simple limits are loud too |
 | **G1** all other days | level 1/13 of the 108 recordings of the nine other days | at most 14 events in 3.3 h, and gain | 24.7 | no on alarms; **yes on gain** |
-| **G1-16** | same | at most 16 events (count from the review, not from our rule) | 24.7 | as G1 |
+| **G1-16** | same | at most 16 events (count from an independent second simulation, not from the rule used here) | 24.7 | as G1 |
 | **G2** | largest of the 108 | at most 1 event, and gain | 24.7 | no |
 
 - The limits come from use: 6 per hour is one false alarm in ten minutes, 12 is one in five. They are the plan's own numbers, not fitted to the detector.
@@ -152,7 +143,7 @@ by at most 0.08 at 4 and 12 per hour, about what the choice of worlds explains; 
 - **No design meets the bar**, not even against a constant alone ([adequacy.csv](results/round2/adequacy.csv)). G1 misses it with its false rejection and its gain test.
 - **We expected no design to stop the second kind. That was wrong**: A, B, D, E and G2 do, because they accept hardly anything.
 - G1 needs a larger day sd (0.47) than R (0.20) to become this bad: with thresholds from many days, the same differences between days do less harm. It is then harder to notice.
-- For G1-16 the review first found 0.78 to 0.86 at 4 per hour and 0.01 to 0.04 at 12, and corrected this to 0.78, 0.04 to 0.07, and 0.30 at 12 from day spread. We find 0.78 to 0.79, 0.03 to 0.06 and 0.26 [0.21, 0.32]. A campaign of G uses 200 recordings, the whole test pool of a round 1 world; round 2 worlds have 1000. This also replaces the values of C from round 1.
+- For G1-16 an independent second simulation first gave 0.78 to 0.86 at 4 per hour and 0.01 to 0.04 at 12, corrected to 0.78, 0.04 to 0.07, and 0.30 at 12 from day spread. The results here are 0.78 to 0.79, 0.03 to 0.06 and 0.26 [0.21, 0.32]. A campaign of G uses 200 recordings, the whole test pool of a round 1 world; round 2 worlds have 1000. This also replaces the values of C from round 1.
 - Judged per detector instead of for the average detector, G1 gives 0.29 to 0.33 and 0.00 to 0.02.
 - **The gain test of G and C is not valid.** All days share nearly the same thresholds, so their gains are not independent. A detector without gain passes that test alone in 0.18 to 0.31 (G1), 0.33 to 0.41 (G2) and 0.17 to 0.26 (C), not 0.05. It would have to be replaced before use.
 
@@ -201,7 +192,7 @@ The detector as it is, by day sd, without shift ([as_it_is.csv](results/round2/a
 | 1/13 of all other days (G1) | 5.7 | 8.2 | 17 | 30 | 0.47 | 0.27 |
 | largest of all other days (G2) | 0.7 | 0.8 | 2.3 | 14 | 0.35 | 0.22 |
 
-G2 buys few false alarms with a fifth of the detection. At a day sd of 1.5 it makes 14 per hour and still passes its test in 0.13 (0.33 in the review, at up to 4 events). A threshold between G1 and G2 could give about 2 per hour, a rate that G1's test accepts in 0.93 to 0.96. That is a different candidate and was not studied.
+G2 buys few false alarms with a fifth of the detection. At a day sd of 1.5 it makes 14 per hour and still passes its test in 0.13 (0.33 in the second simulation, at up to 4 events). A threshold between G1 and G2 could give about 2 per hour, a rate that G1's test accepts in 0.93 to 0.96. That is a different candidate and was not studied.
 
 **The gain is testable.** With "higher in every pair", as registered, a useless detector passes this criterion in 0.04 and one with a gain of 0.10 in 0.95 to 0.97; at a day sd of 0.5 in 0.08 and 0.68. The t test is
 more powerful (0.99) but passes a useless one in 0.06 to 0.07, and in 0.13 at a day sd of 0.5. For C and G see above.

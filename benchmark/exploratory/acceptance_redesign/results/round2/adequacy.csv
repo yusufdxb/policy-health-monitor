@@ -143,27 +143,27 @@ G2 largest of all other days,0.25,0.25,average,false acceptance delta 0,0.0035,0
 G2 largest of all other days,0.25,0.25,per detector,false rejection lambda 4,0.9542,0.0033,0.926,0.972,0.20,missed
 G2 largest of all other days,0.25,0.25,per detector,false acceptance lambda 12,0.0065,0.0013,0.000,0.018,0.05,met
 G2 largest of all other days,0.25,0.25,per detector,false acceptance delta 0,0.0008,0.0004,0.000,0.006,0.05,met
-G1-16 count from the review,0.00,0.00,average,false rejection lambda 4,0.2120,0.0065,0.182,0.248,0.20,missed
-G1-16 count from the review,0.00,0.00,average,false acceptance lambda 12,0.0535,0.0036,0.026,0.098,0.05,missed
-G1-16 count from the review,0.00,0.00,average,false acceptance delta 0,0.3130,0.0073,0.258,0.378,0.05,not judged
-G1-16 count from the review,0.00,0.00,per detector,false rejection lambda 4,0.1843,0.0061,0.154,0.232,0.20,not shown
-G1-16 count from the review,0.00,0.00,per detector,false acceptance lambda 12,0.0378,0.0030,0.012,0.066,0.05,not shown
-G1-16 count from the review,0.00,0.00,per detector,false acceptance delta 0,0.2158,0.0065,0.174,0.260,0.05,missed
-G1-16 count from the review,0.25,0.00,average,false rejection lambda 4,0.2123,0.0065,0.192,0.240,0.20,missed
-G1-16 count from the review,0.25,0.00,average,false acceptance lambda 12,0.0343,0.0029,0.018,0.060,0.05,not shown
-G1-16 count from the review,0.25,0.00,average,false acceptance delta 0,0.2825,0.0071,0.228,0.342,0.05,not judged
-G1-16 count from the review,0.25,0.00,per detector,false rejection lambda 4,0.1950,0.0063,0.180,0.246,0.20,not shown
-G1-16 count from the review,0.25,0.00,per detector,false acceptance lambda 12,0.0145,0.0019,0.004,0.026,0.05,met
-G1-16 count from the review,0.25,0.00,per detector,false acceptance delta 0,0.1988,0.0063,0.156,0.224,0.05,missed
-G1-16 count from the review,0.00,0.25,average,false rejection lambda 4,0.2155,0.0065,0.178,0.242,0.20,missed
-G1-16 count from the review,0.00,0.25,average,false acceptance lambda 12,0.0475,0.0034,0.030,0.082,0.05,not shown
-G1-16 count from the review,0.00,0.25,average,false acceptance delta 0,0.2530,0.0069,0.194,0.296,0.05,not judged
-G1-16 count from the review,0.00,0.25,per detector,false rejection lambda 4,0.1948,0.0063,0.168,0.236,0.20,not shown
-G1-16 count from the review,0.00,0.25,per detector,false acceptance lambda 12,0.0298,0.0027,0.014,0.048,0.05,met
-G1-16 count from the review,0.00,0.25,per detector,false acceptance delta 0,0.1518,0.0057,0.124,0.188,0.05,missed
-G1-16 count from the review,0.25,0.25,average,false rejection lambda 4,0.2213,0.0066,0.194,0.248,0.20,missed
-G1-16 count from the review,0.25,0.25,average,false acceptance lambda 12,0.0613,0.0038,0.036,0.098,0.05,missed
-G1-16 count from the review,0.25,0.25,average,false acceptance delta 0,0.2398,0.0068,0.186,0.282,0.05,not judged
-G1-16 count from the review,0.25,0.25,per detector,false rejection lambda 4,0.2180,0.0065,0.178,0.254,0.20,missed
-G1-16 count from the review,0.25,0.25,per detector,false acceptance lambda 12,0.0410,0.0031,0.024,0.068,0.05,not shown
-G1-16 count from the review,0.25,0.25,per detector,false acceptance delta 0,0.1385,0.0055,0.106,0.172,0.05,missed
+G1-16 count from a second simulation,0.00,0.00,average,false rejection lambda 4,0.2120,0.0065,0.182,0.248,0.20,missed
+G1-16 count from a second simulation,0.00,0.00,average,false acceptance lambda 12,0.0535,0.0036,0.026,0.098,0.05,missed
+G1-16 count from a second simulation,0.00,0.00,average,false acceptance delta 0,0.3130,0.0073,0.258,0.378,0.05,not judged
+G1-16 count from a second simulation,0.00,0.00,per detector,false rejection lambda 4,0.1843,0.0061,0.154,0.232,0.20,not shown
+G1-16 count from a second simulation,0.00,0.00,per detector,false acceptance lambda 12,0.0378,0.0030,0.012,0.066,0.05,not shown
+G1-16 count from a second simulation,0.00,0.00,per detector,false acceptance delta 0,0.2158,0.0065,0.174,0.260,0.05,missed
+G1-16 count from a second simulation,0.25,0.00,average,false rejection lambda 4,0.2123,0.0065,0.192,0.240,0.20,missed
+G1-16 count from a second simulation,0.25,0.00,average,false acceptance lambda 12,0.0343,0.0029,0.018,0.060,0.05,not shown
+G1-16 count from a second simulation,0.25,0.00,average,false acceptance delta 0,0.2825,0.0071,0.228,0.342,0.05,not judged
+G1-16 count from a second simulation,0.25,0.00,per detector,false rejection lambda 4,0.1950,0.0063,0.180,0.246,0.20,not shown
+G1-16 count from a second simulation,0.25,0.00,per detector,false acceptance lambda 12,0.0145,0.0019,0.004,0.026,0.05,met
+G1-16 count from a second simulation,0.25,0.00,per detector,false acceptance delta 0,0.1988,0.0063,0.156,0.224,0.05,missed
+G1-16 count from a second simulation,0.00,0.25,average,false rejection lambda 4,0.2155,0.0065,0.178,0.242,0.20,missed
+G1-16 count from a second simulation,0.00,0.25,average,false acceptance lambda 12,0.0475,0.0034,0.030,0.082,0.05,not shown
+G1-16 count from a second simulation,0.00,0.25,average,false acceptance delta 0,0.2530,0.0069,0.194,0.296,0.05,not judged
+G1-16 count from a second simulation,0.00,0.25,per detector,false rejection lambda 4,0.1948,0.0063,0.168,0.236,0.20,not shown
+G1-16 count from a second simulation,0.00,0.25,per detector,false acceptance lambda 12,0.0298,0.0027,0.014,0.048,0.05,met
+G1-16 count from a second simulation,0.00,0.25,per detector,false acceptance delta 0,0.1518,0.0057,0.124,0.188,0.05,missed
+G1-16 count from a second simulation,0.25,0.25,average,false rejection lambda 4,0.2213,0.0066,0.194,0.248,0.20,missed
+G1-16 count from a second simulation,0.25,0.25,average,false acceptance lambda 12,0.0613,0.0038,0.036,0.098,0.05,missed
+G1-16 count from a second simulation,0.25,0.25,average,false acceptance delta 0,0.2398,0.0068,0.186,0.282,0.05,not judged
+G1-16 count from a second simulation,0.25,0.25,per detector,false rejection lambda 4,0.2180,0.0065,0.178,0.254,0.20,missed
+G1-16 count from a second simulation,0.25,0.25,per detector,false acceptance lambda 12,0.0410,0.0031,0.024,0.068,0.05,not shown
+G1-16 count from a second simulation,0.25,0.25,per detector,false acceptance delta 0,0.1385,0.0055,0.106,0.172,0.05,missed

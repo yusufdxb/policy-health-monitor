@@ -1,7 +1,7 @@
 # Exploratory: a different pass/fail test for January? Comparison criteria
 
 **Exploratory and a proposal only.** The registered protocol ([JANUARY_VALIDATION.md](../../../docs/JANUARY_VALIDATION.md)), its amendments,
-thresholds and results stay as they are. Nothing here replaces the primary criteria unless the owner decides so. Only stage 1 is
+thresholds and results stay as they are. Nothing here replaces the primary criteria unless the plan is amended. Only stage 1 is
 authorised, for preparation. This file is committed before the comparison is run.
 
 ## Known beforehand
@@ -20,7 +20,7 @@ The object under test is the detector together with the way it gets its threshol
 
 **Limits from use, not from the detector.** PHM is advisory: every alarm costs the operator a look. A recording day holds about 20 minutes of policy time. 6 per
 hour is 2 false alarms in such a day, one in ten minutes; 12 per hour is 4, one in five minutes. The registered plan calls the
-first acceptable and the second a reason to abandon. Both are kept. Whether they are the right numbers is the owner's question, not one
+first acceptable and the second a reason to abandon. Both are kept. Whether they are the right numbers is an open question, not one
 that data can answer.
 
 - **Bad**: lambda of 12 or more, or delta of 0 or less. Accepting it is a *false acceptance*.
@@ -93,9 +93,9 @@ The runs above were made once, with 60 worlds, and none was discarded. Their res
 - **A trade-off table**: the false rejection when the count is set for a false acceptance of 0.05 in each scenario *as if the scenario were known*, the reverse,
   and up to 40 pairs. Reason: the counts of A to E protect against the worst of four scenarios, which could by itself explain that no design is adequate.
 
-## Second round, after the statistical review. Written before it is run
+## Second round. Written before it is run
 
-**Not blind.** The review of the first round reports, from its own simulation on both banks: thresholds from the nine other days at level 1/13, passing at up to
+**Not blind.** An independent second simulation on both banks gives: thresholds from the nine other days at level 1/13, passing at up to
 16 events, accept a detector at 4 per hour in 0.78 to 0.86 and one at 12 in 0.01 to 0.04; the largest of the 108 brings the rate to about 1 per hour, with less detection and gain;
 and with a day sd of 1.5 (true rate 14) it still passes in 0.33 at up to 4 events.
 
@@ -106,7 +106,7 @@ Ten days as in R, no extra robot time. The threshold for day d comes from the 10
 - **G1**: level 1/13, the 101st smallest of 108, as in the registered secondary analysis. **G2**: the largest of 108.
 - Accept if the total is at most the critical count and the gain test passes, one-sided 5 percent t test over the ten days.
 - The critical count comes from the same rule as for A to E: false acceptance at most 0.05 at 12 per hour in the worst of the four scenarios, set on half the worlds, judged on the other.
-  The count of 16 from the review is shown next to it as **G1-16** and marked as not chosen by this rule.
+  The count of 16 from the second simulation is shown next to it as **G1-16** and marked as not chosen by this rule.
 
 ### Dependence
 
@@ -144,6 +144,6 @@ qualification only if it also keeps acceptance at 0.05 or less at 12 per hour of
   peaks only, same comparison, reported whatever it shows. The code draws both groups in the same way, from consecutive seeds.
 - **Added after the fourth bank** (0.0687 against 0.0708, difference -0.0021, standard error 0.0017): all four differences have the same sign, and together they are 4 standard errors from zero. One more bank of 1000 new worlds decides, whatever it shows. No further one follows.
 
-## Added after the owner's decision of 2026-12-22
+## Added on 2026-12-22, after all runs above
 
 Missed faults and time to detection by false-alarm level, for [OPERATIONAL_TRADEOFF.md](OPERATIONAL_TRADEOFF.md), from the stored worlds of the third bank. Descriptive: no criterion, no design and no result above depends on it.

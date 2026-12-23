@@ -163,7 +163,7 @@ Tables second_round(const Worlds & worlds, int threads)
       rules[d] = {x, design_name(x), critical_counts(x, setting, 10000)};
     });
   Rule sixteen = rules[kLeaveOut];
-  sixteen.name = "G1-16 count from the review";
+  sixteen.name = "G1-16 count from a second simulation";
   sixteen.critical.rate = 16;
   rules.push_back(sixteen);
 

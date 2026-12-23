@@ -1,6 +1,6 @@
 # What a false-alarm level means in use
 
-**Exploratory. For the owner's open question; no number is recommended.** The monitor is **advisory today: it publishes a status and stops nothing.** It must not be relied on to protect a person.
+**Exploratory. The false-alarm requirement is open; no number is recommended.** The monitor is **advisory today: it publishes a status and stops nothing.** It must not be relied on to protect a person.
 Labels: **S** simulated, **R** recorded GO2 data with faults injected afterwards, **C** arithmetic, **J** judgement.
 
 **In short.** Allowing 24 times more false alarms (12 instead of 0.5 per hour) lowers the share of missed faults only from 64 to 50 percent (S). Which faults are missed depends far more on their kind and size than on the alarm level.
@@ -57,7 +57,7 @@ New detector (`fusion_all`), missed = no new alarm within 2 s (**S**, last colum
 - Wrong body rate (gyro offset, drift, delay): may lean, sidestep or fall towards the person. Wrong joint value: may stumble or place a leg wrongly. Small faults may do nothing at all (J). Which of these happens has not been measured: the faults were injected into recordings, not into a walking robot.
 - So a lower alarm level does not make it safe, and a higher one does not either: about half of the simulated faults are missed at every level here.
 
-## Questions for the owner
+## Open questions
 
 | Question | What January could show | What it could not |
 |---|---|---|
