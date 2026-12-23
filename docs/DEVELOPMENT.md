@@ -155,3 +155,18 @@ bit for bit. The tests pin those behaviors with fixtures.
 - Decide between the stream detectors and simple limits on January recordings, then publish the
   chosen one from a ROS node, advisory only ([JANUARY_VALIDATION.md](JANUARY_VALIDATION.md)).
 - Check whether redundant readings agree, for example angular rate against the gravity vector.
+
+## Signal flow
+
+```mermaid
+flowchart TD
+    P["Policy latent"] --> L["Latent detector: rolling spread too low"]
+    S["Robot sensor topics"] --> C["Stale-input, topic-rate and dead-topic checks"]
+    H["Host CPU, memory, GPU temperature"] --> C
+    L --> A["Arbiter: worst verdict wins"]
+    C --> A
+    A --> O["/phm/health: status, reason, recommended action"]
+    O -.-> R["Recovery layer: off by default, not connected to the robot"]
+```
+
+Hysteresis keeps one noisy frame from raising a stop. The watched policy comes from [go2-phoenix](https://github.com/yusufdxb/go2-phoenix); [integrations/go2](../integrations/go2/README.md) runs PHM beside it.
